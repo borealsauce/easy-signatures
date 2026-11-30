@@ -42,6 +42,7 @@ export function marketingHtml({ loggedIn, smsEnabled = true }) {
         <a class="btn btn-outline" href="#pricing" data-cta="home-pricing">See pricing</a>
       </div>
       <a class="free-tool" href="/sign-pdf-online" data-cta="home-free-tool"><span class="free-tool-tag">Free tool</span> <span>Just need to sign a PDF yourself? <b>Sign PDF online free&nbsp;→</b></span> <span class="free-tool-note">No account. Your file never leaves your browser.</span></a>
+      <a class="free-tool" href="/transparent-signature-png" data-cta="home-png-tool"><span class="free-tool-tag">Free tool</span> <span>Need a signature image? <b>Make a transparent PNG&nbsp;→</b></span> <span class="free-tool-note">Type or draw in your browser. Nothing is uploaded.</span></a>
       <ul class="trust" aria-label="Why Easy Digital Signatures">${TRUST.map(t => `<li>${tick}${t}</li>`).join('')}</ul>
     </div>
     <div class="demo" aria-label="Signing editor preview">

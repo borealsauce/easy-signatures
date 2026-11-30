@@ -56,7 +56,7 @@ test('SEO pages are server-rendered with unique meta, canonical, JSON-LD, and ar
     assert.match(home, /Send it\. Get it signed\./)
     assert.match(home, /"@type":"FAQPage"/)
     assert.match(await (await fetch(base + '/robots.txt')).text(), /Sitemap: https:\/\/easydigitalsignatures.com\/sitemap.xml/)
-    for (const a of ['/og.png', '/favicon.ico', '/apple-touch-icon.png', '/site.webmanifest', '/analytics.js', '/signature-generator.js']) {
+    for (const a of ['/og.png', '/favicon.ico', '/apple-touch-icon.png', '/site.webmanifest', '/analytics.js', '/signature-generator.js', '/signature-png.js', '/sign-pdf.js']) {
       assert.equal((await fetch(base + a)).status, 200, a)
     }
   } finally {

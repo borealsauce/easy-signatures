@@ -3,6 +3,9 @@
 ## What's here
 - `seo/routes.js` registers server-rendered pages (real HTML for crawlers), `/robots.txt`, `/sitemap.xml`,
   favicons, `/og.png`, and prerenders the homepage (`marketingHtml`) into `index.html` with full meta.
+- `seo/pages.js` (alternatives, pricing, use cases; Jotform Sign and Zoho Sign alternatives added 2026-11-30, competitor list prices re-checked the same day).
+- `seo/keyword-more.js` (keyword pages added 2026-11-30: sign a Google Doc, freelancers, small business, invoices, rental applications, offer letters, nonprofits, consulting agreements).
+- `seo/signature-png-page.js` + `seo/signature-png.js`: free in-browser transparent signature PNG maker on `/transparent-signature-png` (added 2026-11-30). Type or draw, checkerboard preview, 2× download, nothing uploaded. Aliases `/signature-png`, `/create-signature-png`, `/signature-png-maker` 301 to it. E2E-style check: `tests/signature-png-tool.test.js`.
 - `seo/pages.js` (alternatives, pricing, use cases), `seo/landing-more.js` (free-signature landing pages added 2026-11-15:
   free DocuSign alternatives, sign documents online free, send for signature, pay per document, fill and sign, Word),
   `seo/blog.js` (articles), `seo/tool-page.js` (signature generator).

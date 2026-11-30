@@ -3,8 +3,10 @@ import { CHECKED, checklist } from './layout.js'
 export const SOURCES = {
   docusign: ['DocuSign eSignature plans and pricing', 'https://ecom.docusign.com/plans-and-pricing/esignature'],
   dropbox: ['Dropbox Sign plans and pricing', 'https://sign.dropbox.com/products/dropbox-sign/pricing'],
-  adobe: ['Adobe Acrobat plans and pricing', 'https://www.adobe.com/acrobat/pricing.html'],
-  pandadoc: ['PandaDoc pricing', 'https://www.pandadoc.com/pricing/']
+  adobe: ['Adobe Acrobat plans and pricing', 'https://www.adobe.com/acrobat.html'],
+  pandadoc: ['PandaDoc pricing', 'https://www.pandadoc.com/pricing/'],
+  jotform: ['Jotform Sign features and pricing', 'https://www.jotform.com/products/sign/pricing/'],
+  zoho: ['Zoho Sign pricing', 'https://www.zoho.com/sign/pricing.html']
 }
 const link = k => `<a href="${SOURCES[k][1]}" rel="nofollow noopener" target="_blank">${SOURCES[k][0]}</a>`
 
@@ -16,17 +18,29 @@ export const COMPETITORS = {
     ['Business Pro', '$45/user/month (annual plan, billed monthly)', '100 envelopes per user per year']
   ] },
   dropbox: { name: 'Dropbox Sign', rows: [
-    ['Essentials', 'From $15/month on monthly billing (lower with annual billing)', 'Single user'],
-    ['Standard', 'From $25/user/month on monthly billing (lower with annual billing)', 'Teams of 2 or more']
+    ['Essentials', '$15/month on monthly billing, or $10.05/month billed yearly ($120.60/year)', 'Single user'],
+    ['Standard', '$25/user/month on monthly billing, or $17.50/user/month billed yearly', 'Teams of 2 or more']
   ] },
   adobe: { name: 'Adobe Acrobat (includes Acrobat Sign e-signatures)', rows: [
-    ['Acrobat Standard', 'US$14.99/month (annual plan, billed monthly)', 'Fill, sign, and request e-signatures'],
-    ['Acrobat Pro', 'US$19.99/month (annual plan, billed monthly)', 'Adds templates, bulk send, web forms, branding']
+    ['Acrobat Standard', 'Starting at US$12.99/month', 'Fill, sign, and request e-signatures'],
+    ['Acrobat Pro', 'Starting at US$19.99/month', 'Adds templates, bulk send, web forms, branding']
   ] },
   pandadoc: { name: 'PandaDoc', rows: [
     ['Free', '$0', '5 documents per month'],
-    ['Starter', '$19/seat/month (billed annually)', 'Unlimited document uploads and e-signatures'],
-    ['Business', '$49/seat/month (billed annually)', 'Proposal and workflow features']
+    ['Starter', '$19/seat/month billed annually, or $35/seat/month billed monthly', 'Unlimited document uploads and e-signatures'],
+    ['Business', '$49/seat/month billed annually, or $65/seat/month billed monthly', 'Proposal and workflow features']
+  ] },
+  jotform: { name: 'Jotform Sign (bundled with Jotform plans)', rows: [
+    ['Starter', '$0', '10 signed documents per month (Jotform branding stays on the free plan)'],
+    ['Bronze', '$39/month, or $34/month billed annually', '100 signed documents per month'],
+    ['Silver', '$49/month, or $39/month billed annually', '250 signed documents per month'],
+    ['Gold', '$129/month, or $99/month billed annually', '1,000 signed documents per month']
+  ] },
+  zoho: { name: 'Zoho Sign', rows: [
+    ['Free', '$0', '5 envelopes per month, single user'],
+    ['Standard', '$10/user/month billed annually, or $12/user/month billed monthly', '25 envelopes per user per month'],
+    ['Professional', '$16/user/month billed annually, or $20/user/month billed monthly', 'Unlimited envelopes'],
+    ['Enterprise', '$22/user/month billed annually, or $28/user/month billed monthly', 'Unlimited envelopes, plus bulk send, SignForms, and APIs']
   ] }
 }
 

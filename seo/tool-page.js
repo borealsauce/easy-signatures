@@ -53,6 +53,7 @@ export const TOOL_PAGE = {
 <section class="card"><div class="prose"><h2>How to use your signature image</h2>
 <ol class="steps"><li>Type your name and pick a style, or switch to <b>Draw</b> and sign with your mouse or finger.</li><li>Choose black, blue, or teal ink.</li><li>Click <b>Download PNG</b>. The image has a transparent background, so it sits cleanly on any document.</li><li>Insert it into a Word document, Google Doc, PDF editor, or email signature.</li></ol>
 <h2>Private by design</h2><p>Your signature is created on your device with the browser’s canvas. We don’t upload, store, or see it.</p>
+<p>Want a checkered preview and a 2× download? Use the <a href="/transparent-signature-png">transparent signature PNG maker</a>. Both tools run in your browser and upload nothing.</p>
 <h2>When a signature image isn’t enough</h2><p>Pasting an image works for your own paperwork. When you need someone else to sign, or you want proof of who signed and when, use an e-signature service. Easy Digital Signatures emails each signer a secure link and gives everyone a flattened PDF with an audit certificate.</p>
 ${checklist(['First document free, then $1 each, 10 for $5, or 50 for $10', 'Signers don’t need an account', 'Audit certificate with timestamps, IP addresses, and SHA-256 fingerprints'])}
 <p><a class="s-btn" href="/#/signup" data-cta="generator-body">Send a document for signature</a></p></div></section>`,

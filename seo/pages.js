@@ -67,6 +67,24 @@ export const PAGES = [
 <p>If you write proposals inside a document builder, that’s a strength. If you already have the PDF and just need it signed, a focused e-signature tool is quicker to learn and you only pay for what you send.</p>`,
     theyFit: checklist(['You build proposals or quotes with pricing tables and a product catalog.', 'You need CRM integrations, approval workflows, or document analytics.', 'Your team works inside shared workspaces with per-seat roles.'])
   }),
+  alternative({
+    slug: 'jotform-sign-alternative', key: 'jotform', name: 'Jotform Sign',
+    h1: 'A Jotform Sign alternative when you just need a PDF signed',
+    lede: 'Jotform Sign is part of a forms subscription. If you already have the PDF, send it for signature and pay per document: first one free, then $1, 10 for $5, or 50 for $10.',
+    intro: `<p>Jotform Sign is not a standalone e-signature plan. It comes with a Jotform account, and the signed-document limit is tied to that plan. On Jotform’s Sign pricing page, the free Starter plan includes 10 signed documents a month, and paid Bronze, Silver, and Gold plans raise that cap on a monthly or annual subscription. The free plan keeps Jotform branding on forms and signed documents.</p>
+<p>That bundle is useful if you also need online forms, payment forms, or Jotform’s other products. If you already have a PDF or Word file and just need someone to sign it, a pay-per-document tool can be simpler, and you aren’t paying for a forms plan you may not use.</p>`,
+    theyFit: checklist(['You collect information with online forms and want signing in the same Jotform workflow.', 'You need payment forms, form widgets, or other Jotform products besides signatures.', 'You want a monthly signed-document allowance as part of a broader forms subscription.', 'You need HIPAA-enabled features, which Jotform lists on Gold and Enterprise plans.']),
+    faqs: [['Is Jotform Sign a separate product I can buy by itself?', 'Jotform sells Sign as part of its regular Jotform plans. The signed-document allowance is one of the limits on those plans, alongside form submissions and storage. Easy Digital Signatures is only for sending documents to sign, and you pay per document.'], ['Does Easy Digital Signatures include a form builder?', 'No. Upload the PDF or Word file you already have, place signature fields, and send a link. If you need to build intake forms, surveys, or payment forms, a forms product like Jotform may fit better.']]
+  }),
+  alternative({
+    slug: 'zoho-sign-alternative', key: 'zoho', name: 'Zoho Sign',
+    h1: 'A Zoho Sign alternative without a per-user subscription',
+    lede: 'Zoho Sign’s paid plans are priced per user, every month. Easy Digital Signatures charges per document: first one free, then $1, 10 for $5, or 50 for $10.',
+    intro: `<p>Zoho Sign is Zoho’s e-signature product, with a free plan and paid Standard, Professional, and Enterprise plans sold per user. On Zoho’s pricing page, the free plan covers 5 envelopes a month for a single user. Paid plans start at $10 per user per month when billed annually ($12 on monthly billing) for Standard, with higher per-user prices for Professional and Enterprise. Some features, such as SMS delivery, certain identity checks, and API sends, use Zoho Sign credits sold separately.</p>
+<p>Zoho Sign is a strong fit if your team already works in Zoho apps, or you need extras such as qualified electronic signatures, digital signature certificates, or Zoho’s mobile apps. If you send documents only now and then and don’t want another per-user subscription, paying per document can cost less, and there’s nothing to cancel in a quiet month.</p>`,
+    theyFit: checklist(['Your company already uses Zoho CRM, Books, People, or other Zoho apps and wants signing in that suite.', 'You need qualified electronic signatures (QES), digital signature certificates, SMS or WhatsApp delivery, or signer ID checks that Zoho lists on paid plans.', 'You want native iOS, Android, or desktop apps, which Zoho Sign offers.', 'You send enough volume that a per-user plan with unlimited envelopes is cheaper than credits.']),
+    faqs: [['Does Zoho Sign have a free plan?', 'Yes. Zoho’s pricing page lists a free plan with 5 envelopes a month for one user. Easy Digital Signatures includes one free document after you verify your email, then you buy credits only when you send more. Neither product requires a card to start on the free option.'], ['Do you integrate with Zoho?', 'No. Easy Digital Signatures is a standalone web app. If you need signing inside Zoho CRM or other Zoho products, Zoho Sign is built for that.']]
+  }),
   {
     path: '/free-electronic-signature',
     title: 'Free Electronic Signature Online: Your First Document Free',
@@ -91,14 +109,14 @@ export const PAGES = [
   {
     path: '/e-signature-pricing',
     title: 'E-Signature Pricing: $1 per Document, No Subscription',
-    description: 'Simple e-signature pricing: first document free, then $1 each, 10 for $5, or 50 for $10. No monthly plan. Compare with DocuSign, Dropbox Sign, Adobe, and PandaDoc.',
+    description: 'Simple e-signature pricing: first document free, then $1 each, 10 for $5, or 50 for $10. No monthly plan. Compare listed prices from major e-signature tools.',
     eyebrow: 'Pricing', crumb: 'E-signature pricing',
     h1: 'E-signature pricing that’s simple: pay per document',
     lede: 'Your first document is free. After that, $1 each, 10 for $5, or 50 for $10. No subscription, no seats, no envelope allowance to track.',
     jsonld: [APP_LD],
     body: [
       card(`<h2>Our prices</h2>${PRICING_BLOCK}<h3>What a credit covers</h3>${checklist(['One document sent for signature, with as many signers as it needs', 'Email delivery of signing links and reminders', 'The flattened, signed PDF and its audit certificate', 'Copies for everyone when the document is complete'])}`),
-      wide(`<h2>How this compares with subscription e-signature plans</h2><p>Most e-signature services sell monthly or annual plans. Here are the list prices they publish.</p>${competitorTable(['docusign', 'dropbox', 'adobe', 'pandadoc'])}`),
+      wide(`<h2>How this compares with subscription e-signature plans</h2><p>Most e-signature services sell monthly or annual plans. Here are the list prices they publish.</p>${competitorTable(['docusign', 'dropbox', 'adobe', 'pandadoc', 'jotform', 'zoho'])}`),
       card(`<h2>Which is cheaper for you?</h2><p>It depends on how often you send. A few examples using our packs:</p>${checklist(['12 documents a year: one 10-pack and two single credits, <b>$7</b> (or $6 counting your free first document).', '60 documents a year: a 50-pack and a 10-pack, <b>$15</b>.', '200 documents a year: four 50-packs, <b>$40</b>.'])}<p>If your team sends hundreds of documents a month and needs CRM integrations, SSO, or advanced identity checks, an enterprise plan from a larger provider may suit you better. For a deeper breakdown, read our <a href="/blog/e-signature-cost-comparison">e-signature cost comparison</a>.</p>`)
     ].join('\n'),
     faqs: [

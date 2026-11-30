@@ -16,6 +16,7 @@ export const FOOTER_GROUPS = [
     ['/bulk-send-documents-for-signature', 'Bulk send'],
     ['/e-signature-templates', 'Templates and signing links'],
     ['/signature-generator', 'Free signature generator'],
+    ['/transparent-signature-png', 'Transparent signature PNG'],
     ['/contact', 'Contact']
   ]],
   ['Compare', [
@@ -27,7 +28,9 @@ export const FOOTER_GROUPS = [
     ['/docusign-alternative', 'DocuSign alternative'],
     ['/dropbox-sign-alternative', 'Dropbox Sign alternative'],
     ['/adobe-sign-alternative', 'Adobe Sign alternative'],
-    ['/pandadoc-alternative', 'PandaDoc alternative']
+    ['/pandadoc-alternative', 'PandaDoc alternative'],
+    ['/jotform-sign-alternative', 'Jotform Sign alternative'],
+    ['/zoho-sign-alternative', 'Zoho Sign alternative']
   ]],
   ['Use cases', [
     ['/real-estate', 'Real estate'],
@@ -37,7 +40,15 @@ export const FOOTER_GROUPS = [
     ['/nda', 'NDAs'],
     ['/contractor-agreement-e-signature', 'Contractor agreements'],
     ['/waiver-e-signature', 'Waivers and consent forms'],
-    ['/get-document-signed-by-email', 'Get a document signed by email']
+    ['/get-document-signed-by-email', 'Get a document signed by email'],
+    ['/e-signature-for-freelancers', 'Freelancers'],
+    ['/e-signature-for-small-business', 'Small business'],
+    ['/sign-google-doc', 'Sign a Google Doc'],
+    ['/invoice-e-signature', 'Invoices'],
+    ['/rental-application-e-signature', 'Rental applications'],
+    ['/offer-letter-e-signature', 'Offer letters'],
+    ['/e-signature-for-nonprofits', 'Nonprofits'],
+    ['/consulting-agreement-e-signature', 'Consulting agreements']
   ]],
   ['Guides', [
     ['/blog', 'Blog'],

@@ -7,7 +7,7 @@ const SEO_CSS = readFileSync(new URL('./seo.css', import.meta.url), 'utf8').repl
 
 export const SITE = 'https://easydigitalsignatures.com'
 export const BRAND = 'Easy Digital Signatures'
-export const CHECKED = 'November 14, 2026'
+export const CHECKED = 'November 30, 2026'
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
