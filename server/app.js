@@ -519,6 +519,18 @@ export async function createApp(env = process.env) {
     res.json(await apiDocumentStatus(ctx, req.user, req.params.id))
   }))
 
+  app.get('/api/v1/documents/:id/download', apiAuth, asyncRoute(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    if (!/^[0-9a-f-]{36}$/i.test(String(req.params.id || ''))) return res.status(404).json({ error: 'not_found', message: 'Document not found.' })
+    pdf(res, await ownerFile(ctx, req.user, req.params.id, true), true)
+  }))
+
+  app.get('/api/v1/documents/:id/certificate', apiAuth, asyncRoute(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    if (!/^[0-9a-f-]{36}$/i.test(String(req.params.id || ''))) return res.status(404).json({ error: 'not_found', message: 'Document not found.' })
+    pdf(res, await ownerCertificate(ctx, req.user, req.params.id), true)
+  }))
+
   app.post('/api/v1/documents/send', apiAuth, asyncRoute(async (req, res) => {
     try {
       res.status(201).json(await sendFromTemplate(ctx, req.user, req.body || {}, req.device))
