@@ -2591,3 +2591,30 @@ export async function organizeDocument(ctx, user, id, body = {}) {
   await ctx.db.query(`update documents set name=$2, folder=$3, updated_at=now() where id=$1`, [id, name, folder])
   return { ok: true, document: await getOwned(ctx, user, id) }
 }
+
+// ---- API: list documents ----
+const API_LIST_STATUSES = ['draft', 'scheduled', 'sent', 'waiting', 'completed', 'declined', 'expired', 'voided']
+export async function apiListDocuments(ctx, user, query = {}) {
+  const status = String(query.status || '').trim().toLowerCase()
+  if (status && !API_LIST_STATUSES.includes(status)) throw fail(400, 'status', 'Unknown status. Use one of: ' + API_LIST_STATUSES.join(', ') + '.')
+  const limit = Math.max(1, Math.min(100, Math.round(Number(query.limit) || 25)))
+  const offset = Math.max(0, Math.round(Number(query.offset) || 0))
+  const q = String(query.q || '').trim().slice(0, 100)
+  const where = ['owner_id=$1 and not is_template']
+  const params = [user.id]
+  if (status === 'waiting') where.push("status in ('sent','waiting')")
+  else if (status) { params.push(status); where.push('status=$' + params.length) }
+  if (q) {
+    params.push('%' + q.replace(/[\\%_]/g, m => '\\' + m) + '%')
+    where.push('(name ilike $' + params.length + ' or folder ilike $' + params.length + ')')
+  }
+  const w = where.join(' and ')
+  const total = (await ctx.db.query('select count(*)::int as n from documents where ' + w, params)).rows[0].n
+  const rows = (await ctx.db.query('select id from documents where ' + w + ' order by created_at desc limit $' + (params.length + 1) + ' offset $' + (params.length + 2), [...params, limit, offset])).rows
+  const documents = []
+  for (const r of rows) {
+    const d = await apiDocumentStatus(ctx, user, r.id)
+    documents.push({ id: d.id, name: d.name, status: d.status, created: d.created, sent: d.sent, completed: d.completed, expiresAt: d.expiresAt, signers: d.signers.map(s => ({ name: s.name, email: s.email, role: s.role, status: s.status })) })
+  }
+  return { total, limit, offset, documents }
+}

@@ -124,6 +124,12 @@ export const DEV_PAGES = [{
       ['<code>verifyUrl</code>, <code>sha256</code>', 'Set once the document is completed: the public verification page and the SHA-256 fingerprints of the original, the signed content, and the complete file.'],
       ['<code>contentDeleted</code>', '<code>true</code> if the owner deleted the document’s files. The status and audit record remain.']
     ]) + '<p>Signing links and access codes are never returned by this endpoint. For real-time updates, use webhooks instead of polling.</p>'),
+    card('list', '<h2>List documents</h2><p><code>GET /api/v1/documents</code> lists the documents on your account, newest first, with each recipient’s progress. Templates are not included.</p>' + tbl(['Query', 'Default', 'Meaning'], [
+      ['<code>status</code>', 'all', 'One of <code>draft</code>, <code>scheduled</code>, <code>sent</code>, <code>waiting</code>, <code>completed</code>, <code>declined</code>, <code>expired</code>, <code>voided</code>. <code>waiting</code> also includes documents nobody has opened yet (<code>sent</code>).'],
+      ['<code>q</code>', '', 'Text in the document name or folder.'],
+      ['<code>limit</code>', '25', 'Up to 100 per page.'],
+      ['<code>offset</code>', '0', 'Skip this many documents, for paging.']
+    ]) + '<p>The response is <code>{"total", "limit", "offset", "documents": [...]}</code>. Each document has <code>id</code>, <code>name</code>, <code>status</code>, <code>created</code>, <code>sent</code>, <code>completed</code>, <code>expiresAt</code>, and <code>signers</code> (<code>name</code>, <code>email</code>, <code>role</code>, <code>status</code>). Signing links are never listed.</p>'),
     card('webhooks', '<h2>Webhooks</h2><p>Add an endpoint on the <a href="/#/developer">Developer</a> page. We POST JSON when a document is <code>document.signed</code> (everyone finished), <code>document.declined</code>, <code>document.expired</code>, or <code>document.voided</code> (you canceled it). The <b>Send test</b> button sends a <code>webhook.test</code> event.</p>' + code(HOOK_BODY) + tbl(['Event', '<code>data</code> fields'], [
       ['<code>document.signed</code>', '<code>documentId</code>, <code>name</code>, <code>completed</code>, <code>verifyUrl</code>'],
       ['<code>document.declined</code>', '<code>documentId</code>, <code>name</code>, <code>reason</code>, <code>signer</code> (<code>name</code>, <code>email</code>)'],

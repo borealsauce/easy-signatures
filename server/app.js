@@ -13,7 +13,7 @@ import {
   bulkSend, checkPhone, commentAs, copyAsTemplate, createBlank, createLink, createUpload, finishDirectUpload, instantiateTemplate, startDirectUpload, UPLOAD_MAX_MB,
   startTwoFactor, enableTwoFactor, disableTwoFactor,
   declineSign, deleteDocument, deleteDocumentContent, documentEvidence, deviceFrom, fail, finishSign, grantCheckout, login,
-  ownerFile, publicStart, remind, remindSigner, apiDocumentStatus, organizeDocument, voidDocument, duplicateDocument, extendExpiry, getEmbedOrigins, saveEmbedOrigins, embedOriginsForToken, scheduleDocument, cancelSchedule, sendScheduledNow, dispatchScheduled, ownerCertificate, signerCertificate, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
+  ownerFile, publicStart, remind, remindSigner, apiDocumentStatus, apiListDocuments, organizeDocument, voidDocument, duplicateDocument, extendExpiry, getEmbedOrigins, saveEmbedOrigins, embedOriginsForToken, scheduleDocument, cancelSchedule, sendScheduledNow, dispatchScheduled, ownerCertificate, signerCertificate, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
   saveDraft, saveSettings, saveFavorites, saveLogo, removeLogo, brandLogo, saveSignFields, sendDocument, setLinkActive, signSession,
   signerFile, signup, startPhone, stateFor, userFromAuth, verificationRecord,
   verifyEmailToken, resendByEmail, requestPasswordReset, resetPassword, logout, remindAll, setDocReminders, resendFromLink
@@ -509,6 +509,11 @@ export async function createApp(env = process.env) {
     const state = await stateFor(ctx, req.user, req.device)
     res.json({ templates: state.templates.map(t => ({ id: t.id, name: t.name, roles: t.signers.map(s => ({ id: s.id, name: s.name, role: s.role })), fields: (t.fields || []).length })) })
   }))
+  app.get('/api/v1/documents', apiAuth, asyncRoute(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    res.json(await apiListDocuments(ctx, req.user, req.query || {}))
+  }))
+
   app.get('/api/v1/documents/:id', apiAuth, asyncRoute(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     res.json(await apiDocumentStatus(ctx, req.user, req.params.id))
