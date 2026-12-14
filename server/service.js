@@ -1103,9 +1103,9 @@ export async function deleteDocumentContent(ctx, user, id, device = {}) {
   if (['sent', 'waiting'].includes(doc.status)) throw fail(409, 'status', 'This document is still out for signature. Void it or wait until it is completed, declined, or expired.')
   if (doc.content_deleted_at) return { ok: true, already: true }
   await retainAuditRecord(ctx.db.query.bind(ctx.db), id, 'content_deleted')
-  const keys = [doc.original_path, doc.final_path].filter(Boolean)
+  const keys = [doc.original_path, doc.final_path, ...asJson(doc.fields, []).map(f => f.att?.key)].filter(Boolean)
   if (keys.length && ctx.storage.remove) await ctx.storage.remove(keys)
-  const fields = asJson(doc.fields, []).map(f => ({ ...f, value: null }))
+  const fields = asJson(doc.fields, []).map(f => { const { att, ...rest } = f; return { ...rest, value: null } })
   await ctx.db.query(
     `update documents set original_path=null, final_path=null, fields=$2::jsonb, comments='[]'::jsonb, content_deleted_at=now(), updated_at=now() where id=$1`,
     [id, JSON.stringify(fields)]
@@ -1439,6 +1439,7 @@ export async function signSession(ctx, token, device, { markView }) {
 
 function cleanIncomingValue(f, value) {
   if (value == null || value === '') return null
+  if (f.type === 'attachment') return f.att?.name ? '📎 ' + f.att.name : null
   if (f.type === 'checkbox') return value === true || value === 'true'
   if (f.type === 'signature' || f.type === 'initials' || f.type === 'stamp') {
     const s = String(value)
@@ -2189,4 +2190,55 @@ export async function correctSigner(ctx, user, id, signerId, body = {}, device =
     }
   }
   return { ok: true, emailed, document: await getOwned(ctx, user, id), link: token ? { url: ctx.config.appUrl + '/#/sign/' + token, accessCode: access } : null }
+}
+
+
+// Signer attachments: the signer uploads a real file (PDF, PNG, or JPG, up to 4 MB) into an attachment field.
+export const ATTACH_MAX_BYTES = 4 * 1024 * 1024
+function sniffAttachment(buf) {
+  if (buf.length > 4 && buf.slice(0, 5).toString('latin1') === '%PDF-') return { mime: 'application/pdf', ext: 'pdf' }
+  if (buf.length > 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return { mime: 'image/png', ext: 'png' }
+  if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { mime: 'image/jpeg', ext: 'jpg' }
+  return null
+}
+function attachName(raw, ext) {
+  let n = ''
+  try { n = decodeURIComponent(String(raw || '')) } catch { n = String(raw || '') }
+  n = n.split(/[\\/]/).pop().replace(/[^\w .()\-]+/g, '_').replace(/^\.+/, '').trim().slice(0, 100)
+  if (!n) n = 'attachment'
+  if (!new RegExp('\\.' + ext + '$', 'i').test(n) && !(ext === 'jpg' && /\.jpe?g$/i.test(n))) n += '.' + ext
+  return n
+}
+
+export async function uploadSignerAttachment(ctx, token, fieldId, bytes, filename, device = {}) {
+  const session = await signSession(ctx, token, device, { markView: false })
+  if (session.me?.done) throw fail(409, 'signed', 'You have already finished signing.')
+  if (session.status !== 'sent' && session.status !== 'waiting') throw fail(409, 'status', 'This document is not open for signing.')
+  const doc = session.document
+  const raw = asJson((await ctx.db.query('select fields from documents where id=$1', [doc.id])).rows[0].fields, [])
+  const f = raw.find(x => x.id === fieldId && x.signer === session.me.id && x.type === 'attachment')
+  if (!f) throw fail(404, 'not_found', 'Attachment field not found.')
+  const buf = Buffer.isBuffer(bytes) ? bytes : Buffer.alloc(0)
+  if (!buf.length) throw fail(400, 'empty', 'Choose a file to attach.')
+  if (buf.length > ATTACH_MAX_BYTES) throw fail(413, 'too_large', 'That file is larger than 4 MB. Try a smaller PDF or a photo.')
+  const kind = sniffAttachment(buf)
+  if (!kind) throw fail(415, 'type', 'Attach a PDF, PNG, or JPG file.')
+  if (!await allow(ctx.db, 'att:' + session.me.id, { limit: 20, windowMs: 3600 * 1000 })) throw fail(429, 'rate_limited', 'Too many uploads. Try again in an hour.')
+  const name = attachName(filename, kind.ext)
+  const key = 'att/' + doc.id + '/' + f.id
+  await ctx.storage.put(key, buf, kind.mime)
+  const hash = sha256(buf)
+  const att = { key, name, size: buf.length, mime: kind.mime, sha256: hash, at: new Date().toISOString() }
+  const next = raw.map(x => x.id === f.id ? { ...x, value: '📎 ' + name, att } : x)
+  await ctx.db.query('update documents set fields=$2::jsonb, updated_at=now() where id=$1', [doc.id, JSON.stringify(next)])
+  await audit(ctx.db.query.bind(ctx.db), doc.id, { type: 'Attachment uploaded by ' + session.me.name + ': ' + name + ' (' + Math.max(1, Math.round(buf.length / 1024)) + ' KB, SHA-256 ' + hash.slice(0, 16) + '…)', actor: session.me.name, email: session.me.email, ip: device.ip, ua: device.ua, signerId: session.me.id, meta: { fieldId: f.id, name, size: buf.length, mime: kind.mime, sha256: hash } })
+  return { ok: true, field: { id: f.id, value: '📎 ' + name, att: { name, size: buf.length, mime: kind.mime, sha256: hash } } }
+}
+
+export async function ownerAttachment(ctx, user, id, fieldId) {
+  const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
+  const f = asJson(doc.fields, []).find(x => x.id === fieldId && x.type === 'attachment')
+  if (!f?.att?.key) throw fail(404, 'not_found', 'No file was attached to that field.')
+  const bytes = await ctx.storage.get(f.att.key)
+  return { bytes, name: f.att.name, mime: f.att.mime }
 }

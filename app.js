@@ -1384,7 +1384,7 @@ async function signToken(token) {
         el.innerHTML = `<input type="text" autocomplete="off" placeholder="${ph}" value="${esc(v || '')}">`
         $('input', el).onchange = () => { const val = $('input', el).value; if (val && !validate(f, val)) { toast(`${f.label} doesn’t look valid.`); return } f.value = isSensitive(f.type) || f.type === 'currency' || f.type === 'phone' || f.type === 'zip' ? formatField(f, val) : (val || null); push(); prog(); if (f.value != null && $('input', el).value !== String(f.value)) $('input', el).value = f.value; el.classList.toggle('done', f.value != null && f.value !== '') }
       } else el.innerHTML = v && String(v).startsWith('data:') ? `<img src="${v}">` : v === true ? '✔' : v ? esc(formatField(f, v)) : f.type === 'checkbox' ? '' : (me ? meta.icon + ' ' + esc(f.label) : (o?.name ? esc(o.name) : 'Filled'))
-      if (me && f.type === 'attachment' && !f.value) el.innerHTML = '📎 Drop file or tap'
+      if (me && f.type === 'attachment' && !f.value) el.innerHTML = '📎 ' + esc(f.label || 'Attachment') + ' (PDF, JPG, PNG)'
       if (me && f.type === 'stamp' && !f.value) el.innerHTML = '🏷️ Upload stamp'
       if (me) el.onclick = e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'LABEL') return; fill(f) }
       const filled = f.value != null && f.value !== '' && f.value !== false
@@ -1397,7 +1397,8 @@ async function signToken(token) {
           el.tabIndex = 0
           el.setAttribute('role', f.type === 'checkbox' ? 'checkbox' : 'button')
           if (f.type === 'checkbox') el.setAttribute('aria-checked', f.value === true ? 'true' : 'false')
-          el.setAttribute('aria-label', name + (f.type === 'checkbox' ? '' : filled ? ', filled. Activate to change' : ', empty. Activate to ' + (f.type === 'signature' || f.type === 'initials' ? 'sign' : f.type === 'attachment' ? 'attach a file' : 'fill')))
+          const vis = el.textContent.replace(/\s+/g, ' ').trim()
+          el.setAttribute('aria-label', (vis && !name.startsWith(vis) ? vis + ', ' : '') + name + (f.type === 'checkbox' ? '' : filled ? ', filled. Activate to change' : ', empty. Activate to ' + (f.type === 'signature' || f.type === 'initials' ? 'sign' : f.type === 'attachment' ? 'attach a file' : 'fill')))
           el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); refocusId = f.id; fill(f) } }
           el.addEventListener('click', () => { refocusId = f.id })
         }
@@ -1415,7 +1416,19 @@ async function signToken(token) {
     if (f.type === 'date' && !f.value) f.value = new Date().toISOString().slice(0, 10)
     else if (f.type === 'checkbox') f.value = f.value === true ? false : true
     else if (f.type === 'payment') return modal(`<h3>Acknowledge $${f.amount}</h3><p>This records the amount on the document. Easy Digital Signatures does not collect this payment.</p><button class="p" id="pay">Acknowledge $${f.amount}</button>`), $('#pay').onclick = () => { f.value = `Acknowledged $${f.amount}`; push(); closeModal(); draw(); prog() }
-    else if (f.type === 'attachment') { const i = document.createElement('input'); i.type = 'file'; i.onchange = () => { if (i.files[0].size > 10 * 1024 * 1024) return toast('Attachment too large (max 10 MB)'); f.value = '📎 ' + i.files[0].name; push(); draw(); prog() }; i.click(); return }
+    else if (f.type === 'attachment') {
+      const i = document.createElement('input'); i.type = 'file'; i.accept = 'application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg'
+      i.onchange = async () => {
+        const file = i.files[0]; if (!file) return
+        if (file.size > 4 * 1024 * 1024) return toast('That file is larger than 4 MB. Try a smaller PDF or a photo.')
+        const el = $('.fld[data-id="' + f.id + '"]'); if (el) el.textContent = 'Uploading…'
+        const r = await fetch('/api/sign/' + token + '/attachments/' + f.id, { method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name), 'X-Device-Local': deviceLocal() }, body: file })
+        const j = await r.json().catch(() => ({}))
+        if (!r.ok) { toast(j.message || 'Could not attach that file'); draw(); return }
+        f.value = j.field.value; f.att = j.field.att; refocusId = f.id; toast('Attached ' + j.field.att.name); draw(); prog()
+      }
+      i.click(); return
+    }
     else return
     push(); draw(); prog()
   }
@@ -1508,9 +1521,15 @@ async function cert(id) {
   <div class="grid3" style="grid-template-columns:1fr 1fr;margin:16px 0"><div><b>Document</b><br>${esc(d.name)}</div><div><b>Status</b><br><span class="pill s-${d.status}">${d.status}</span></div><div><b>Document ID</b><br><span class="mono">${d.id}</span></div><div><b>Completed</b><br>${fmt(d.completed)}</div></div>
   <p><b>Original SHA-256</b><br><span class="mono">${d.hashOrig || '—'}</span></p><p><b>Signed content SHA-256</b><br><span class="mono">${d.hashContent || '—'}</span></p><p><b>Complete file SHA-256</b><br><span class="mono">${d.hashFinal || '—'}</span></p>
   <h3>Recipients</h3>${table(['Name', 'Email', 'Role', 'Status', 'Signed at', 'IP'], d.signers.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.email)}</td><td>${s.role}</td><td>${s.done ? (s.role === 'approver' ? 'Approved' : 'Signed') : s.declined ? 'Declined' + (s.declineReason ? ' — ' + esc(s.declineReason) : '') : s.role === 'cc' ? 'Copied' : 'Pending'}</td><td>${fmt(s.doneAt)}</td><td>${esc(s.signIp || s.viewIp || '—')}</td></tr>`))}
+  ${(() => { const at = d.fields.filter(f => f.type === 'attachment' && f.att); return at.length ? '<h3>Attachments from signers</h3>' + table(['File', 'From', 'Size', 'SHA-256', ''], at.map(f => `<tr><td>${esc(f.att.name)}</td><td>${esc(d.signers.find(s => s.id === f.signer)?.name || '')}</td><td data-v="${f.att.size}">${Math.max(1, Math.round(f.att.size / 1024))} KB</td><td class="mono" title="${esc(f.att.sha256)}">${esc(f.att.sha256.slice(0, 16))}…</td><td>${d.contentDeleted ? '' : `<a href="javascript:void 0" data-att="${f.id}">Download</a>`}</td></tr>`)) : '' })()}
   <h3>Audit trail</h3>${table(['Time', 'Event', 'By', 'IP'], d.events.map(e => `<tr><td>${fmt(e.ts)}</td><td>${esc(e.t)}</td><td>${esc(e.who || '')}</td><td>${esc(e.ip || '')}</td></tr>`))}
   <h3>Evidence</h3><p class="note">Every audit event is hash-chained. Check the chain, or download the full record (JSON) to keep with your files or give to a lawyer. See <a href="/court-evidence" target="_blank" rel="noopener">court evidence and records requests</a>.</p>
   <div class="row"><button id="chk">Check audit chain</button><a class="btn" href="javascript:void 0" id="evdl">Download evidence record</a>${['completed', 'declined', 'expired', 'voided'].includes(d.status) && !d.contentDeleted ? '<button id="delc" style="background:#fee2e2">Delete files, keep audit record</button>' : ''}${d.contentDeleted ? '<span class="note">Files deleted by you; the audit record is kept.</span>' : ''}</div><div id="chkout"></div></div>`
+  $$('[data-att]').forEach(el => el.onclick = async () => {
+    const res = await fetch('/api/documents/' + id + '/attachments/' + el.dataset.att, { headers: authHeaders(false) })
+    if (!res.ok) return toast('Could not download that file')
+    const f = d.fields.find(x => x.id === el.dataset.att); const a = document.createElement('a'); a.href = URL.createObjectURL(await res.blob()); a.download = f?.att?.name || 'attachment'; a.click()
+  })
   $('#chk').onclick = async () => {
     const r = await api('/api/documents/' + id + '/evidence')
     if (!r.ok) return toast(r.json?.message || 'Could not check the chain')

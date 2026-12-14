@@ -1,6 +1,6 @@
 // Accessibility audit (WCAG 2.1 A/AA rules from axe-core) of key pages, including the signer's page.
 // Usage: node scripts/a11y-audit.js [--strict]   (--strict exits 1 on serious/critical violations)
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
@@ -24,7 +24,7 @@ await fetch(conf.url)
 const tok = (await call('/api/auth/login', 'POST', { email, password })).json.token
 const d = (await call('/api/documents/blank', 'POST', { name: 'Accessibility test', pages: 1 }, tok)).json
 const sg = { ...d.signers[0], name: 'Sam Signer', email: 'sam-a11y@example.com', role: 'signer' }
-const fields = [['signature', 0.1, 0.7], ['text', 0.1, 0.5], ['date', 0.5, 0.5], ['checkbox', 0.1, 0.3]].map(([type, x, y], i) => ({ type, signer: sg.id, page: 0, x, y, w: type === 'checkbox' ? 0.04 : 0.3, h: 0.05, required: true, label: type === 'text' ? 'Company name' : type[0].toUpperCase() + type.slice(1) }))
+const fields = [['signature', 0.1, 0.7], ['text', 0.1, 0.5], ['date', 0.5, 0.5], ['checkbox', 0.1, 0.3], ['attachment', 0.5, 0.3]].map(([type, x, y], i) => ({ type, signer: sg.id, page: 0, x, y, w: type === 'checkbox' ? 0.04 : 0.3, h: 0.05, required: true, label: type === 'text' ? 'Company name' : type === 'attachment' ? 'Proof of insurance' : type[0].toUpperCase() + type.slice(1) }))
 await call('/api/documents/' + d.id, 'PUT', { name: 'Accessibility test', ordered: false, expiresDays: 30, remindDays: 0, message: 'Please sign', idv: false, signers: [sg], fields }, tok)
 const sent = await call('/api/documents/' + d.id + '/send', 'POST', {}, tok)
 if (sent.status !== 200) throw new Error('send failed ' + JSON.stringify(sent.json))
@@ -63,7 +63,7 @@ try {
   await cb.focus(); await page.keyboard.press('Space')
   kb.push(['Space toggles a checkbox field', await page.$eval('.fld.fill[role=checkbox]', e => e.getAttribute('aria-checked')) === 'true'])
   kb.push(['focus stays on the field after it redraws', await page.evaluate(() => document.activeElement?.getAttribute('role') === 'checkbox')])
-  const sig = await page.$('.fld.fill[role=button][aria-label^="Signature"]')
+  const sig = await page.$('.fld.fill[role=button][aria-label*="Signature"]')
   await sig.focus(); await page.keyboard.press('Enter')
   await page.waitForFunction(() => !document.querySelector('#modal').classList.contains('hidden'))
   kb.push(['Enter opens the signature dialog', true])
@@ -71,10 +71,16 @@ try {
   kb.push(['dialog is labelled', await page.evaluate(() => !!document.querySelector('#mbox').getAttribute('aria-labelledby'))])
   await page.keyboard.press('Escape')
   kb.push(['Escape closes the dialog', await page.evaluate(() => document.querySelector('#modal').classList.contains('hidden'))])
-  kb.push(['focus returns to the signature field', await page.evaluate(() => /^Signature/.test(document.activeElement?.getAttribute('aria-label') || ''))])
+  kb.push(['focus returns to the signature field', await page.evaluate(() => /Signature/.test(document.activeElement?.getAttribute('aria-label') || ''))])
   const txt = await page.$('.fld.fill input[aria-label^="Company name"]')
   await txt.focus(); await page.keyboard.type('Acme'); await page.keyboard.press('Tab')
   kb.push(['Tab out of a text field moves to the next control (not lost to the page)', await page.evaluate(() => document.activeElement && document.activeElement !== document.body)])
+  const pdfPath = join(tmpdir(), 'a11y-proof.pdf'); writeFileSync(pdfPath, '%PDF-1.4\n% proof\n%%EOF\n')
+  const attEl = await page.$('.fld.fill[aria-label*="Proof of insurance"]')
+  const [chooser] = await Promise.all([page.waitForFileChooser(), attEl.click()])
+  await chooser.accept([pdfPath])
+  await page.waitForFunction(() => /filled/.test(document.querySelector('.fld.fill[aria-label*="Proof of insurance"]')?.getAttribute('aria-label') || ''), { timeout: 10000 })
+  kb.push(['signer attaches a real file (uploaded, field shows filled)', !!(await page.$eval('.fld.fill[aria-label*="Proof of insurance"]', e => /a11y-proof\.pdf/.test(e.textContent)))])
   for (const [label, ok] of kb) { console.log((ok ? '  ✓ ' : '  ✗ ') + label); if (!ok) serious++ }
   await page.close()
 } finally {
