@@ -15,11 +15,13 @@ export const FOOTER_GROUPS = [
     ['/pay-per-document-e-signature', 'Pay per document'],
     ['/bulk-send-documents-for-signature', 'Bulk send'],
     ['/e-signature-templates', 'Templates and signing links'],
+    ['/free-tools', 'All free tools'],
     ['/signature-generator', 'Free signature generator'],
     ['/transparent-signature-png', 'Transparent signature PNG'],
     ['/contact', 'Contact']
   ]],
   ['Compare', [
+    ['/compare', 'All comparisons'],
     ['/best-free-e-signature-software', 'Best free e-signature software'],
     ['/free-docusign-alternative', 'Free DocuSign alternatives'],
     ['/signnow-alternative', 'SignNow alternative'],

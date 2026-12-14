@@ -136,7 +136,7 @@ ${p.head || ''}
 <header class="s-hero${p.compactHero ? ' compact' : ''}">
   <nav class="s-nav" aria-label="Main">
     <a class="s-logo" href="/" aria-label="${BRAND_NAME}">${LOGO}<span>${WORDMARK}</span></a>
-    <div class="s-links"><a href="/e-signature-pricing">Pricing</a><a href="/sign-pdf-online">Sign PDF free</a><a href="/signature-generator">Signature generator</a><a href="/blog">Blog</a><a href="/#/login">Log in</a><a class="s-btn" href="/#/signup" data-cta="nav">Start free</a></div>
+    <div class="s-links"><a href="/e-signature-pricing">Pricing</a><a href="/compare">Compare</a><a href="/sign-pdf-online">Sign PDF free</a><a href="/signature-generator">Signature generator</a><a href="/blog">Blog</a><a href="/#/login">Log in</a><a class="s-btn" href="/#/signup" data-cta="nav">Start free</a></div>
   </nav>
   <div class="s-hero-copy">
     <ol class="crumbs">${trail.map(([n, h], i) => i === trail.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${h}">${esc(n)}</a></li>`).join('')}</ol>
@@ -148,6 +148,7 @@ ${p.head || ''}
 </header>
 <main id="content" class="s-main">
 ${p.body}
+${p.related?.links?.length ? `<nav class="card s-related" aria-label="Related pages"><h2>More ${esc(p.related.name.toLowerCase())}</h2><ul>${p.related.links.map(([h, t]) => `<li><a href="${esc(h)}">${esc(t)}</a></li>`).join('')}</ul></nav>` : ''}
 ${p.faqs?.length ? `<section class="s-faq" aria-labelledby="faq"><h2 id="faq">Frequently asked questions</h2>${p.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${a}</div></details>`).join('')}</section>` : ''}
 ${p.noBottomCta ? '' : `<section class="s-band"><h2>Send your first document free</h2><p>Upload a PDF, place the fields, and email a signing link. After your free document it’s $1 each, 10 for $5, or 50 for $10.</p><a class="s-btn big" href="/#/signup" data-cta="band">Create a free account</a></section>`}
 </main>

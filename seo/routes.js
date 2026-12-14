@@ -15,6 +15,7 @@ import { HOWTO_PAGES_4 } from './howto-2026-12.js'
 import { RE_PAGES } from './re-agents-2026-12.js'
 import { TOOL_PAGES_4 } from './tools-2026-12.js'
 import { RE_TEMPLATE_LIST } from './re-template-list.js'
+import { HUB_PAGES, CLUSTERS } from './hubs-2026-12.js'
 import { SIGNATURE_PNG_PAGE } from './signature-png-page.js'
 import { PRIVACY, TERMS } from './legal.js'
 import { LEGAL_PAGES } from './legal-more.js'
@@ -27,7 +28,7 @@ export const INDEXNOW_KEY = '9c0f7c0d74dd681b044655de2b7164e1'
 const HTML_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
 const ASSET_CACHE = 'public, max-age=86400, s-maxage=604800'
 
-export const SEO_PAGES = [SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES]
+export const SEO_PAGES = [...HUB_PAGES, SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES]
 
 const HOME = {
   path: '/',
@@ -43,6 +44,17 @@ const SHELLS = {
   '/signup': { title: 'Create your free account | Easy Digital Signatures', description: 'Create a free account and send your first document for e-signature at no cost.' },
   '/login': { title: 'Log in | Easy Digital Signatures', description: 'Log in to send documents for signature.', robots: 'noindex,follow' },
   '/app': { title: 'Dashboard | Easy Digital Signatures', description: 'Your documents.', robots: 'noindex,nofollow' }
+}
+
+// Up to 6 same-cluster links per page, rotated so every page in a cluster gets linked.
+export function relatedFor(page) {
+  const c = CLUSTERS.find(([, test]) => test(page.path))
+  if (!c) return null
+  const peers = SEO_PAGES.filter(p => c[1](p.path) && !p.robots)
+  const i = peers.findIndex(p => p.path === page.path)
+  const out = []
+  for (let k = 1; k < peers.length && out.length < 6; k++) out.push(peers[(i + k) % peers.length])
+  return out.length ? { name: c[0], links: out.map(p => [p.path, p.crumb || p.h1]) } : null
 }
 
 function sitemapXml() {
@@ -137,7 +149,7 @@ export function registerSeo(app, { root, config }) {
     app.get(path, (req, res) => send(res, html, undefined, 'public, max-age=0, s-maxage=600'))
   }
   for (const page of SEO_PAGES) {
-    const html = renderPage(page)
+    const html = renderPage({ ...page, related: page.related || relatedFor(page) })
     app.get(page.path, (req, res) => send(res, html))
   }
   const sitemap = sitemapXml()

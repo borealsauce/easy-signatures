@@ -1,0 +1,90 @@
+import { APP_LD, SITE, checklist } from './layout.js'
+import { PRICING_BLOCK } from './shared-blocks.js'
+
+// Hubs (2026-12-14): /compare lists every alternative page; /free-tools lists every free tool.
+// Vendor facts below were read on each vendor's public pricing page on the date in the "Checked" column.
+const card = inner => '<section class="card"><div class="prose">' + inner + '</div></section>'
+const wide = inner => '<section class="card">' + inner + '</section>'
+const tbl = (head, rows) => '<div class="tbl-wrap"><table><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map((r, i) => '<tr' + (i === 0 ? ' class="us"' : '') + '>' + r.map((c, j) => '<td>' + (i === 0 && j === 0 ? '<b>' + c + '</b>' : c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'
+const a = (h, t) => '<a href="' + h + '">' + t + '</a>'
+
+export const VENDORS = [
+  ['DocuSign', 'No free sending plan', 'Personal $11/mo on an annual plan (5 envelopes a month)', '2026-12-14', '/docusign-alternative'],
+  ['Dropbox Sign (HelloSign)', 'Limited free tier', 'Essentials $10.05/mo billed yearly', '2026-12-14', '/dropbox-sign-alternative'],
+  ['Adobe Acrobat Sign', 'Free trial', 'Acrobat Standard US$14.99/mo on an annual plan', '2026-12-14', '/adobe-sign-alternative'],
+  ['PandaDoc', '5 documents a month', 'Starter $19/seat/mo billed annually', '2026-12-14', '/pandadoc-alternative'],
+  ['Jotform Sign', '10 signed documents a month', 'Bronze $34/mo billed annually', '2026-11-30', '/jotform-sign-alternative'],
+  ['Zoho Sign', '5 envelopes a month', 'Standard $10/user/mo billed annually', '2026-11-30', '/zoho-sign-alternative'],
+  ['SignNow', '7-day trial', 'Business $8/mo billed annually', '2026-11-16', '/signnow-alternative'],
+  ['Smallpdf (Sign.com)', '2 documents a month', 'Sign.com Premium USD 7/mo billed yearly', '2026-11-16', '/smallpdf-sign-alternative'],
+  ['SignWell', '3 documents a month', 'Light $10/mo billed yearly', '2026-12-14', '/signwell-alternative'],
+  ['DocuSeal', '10 request emails a month (cloud)', 'Pro $20/user/mo', '2026-12-14', '/docuseal-alternative'],
+  ['BoldSign', '25 envelopes a month (5 for personal emails until verified)', 'Growth $5/user/mo billed yearly', '2026-12-14', '/boldsign-alternative'],
+  ['Yousign', '2 signature requests a month', 'One €108/year (yearly billing, excl. VAT)', '2026-12-14', '/yousign-alternative'],
+  ['Signeasy', '14-day trial', 'Personal $7/mo billed yearly', '2026-12-14', '/signeasy-alternative'],
+  ['FormSwift', 'Closed in September 2026', '—', '2026-11-16', '/formswift-alternative']
+]
+
+export const TOOLS = [
+  ['/sign-pdf-online', 'Sign PDF online', 'Draw, type, or upload a signature; add text, dates, and check marks.'],
+  ['/fill-pdf-online', 'Fill PDF forms', 'Type into a PDF’s form fields and download, optionally flattened.'],
+  ['/merge-pdf', 'Merge PDF', 'Combine PDFs and JPG/PNG images into one file, in any order.'],
+  ['/make-pdf-signable', 'Make a PDF signable', 'Turn a PDF or photos into a document with a signature page.'],
+  ['/signature-generator', 'Signature generator', 'Type your name and pick a handwriting style.'],
+  ['/transparent-signature-png', 'Transparent signature PNG', 'Draw or type, download a cropped PNG with no background.'],
+  ['/esignature-cost-calculator', 'E-signature cost calculator', 'Compare a year of DocuSign, Dropbox Sign, Adobe, and PandaDoc with pay per document.'],
+  ['/real-estate-templates', 'Real estate templates', 'Blank disclosure acknowledgment, listing shell, addendum, and buyer acknowledgment PDFs.']
+]
+
+export const HUB_PAGES = [
+  {
+    path: '/compare',
+    title: 'Compare E-Signature Tools: 14 DocuSign Alternatives, Priced',
+    description: 'Every e-signature tool we’ve compared in one sortable table: free option, starting price, and the date we checked. Plus pay-per-document pricing from $1.',
+    eyebrow: 'Compare', crumb: 'Compare e-signature tools',
+    h1: 'Compare e-signature tools',
+    lede: 'Free plans, starting prices, and the date we read each vendor’s pricing page. Click a column to sort, and open any row for the full comparison.',
+    jsonld: [APP_LD, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'E-signature tool comparisons', itemListElement: VENDORS.map((v, i) => ({ '@type': 'ListItem', position: i + 1, name: v[0] + ' alternative', url: SITE + v[4] })) }],
+    body: [
+      wide('<h2>All comparisons</h2>' + tbl(['Service', 'Free option', 'Paid plans from', 'Checked', 'Comparison'], [['Easy Digital Signatures', 'First document free', '$1 per document, or 20¢ each in a 50-pack; no subscription', '—', a('/e-signature-pricing', 'Our pricing')], ...VENDORS.map(v => [v[0], v[1], v[2], v[3], a(v[4], v[0] + ' alternative')])]) + '<p class="src">Prices are US list prices before tax, as shown on each vendor’s public pricing page on the date listed. Plans change often; check the vendor’s page before you decide. Trademarks belong to their owners; we’re not affiliated.</p>'),
+      card('<h2>Not sure which fits?</h2>' + checklist(['Send a few documents a month: pay per document is usually cheapest. Try the ' + a('/esignature-cost-calculator', 'cost calculator') + '.', 'Send hundreds a month with a team: a flat plan from a larger provider may cost less.', 'Need it free: see ' + a('/best-free-e-signature-software', 'best free e-signature software') + ' and ' + a('/free-docusign-alternative', 'free DocuSign alternatives') + '.', 'Real estate agent: see ' + a('/docusign-alternative-for-realtors', 'DocuSign alternative for realtors') + '.']) + '<p>Just signing your own PDF? The ' + a('/sign-pdf-online', 'free PDF signer') + ' needs no account.</p>'),
+      card('<h2>Our pricing</h2>' + PRICING_BLOCK)
+    ].join('\n'),
+    faqs: [
+      ['What is the cheapest DocuSign alternative?', 'For occasional senders, pay per document is usually cheapest: Easy Digital Signatures is free for your first document, then $1 each, 10 for $5, or 50 for $10. Several tools also have small free plans, listed in the table.'],
+      ['How often are these prices checked?', 'Each row shows the date we read the vendor’s pricing page. We re-check before editing a comparison.'],
+      ['Which tools have a free plan?', 'Free tiers we found include PandaDoc, Jotform Sign, Zoho Sign, SignWell, DocuSeal, BoldSign, Yousign, and Smallpdf’s Sign.com, each with monthly limits. See the Free option column.'],
+      ['Do signers need an account?', 'Not with Easy Digital Signatures. Each signer gets a secure link and signs in any browser.']
+    ]
+  },
+  {
+    path: '/free-tools',
+    title: 'Free PDF & Signature Tools: Sign, Fill, Merge, No Sign-Up',
+    description: 'Free in-browser tools: sign a PDF, fill PDF forms, merge PDFs, make a PDF signable, signature generator, transparent PNG, and an e-signature cost calculator.',
+    eyebrow: 'Free tools', crumb: 'Free tools',
+    h1: 'Free PDF and signature tools',
+    lede: 'No account, no watermark, and your files stay on your device. When someone else needs to sign, send it for e-signature: your first document is free.',
+    jsonld: [APP_LD, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free PDF and signature tools', itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[1], url: SITE + t[0] })) }],
+    body: [
+      wide('<h2>Tools</h2>' + tbl(['Tool', 'What it does', 'Account needed'], [['Send for e-signature', 'Upload a PDF, place fields, email each signer a secure link. First document free, then $1.', '<a href="/#/signup" data-cta="tools-hub-signup">Free account</a>'], ...TOOLS.map(t => [a(t[0], t[1]), t[2], 'No'])])),
+      card('<h2>Why these are free</h2><p>They run in your browser with open-source PDF libraries, so they cost us almost nothing to offer. We charge only when you ask other people to sign: that needs secure links, email delivery, and an audit certificate.</p>' + checklist(['Nothing is uploaded to our servers.', 'No watermark on downloads.', 'Works on phones, tablets, Macs, PCs, and Chromebooks.'])),
+      card('<h2>When others need to sign</h2>' + PRICING_BLOCK)
+    ].join('\n'),
+    faqs: [
+      ['Are the tools really free?', 'Yes, with no account and no watermark. Paid credits are only for sending documents to other people for signature.'],
+      ['Are my files uploaded?', 'No. The tools work entirely in your browser.'],
+      ['Can I use them on my phone?', 'Yes. They work in mobile Safari and Chrome.'],
+      ['Which tool should I use to sign a PDF?', 'Use Sign PDF online to sign it yourself. To collect someone else’s signature, send it for e-signature.']
+    ]
+  }
+]
+
+// Related-pages clusters. Each page shows up to 6 others from its cluster.
+export const CLUSTERS = [
+  ['Compare', p => /alternative|best-free|^\/compare$|docusign-vs|e-signature-pricing|pay-per-document|cost-comparison|free-electronic-signature|sign-document-online-free/.test(p)],
+  ['E-signature law', p => /laws-by-state|are-electronic-signatures-legal|notarization-vs|vs-digital-signature/.test(p)],
+  ['Free tools', p => /^\/(sign-pdf-online|fill-pdf-online|merge-pdf|make-pdf-signable|signature-generator|transparent-signature-png|esignature-cost-calculator|free-tools|split-pdf|rotate-pdf)$/.test(p)],
+  ['Real estate', p => /real-estate|realtor|leases|rental|landlord/.test(p)],
+  ['How-to guides', p => /^\/(sign-pdf-on-|blog\/how-|sign-contract-online|add-initials|multiple-signatures|sign-google-doc|sign-word|sign-pdf-without|get-document-signed|fill-and-sign|send-document)/.test(p)],
+  ['Use cases', p => /e-signature-for-|-e-signature$|^\/(contractors|hr-onboarding|nda|bulk-send-documents-for-signature|e-signature-templates)$/.test(p)]
+]
