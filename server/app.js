@@ -40,7 +40,7 @@ import { existsSync } from 'node:fs'
 import { verifySvix, forwardInbound } from './inbound.js'
 import { recordDeliveryEvent, lookupByHash } from './evidence.js'
 import { recordEvent, cleanClientEvent, funnelReport, realVisitorsReport, ipHash } from './funnel.js'
-import { registerSeo } from '../seo/routes.js'
+import { SEO_PAGES, registerSeo } from '../seo/routes.js'
 import { notFoundPage } from '../seo/layout.js'
 
 function projectRoot() {
@@ -880,6 +880,22 @@ export async function createApp(env = process.env) {
     res.sendFile(join(root, 'layouts', req.params.id + '.html'))
   })
   app.use('/layouts', express.static(join(root, 'layouts')))
+
+  // Friendly 404 for unknown pages: suggest the closest pages by shared words in the URL.
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api/') || !req.accepts('html')) return next()
+    const words = req.path.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2)
+    const score = p => p.path.toLowerCase().split(/[^a-z0-9]+/).filter(w => words.includes(w)).length
+    const pages = SEO_PAGES.filter(p => !p.robots && p.path !== '/')
+    const best = pages.map(p => [score(p), p]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).slice(0, 5).map(([, p]) => p)
+    const li = list => '<ul>' + list.map(p => '<li><a href="' + escapeHtml(p.path) + '">' + escapeHtml(p.crumb || p.h1) + '</a></li>').join('') + '</ul>'
+    const popular = ['/sign-pdf-online', '/free-tools', '/compare', '/e-signature-pricing', '/real-estate-agents'].map(x => pages.find(p => p.path === x)).filter(Boolean)
+    res.status(404).type('html').send(notFoundPage({
+      path: req.path.slice(0, 200), h1: 'Page not found',
+      lede: 'That address doesn’t match a page on this site.',
+      body: (best.length ? '<h2>Were you looking for</h2>' + li(best) : '') + '<h2>Popular pages</h2>' + li(popular) + '<p>Or <a href="/#/signup" data-cta="404-signup">send a document for signature</a>: your first one is free.</p>'
+    }))
+  })
 
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err)

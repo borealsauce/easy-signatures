@@ -1665,18 +1665,30 @@ export async function completeDocument(ctx, id) {
   recipients.set(owner.email, owner.full_name)
   for (const s of signers) if (s.email) recipients.set(s.email, s.full_name)
   const filename = `${String(doc.name).replace(/[^\w\-]+/g, '_').slice(0, 80) || 'document'}_signed.pdf`
+  // Owner who just used their free document and has never bought: one plain line about what the next ones cost.
+  let ownerNote = null
+  try {
+    const [ent, paid] = await Promise.all([
+      ctx.db.query(`select credits from entitlements where user_id=$1`, [doc.owner_id]),
+      ctx.db.query(`select 1 from payments where user_id=$1 limit 1`, [doc.owner_id])
+    ])
+    if (!paid.rows[0] && Number(ent.rows[0]?.credits || 0) === 0) ownerNote = `That was your free document. Your next ones are $1 each, or as little as 20¢ each in a 50-pack, with no subscription: <a href="${ctx.config.appUrl}/#/app">buy credits when you need them</a>.`
+  } catch {}
   for (const [email, name] of recipients) {
     try {
       const sentId = await ctx.email.send({
         to: email,
         subject: `Completed: ${doc.name}`,
-        text: `${doc.name} is signed. The sealed PDF is attached. Verify it at ${ctx.config.appUrl}/verify/${id}`,
+        text: `${doc.name} is signed. The sealed PDF is attached. Verify it at ${ctx.config.appUrl}/verify/${id}` + (email === owner.email && ownerNote ? `
+
+That was your free document. Your next ones are $1 each, or as little as 20¢ each in a 50-pack, with no subscription: ${ctx.config.appUrl}/#/app` : ''),
         html: htmlEmail({
           title: 'Everyone has signed',
           intro: `Hi ${esc(name || '')}, <b>${esc(doc.name)}</b> is complete. The sealed PDF is attached. You can confirm the file fingerprint at the link below.`,
           button: 'Verify fingerprint',
           href: `${ctx.config.appUrl}/verify/${id}`,
-          brand: brandOf(owner, ctx)
+          brand: brandOf(owner, ctx),
+          note: email === owner.email ? ownerNote : null
         }),
         attachments: [{ filename, content: Buffer.from(sealed.bytes).toString('base64') }]
       }).then(sent => trackEmail(ctx, sent, { documentId: id, signerId: signers.find(x => x.email === email)?.id || null, email, kind: 'completed' }))
