@@ -46,8 +46,18 @@ export function tagCounts(docs) {
   return [...m.values()].sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag))
 }
 
-export function filterDocs(docs, { folder = 'All', status = 'all', q = '', tag = '' } = {}, now = Date.now()) {
-  return docs.filter(d => (folder === 'All' || d.folder === folder) && matchesStatus(d, status, now) && matchesQuery(d, q) && matchesTag(d, tag))
+// Date range on the created date. from/to are YYYY-MM-DD in local time; to is inclusive.
+export function matchesDateRange(d, from = '', to = '') {
+  if (!from && !to) return true
+  const t = new Date(d.created).getTime()
+  if (!Number.isFinite(t)) return false
+  if (from) { const f = new Date(from + 'T00:00:00').getTime(); if (Number.isFinite(f) && t < f) return false }
+  if (to) { const e = new Date(to + 'T00:00:00').getTime() + 864e5; if (Number.isFinite(e) && t >= e) return false }
+  return true
+}
+
+export function filterDocs(docs, { folder = 'All', status = 'all', q = '', tag = '', from = '', to = '' } = {}, now = Date.now()) {
+  return docs.filter(d => (folder === 'All' || d.folder === folder) && matchesStatus(d, status, now) && matchesQuery(d, q) && matchesTag(d, tag) && matchesDateRange(d, from, to))
 }
 
 export function statusCounts(docs, folder = 'All', now = Date.now()) {

@@ -561,7 +561,7 @@ function dashboard() {
   V.innerHTML = `${phoneBanner()}${creditBanner()}${tplNudgeBanner()}<div class="row"><h1 style="margin:0">Documents</h1><span class="sp"></span>${meter()}${ds.some(d => ['sent', 'waiting'].includes(d.status)) ? '<button id="rall" title="Email a reminder to everyone who hasn’t signed yet. Doesn’t use credits.">↻ Resend all unsigned</button>' : ''}<a class="btn" href="#/bulk">Bulk send</a><a class="btn p" href="#/new">+ New document</a><label class="btn">⬆ Upload<input type="file" accept="${ACCEPT}" multiple hidden onchange="uploadFiles(this.files)"></label></div>
   <div class="grid4" style="margin:18px 0">${[['Drafts', c('draft')], ['Awaiting signatures', c('sent') + c('waiting')], ['Completed', c('completed')], ['Avg. hours to complete', avg]].map(([l, v]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>
   <div class="card" style="margin-bottom:18px"><h3>Documents sent per month</h3><div class="bar" style="margin:16px 0 22px">${per.map((v, i) => `<div style="height:${v / mx * 100}%" title="${v}"><span>${months[i].toLocaleString('en', { month: 'short' })} · ${v}</span></div>`).join('') || '<p>No documents yet.</p>'}</div></div>
-  <div class="row" style="margin-bottom:10px">${S.folders.map(f => `<button class="${f === folder ? 'p' : ''}" data-f="${esc(f)}">📁 ${esc(f)}</button>`).join('')}<span class="sp"></span><input id="q" type="search" aria-label="Search documents" placeholder="Search by document, signer, or email" value="${esc(sessionStorage.qq || '')}"><button id="csv" title="Download the documents shown as a CSV file">Export CSV</button><button id="zipdl" title="Download the completed documents shown as one ZIP file">Download ZIP</button></div><div class="row" id="stf" role="group" aria-label="Filter by status" style="margin-bottom:10px;flex-wrap:wrap;gap:6px"></div><div id="dt"></div>`
+  <div class="row" style="margin-bottom:10px">${S.folders.map(f => `<button class="${f === folder ? 'p' : ''}" data-f="${esc(f)}">📁 ${esc(f)}</button>`).join('')}<span class="sp"></span><input id="q" type="search" aria-label="Search documents" placeholder="Search by document, signer, or email" value="${esc(sessionStorage.qq || '')}"><button id="csv" title="Download the documents shown as a CSV file">Export CSV</button><button id="zipdl" title="Download the completed documents shown as one ZIP file">Download ZIP</button></div><div class="row" id="stf" role="group" aria-label="Filter by status" style="margin-bottom:10px;flex-wrap:wrap;gap:6px"></div><div class="row" id="drf" role="group" aria-label="Filter by created date" style="margin-bottom:10px;flex-wrap:wrap;gap:6px;align-items:center"><span class="note">Created:</span><button data-dr="7">Last 7 days</button><button data-dr="30">Last 30 days</button><button data-dr="month">This month</button><button data-dr="year">This year</button><label class="note" for="dfrom">From</label><input id="dfrom" type="date" value="${esc(sessionStorage.qfrom || '')}"><label class="note" for="dto">To</label><input id="dto" type="date" value="${esc(sessionStorage.qto || '')}"><button id="dclear">Clear dates</button></div><div id="dt"></div>`
   const drawT = () => {
     const q = $('#q').value || ''; sessionStorage.qq = q
     const status = sessionStorage.qst || 'all'
@@ -576,7 +576,7 @@ function dashboard() {
     if (!tagRow) { $('#stf').insertAdjacentHTML('afterend', '<div class="row" id="tagf" role="group" aria-label="Filter by tag" style="margin-bottom:10px;flex-wrap:wrap;gap:6px"></div>'); tagRow = $('#tagf') }
     tagRow.innerHTML = tc.length ? '<span class="note" style="align-self:center">Tags:</span>' + tc.map(x => `<button class="${x.tag.toLowerCase() === tagNow.toLowerCase() ? 'p' : ''}" data-tag="${esc(x.tag)}" aria-pressed="${x.tag.toLowerCase() === tagNow.toLowerCase()}">#${esc(x.tag)} <span class="note">${x.n}</span></button>`).join('') + (tagNow ? '<button data-tag="">Clear tag</button>' : '') : ''
     $$('[data-tag]').forEach(b => b.onclick = () => { sessionStorage.qtag = b.dataset.tag && b.dataset.tag.toLowerCase() !== tagNow.toLowerCase() ? b.dataset.tag : ''; drawT() })
-    shown = filterDocs(ds, { folder, status, q, tag })
+    shown = filterDocs(ds, { folder, status, q, tag, from: sessionStorage.qfrom || '', to: sessionStorage.qto || '' })
     for (const id of [...sel])
       if (!ds.some(d => d.id === id)) sel.delete(id)
     const rows = shown.map(d => {
@@ -701,6 +701,22 @@ function dashboard() {
     }
   }
   const resend = $('#resend'); if (resend) resend.onclick = async () => { const r = await api('/api/auth/resend', { method: 'POST' }); toast(r.ok ? 'Confirmation email sent' : (r.json?.message || 'Could not send')) }
+  const ymd = dt => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0')
+  $$('[data-dr]').forEach(b => b.onclick = () => {
+    const now = new Date(), k = b.dataset.dr
+    let from = new Date(now)
+    if (k === '7') from.setDate(now.getDate() - 6)
+    else if (k === '30') from.setDate(now.getDate() - 29)
+    else if (k === 'month') from = new Date(now.getFullYear(), now.getMonth(), 1)
+    else from = new Date(now.getFullYear(), 0, 1)
+    sessionStorage.qfrom = ymd(from); sessionStorage.qto = ymd(now)
+    $('#dfrom').value = sessionStorage.qfrom; $('#dto').value = sessionStorage.qto
+    $$('[data-dr]').forEach(x => { x.classList.toggle('p', x === b); x.setAttribute('aria-pressed', String(x === b)) })
+    drawT()
+  })
+  $('#dfrom').onchange = e => { sessionStorage.qfrom = e.target.value; $$('[data-dr]').forEach(x => { x.classList.remove('p'); x.setAttribute('aria-pressed', 'false') }); drawT() }
+  $('#dto').onchange = e => { sessionStorage.qto = e.target.value; $$('[data-dr]').forEach(x => { x.classList.remove('p'); x.setAttribute('aria-pressed', 'false') }); drawT() }
+  $('#dclear').onclick = () => { sessionStorage.qfrom = ''; sessionStorage.qto = ''; $('#dfrom').value = ''; $('#dto').value = ''; $$('[data-dr]').forEach(x => { x.classList.remove('p'); x.setAttribute('aria-pressed', 'false') }); drawT() }
   $('#q').oninput = drawT
   $('#csv').onclick = () => {
     const blob = new Blob([docsToCsv(shown)], { type: 'text/csv' }); const a = document.createElement('a')
