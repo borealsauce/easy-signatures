@@ -64,6 +64,7 @@ create table if not exists documents (
   replaces uuid,
   scheduled_at timestamptz,
   redirect_url text,
+  email_subject text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -462,3 +463,4 @@ alter table documents add column if not exists redirect_url text;
 create index if not exists documents_scheduled_idx on documents (scheduled_at) where status = 'scheduled';
 alter table profiles add column if not exists embed_origins jsonb not null default '[]'::jsonb;
 alter table signers add column if not exists private_message text;
+alter table documents add column if not exists email_subject text;

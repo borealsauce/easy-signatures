@@ -147,6 +147,7 @@ export async function sendFromTemplate(ctx, user, body, device) {
     idv: created.idv,
     folder: created.folder,
     redirectUrl: body.redirectUrl,
+    emailSubject: body.emailSubject,
     signers,
     fields: created.fields
   })

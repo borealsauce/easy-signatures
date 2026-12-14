@@ -145,7 +145,7 @@ const doc = id => S.docs.find(d => d.id === id) || S.templates.find(d => d.id ==
 function payload(d) {
   return {
     name: d.name, folder: d.folder, ordered: !!d.ordered, expiresDays: d.expiresDays, remindDays: d.remindDays,
-    message: d.message, idv: !!d.idv, redirectUrl: d.redirectUrl || '', signers: d.signers.map(s => ({ id: s.id, name: s.name, email: s.email, role: s.role, color: s.color, privateMessage: s.privateMessage || '' })),
+    message: d.message, idv: !!d.idv, redirectUrl: d.redirectUrl || '', emailSubject: d.emailSubject || '', signers: d.signers.map(s => ({ id: s.id, name: s.name, email: s.email, role: s.role, color: s.color, privateMessage: s.privateMessage || '' })),
     fields: d.fields
   }
 }
@@ -1278,7 +1278,7 @@ async function editor(id) {
   <h4 style="margin-top:16px">Field properties</h4><div id="props"><p style="font-size:13px;color:var(--mut)">Select a field.</p></div>
   <h4 style="margin-top:16px">Settings</h4><label class="f">Folder</label><select id="fo">${S.folders.slice(1).map(f => `<option ${f === d.folder ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>
   <label class="f" for="ex">Expires after (days)</label><input id="ex" type="number" min="1" max="365" value="${d.expiresDays}" style="width:100%"><p class="note" style="font-size:12px">The signing link closes after this many days. Unsigned signers and you get a warning email 2 days before.</p><label class="f">Automatic reminders</label>${remindSelect('rm', d.remindDays, 'style="width:100%"')}<p class="note" style="font-size:12px">Emails only people who haven’t signed. Up to 5 reminders; stops when signed, voided or expired.${locked && !d.tpl ? ` Sent ${d.autoReminders || 0} automatic so far.${d.lastReminded ? ' Last reminded ' + fmt(d.lastReminded) + '.' : ''}` : ''}</p>
-  <label class="row" style="font-size:13px;margin-top:8px"><input type="checkbox" id="idv" ${d.idv ? 'checked' : ''}> Email an access code</label><label class="f">Message</label><textarea id="msg" style="width:100%">${esc(d.message || '')}</textarea>
+  <label class="row" style="font-size:13px;margin-top:8px"><input type="checkbox" id="idv" ${d.idv ? 'checked' : ''}> Email an access code</label><label class="f" for="esub">Email subject (optional)</label><input id="esub" maxlength="150" placeholder="Leave blank for the default subject" value="${esc(d.emailSubject || '')}" style="width:100%" ${locked ? 'disabled' : ''}><p class="note" style="font-size:12px">Used for the signing invitation and reminders. You can use {document}, {sender} and {recipient}.</p><label class="f" for="msg">Message</label><textarea id="msg" style="width:100%">${esc(d.message || '')}</textarea>
   <label class="f" for="rdu">After signing, send signers to (optional)</label><input id="rdu" type="url" inputmode="url" placeholder="https://yoursite.com/thanks" value="${esc(d.redirectUrl || '')}" style="width:100%" ${locked ? 'disabled' : ''}><p class="note" style="font-size:12px">After finishing, remote signers see a thank-you and go to this page 5 seconds later. In-person signing stays on this device.</p>
   ${locked && d.signers.some(s => s.token) ? `<h4>Signing links</h4>${d.signers.filter(s => s.token).map(s => `<p style="font-size:12px"><b>${esc(s.name)}</b> ${s.role === 'in-person' ? '<span class="note">(in person)</span>' : ''}<br><a href="#/${s.role === 'in-person' ? 'inperson/' + d.id : 'sign/' + s.token}">${s.role === 'in-person' ? 'Hand this device' : 'Open link'}</a></p>`).join('')}` : ''}</div></div>`
   window.addSigner = () => { d.signers.push({ id: uid(), name: 'Signer ' + (d.signers.length + 1), email: '', role: 'signer', color: COLORS[d.signers.length % 6], done: false }); save(); drawS() }
@@ -1469,6 +1469,7 @@ async function editor(id) {
   }
   $('#idv').onchange = e => { d.idv = e.target.checked; save() }
   $('#msg').onchange = e => { d.message = e.target.value; save() }
+  if ($('#esub')) $('#esub').onchange = e => { d.emailSubject = e.target.value; save() }
   if ($('#rdu')) $('#rdu').onchange = e => {
     const v = e.target.value.trim()
     if (v && !/^https?:\/\/[^\s/]+\.[^\s]+/i.test(v)) return toast('Enter a full web address that starts with https://')

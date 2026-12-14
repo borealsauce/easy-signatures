@@ -145,6 +145,7 @@ function mapDoc(row, signers, events, secret, reveal) {
     lastReminded: iso(row.last_reminded_at),
     scheduledAt: iso(row.scheduled_at),
     redirectUrl: row.redirect_url || null,
+    emailSubject: row.email_subject || '',
     autoReminders: num(row.auto_reminders),
     message: row.message,
     idv: row.idv,
@@ -1016,7 +1017,7 @@ export async function saveDraft(ctx, user, id, body) {
   await ctx.db.tx(async q => {
     await q(
       `update documents set name=$2, folder=$3, ordered_sign=$4, expires_days=$5, remind_days=$6,
-        message=$7, idv=$8, fields=$9::jsonb, redirect_url=$10, updated_at=now() where id=$1`,
+        message=$7, idv=$8, fields=$9::jsonb, redirect_url=$10, email_subject=$11, updated_at=now() where id=$1`,
       [
         id,
         name,
@@ -1027,7 +1028,8 @@ export async function saveDraft(ctx, user, id, body) {
         String(body.message || '').slice(0, 2000),
         !!body.idv,
         JSON.stringify(fields),
-        body.redirectUrl === undefined ? (doc.redirect_url || null) : cleanRedirect(body.redirectUrl)
+        body.redirectUrl === undefined ? (doc.redirect_url || null) : cleanRedirect(body.redirectUrl),
+        body.emailSubject === undefined ? (doc.email_subject || null) : cleanSubject(body.emailSubject)
       ]
     )
     await insertSigners(q, id, signers)
@@ -1062,8 +1064,8 @@ export async function instantiateTemplate(ctx, user, templateId) {
     value: null
   }))
   await ctx.db.query(
-    `update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8 where id=$1`,
-    [created.id, JSON.stringify(fields), template.ordered_sign, template.expires_days, template.remind_days, template.message, template.idv, template.redirect_url || null]
+    `update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8, email_subject=$9 where id=$1`,
+    [created.id, JSON.stringify(fields), template.ordered_sign, template.expires_days, template.remind_days, template.message, template.idv, template.redirect_url || null, template.email_subject || null]
   )
   return getOwned(ctx, user, created.id)
 }
@@ -1092,8 +1094,8 @@ export async function copyAsTemplate(ctx, user, id, name) {
     signer: f.signer === ME_ID ? ME_ID : (idMap.get(f.signer) || created.signers[0]?.id),
     value: null
   }))
-  await ctx.db.query(`update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8 where id=$1`, [
-    created.id, JSON.stringify(fields), doc.ordered_sign, doc.expires_days, doc.remind_days, doc.message, doc.idv, doc.redirect_url || null
+  await ctx.db.query(`update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8, email_subject=$9 where id=$1`, [
+    created.id, JSON.stringify(fields), doc.ordered_sign, doc.expires_days, doc.remind_days, doc.message, doc.idv, doc.redirect_url || null, doc.email_subject || null
   ])
   return getOwned(ctx, user, created.id)
 }
@@ -1173,6 +1175,23 @@ async function trackEmail(ctx, sent, { documentId, signerId, email, kind }) {
   return id
 }
 
+// Custom email subject: {document}, {sender} and {recipient} placeholders; blank keeps the default.
+function customSubject(doc, user, reminder, signer) {
+  const raw = String(doc.email_subject || '').trim()
+  if (!raw) return null
+  const out = raw
+    .replace(/\{document\}/gi, doc.name || '')
+    .replace(/\{sender\}/gi, user?.full_name || '')
+    .replace(/\{recipient\}/gi, signer?.name || signer?.full_name || '')
+    .replace(/\s+/g, ' ').trim().slice(0, 150)
+  if (!out) return null
+  return reminder ? 'Reminder: ' + out : out
+}
+function cleanSubject(v) {
+  const t = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 150)
+  return t || null
+}
+
 async function emailSigner(ctx, user, doc, signer, token, accessCode, { reminder = false } = {}) {
   if (!signer.email) return null
   const href = `${ctx.config.appUrl}/#/sign/${token}`
@@ -1183,7 +1202,7 @@ async function emailSigner(ctx, user, doc, signer, token, accessCode, { reminder
     : 'You don’t need an account. The link is unique to you.'
   const sent = await ctx.email.send({
     to: signer.email,
-    subject: reminder ? `Reminder: “${doc.name}” is waiting for your ${signer.role === 'approver' ? 'review' : 'signature'}` : `${brandOf(user, ctx).company} sent you “${doc.name}” to ${signer.role === 'approver' ? 'review' : 'sign'}`,
+    subject: customSubject(doc, user, reminder, signer) || (reminder ? `Reminder: “${doc.name}” is waiting for your ${signer.role === 'approver' ? 'review' : 'signature'}` : `${brandOf(user, ctx).company} sent you “${doc.name}” to ${signer.role === 'approver' ? 'review' : 'sign'}`),
     text: `${hi}${reminder ? 'reminder: ' : ''}${user.full_name} asked you to ${signer.role === 'approver' ? 'review' : 'sign'} ${doc.name}.${signer.private_message ? ' Private note for you: ' + signer.private_message : ''} ${href}${accessCode ? ' Access code: ' + accessCode : ''}`,
     html: htmlEmail({
       title: reminder ? `Reminder: ${doc.name}` : doc.name,
@@ -1808,8 +1827,8 @@ async function cloneFromTemplate(ctx, template, { name, email, fields: merge = n
     return out
   })
   await ctx.db.query(
-    'update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8 where id=$1',
-    [created.id, JSON.stringify(fields), template.ordered_sign && keep.filter(s => s.role !== 'cc').length > 1, template.expires_days, template.remind_days, template.message, template.idv, template.redirect_url || null]
+    'update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8, email_subject=$9 where id=$1',
+    [created.id, JSON.stringify(fields), template.ordered_sign && keep.filter(s => s.role !== 'cc').length > 1, template.expires_days, template.remind_days, template.message, template.idv, template.redirect_url || null, template.email_subject || null]
   )
   return { owner, id: created.id }
 }
@@ -2501,8 +2520,8 @@ export async function duplicateDocument(ctx, user, id) {
   })
   const fieldIds = new Map(asJson(doc.fields, []).map((f, i) => [f.id, fields[i]?.id]))
   for (const f of fields) if (f.cond) f.cond = fieldIds.get(f.cond) || null
-  await ctx.db.query(`update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8, replaces=$9 where id=$1`, [
-    created.id, JSON.stringify(fields), doc.ordered_sign, doc.expires_days, doc.remind_days, doc.message, doc.idv, doc.redirect_url || null, doc.is_template ? null : id
+  await ctx.db.query(`update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8, replaces=$9, email_subject=$10 where id=$1`, [
+    created.id, JSON.stringify(fields), doc.ordered_sign, doc.expires_days, doc.remind_days, doc.message, doc.idv, doc.redirect_url || null, doc.is_template ? null : id, doc.email_subject || null
   ])
   await audit(ctx.db.query.bind(ctx.db), created.id, { type: 'Duplicated from “' + doc.name + '”', actor: user.full_name || 'You', email: user.email })
   return getOwned(ctx, user, created.id)
