@@ -2266,3 +2266,49 @@ export async function ownerAttachment(ctx, user, id, fieldId) {
   const bytes = await ctx.storage.get(f.att.key)
   return { bytes, name: f.att.name, mime: f.att.mime }
 }
+
+
+// A signer who isn't the right person can hand the document to someone else. The sender is emailed and it's audited.
+export async function reassignSigner(ctx, token, body = {}, device = {}) {
+  const q = ctx.db.query.bind(ctx.db)
+  const s = await signerByToken(ctx, token)
+  if (!s) throw fail(404, 'not_found', 'This signing link is not valid.')
+  const doc = await partyDoc(ctx, s)
+  if (!['sent', 'waiting'].includes(doc.status)) throw fail(409, 'status', 'This document is not open for signing.')
+  if (s.signed_at || s.declined_at) throw fail(409, 'signed', 'You have already finished with this document.')
+  if (s.role === 'in-person' || s.role === 'cc') throw fail(400, 'role', 'This signer can’t be reassigned.')
+  const signers = await loadSigners(q, doc.id)
+  const pending = signers.filter(x => x.role !== 'cc' && !x.signed_at && !x.declined_at)
+  if (doc.ordered_sign && pending[0]?.id !== s.id) throw fail(409, 'waiting_turn', 'It isn’t your turn to sign yet.')
+  const name = String(body.name || '').trim().slice(0, 120)
+  const email = String(body.email || '').trim().toLowerCase().slice(0, 200)
+  const reason = String(body.reason || '').trim().slice(0, 300)
+  if (!name) throw fail(400, 'name', 'Enter the new signer’s name.')
+  if (!emailOk(email)) throw fail(400, 'email', 'Enter a valid email address.')
+  if (email === (s.email || '').toLowerCase()) throw fail(400, 'same', 'That’s the current signer’s email.')
+  if (signers.some(x => x.id !== s.id && x.role !== 'cc' && (x.email || '').toLowerCase() === email)) throw fail(409, 'duplicate', 'That person is already signing this document.')
+  if (!await allow(ctx.db, 'reassign:' + doc.id, { limit: 3, windowMs: 24 * 3600 * 1000 })) throw fail(429, 'rate_limited', 'This document has been reassigned too many times today.')
+  const newToken = randomToken(32)
+  const access = doc.idv ? String(Math.floor(100000 + Math.random() * 900000)) : null
+  await q('update signers set full_name=$2, email=$3, token=$4, token_hash=$5, access_code_hash=$6, viewed_at=null, view_ip=null where id=$1',
+    [s.id, name, email, seal(newToken, ctx.config.jwtSecret), sha256(newToken), access ? hashSecret(access, ctx.config.jwtSecret) : null])
+  await audit(q, doc.id, { type: 'Reassigned by ' + s.full_name + ' (' + (s.email || 'no email') + ') to ' + name + ' (' + email + ')' + (reason ? ': ' + reason : '') + '. Previous signing link disabled.', actor: s.full_name, email: s.email, ip: device.ip, ua: device.ua, signerId: s.id, meta: { from: s.email, to: email, reason: reason || null } })
+  const owner = (await q('select * from profiles where id=$1', [doc.owner_id])).rows[0]
+  try {
+    const messageId = await emailSigner(ctx, owner, doc, { ...s, full_name: name, name, email }, newToken, access)
+    await audit(q, doc.id, { type: 'Email sent to ' + name, actor: 'System', email, signerId: s.id, meta: messageId ? { messageId, provider: 'Resend' } : null })
+  } catch (err) {
+    await audit(q, doc.id, { type: 'Email failed', actor: 'System', email, signerId: s.id, meta: { error: String(err.message || err).slice(0, 200), email } })
+  }
+  if (owner?.email) {
+    try {
+      await ctx.email.send({
+        to: owner.email,
+        subject: '“' + doc.name + '” was reassigned to ' + name,
+        text: s.full_name + ' reassigned “' + doc.name + '” to ' + name + ' (' + email + ')' + (reason ? '. Reason: ' + reason : '') + '. ' + ctx.config.appUrl + '/#/app',
+        html: htmlEmail({ title: 'Document reassigned', intro: esc(s.full_name) + ' passed <b>' + esc(doc.name) + '</b> to <b>' + esc(name) + '</b> (' + esc(email) + ')' + (reason ? '.<br><br>Reason: ' + esc(reason) : '.') + '<br><br>If that’s not right, open the document and use Edit recipient.', button: 'Open dashboard', href: ctx.config.appUrl + '/#/app', brand: brandOf(owner, ctx) })
+      })
+    } catch (err) { await ctx.logError?.('email.reassign', String(err.message || err)) }
+  }
+  return { ok: true, name, email }
+}

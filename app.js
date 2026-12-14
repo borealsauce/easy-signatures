@@ -1350,7 +1350,7 @@ async function signToken(token) {
   }
   const approver = s.role === 'approver'
   const brand = session.brand || {}
-  V.innerHTML = `<div class="signbar" style="border-top:4px solid ${esc(brand.color || 'var(--brand2)')}">${brand.logoUrl ? `<img src="${esc(brand.logoUrl)}" alt="" style="height:28px;max-width:140px;object-fit:contain">` : ''}<b>${esc(brand.company ? brand.company + ' · ' : '')}${esc(d.name)}</b><span>· ${esc(s.name)}${s.role === 'in-person' ? ' · signing in person' : ''}</span><span class="sp"></span><span id="prog" aria-live="polite"></span>${approver ? '' : '<button id="nx" style="background:var(--acc)">Next field</button>'}<button id="fin" class="p" style="background:var(--brand)">${approver ? 'Approve' : 'Finish'}</button><button id="dec" style="background:#fee2e2">Decline</button><button id="cm">Comments (${d.comments.length})</button></div>
+  V.innerHTML = `<div class="signbar" style="border-top:4px solid ${esc(brand.color || 'var(--brand2)')}">${brand.logoUrl ? `<img src="${esc(brand.logoUrl)}" alt="" style="height:28px;max-width:140px;object-fit:contain">` : ''}<b>${esc(brand.company ? brand.company + ' · ' : '')}${esc(d.name)}</b><span>· ${esc(s.name)}${s.role === 'in-person' ? ' · signing in person' : ''}</span><span class="sp"></span><span id="prog" aria-live="polite"></span>${approver ? '' : '<button id="nx" style="background:var(--acc)">Next field</button>'}<button id="fin" class="p" style="background:var(--brand)">${approver ? 'Approve' : 'Finish'}</button><button id="dec" style="background:#fee2e2">Decline</button>${approver || s.role === 'in-person' ? '' : '<button id="rea" title="Not the right person? Send it to someone else">Assign to someone else</button>'}<button id="cm">Comments (${d.comments.length})</button></div>
   <div class="card" id="consent" style="margin-bottom:12px">${session.accessCodeRequired ? `<label class="f" for="acode">Access code from your email</label><input id="acode" maxlength="6" style="max-width:160px;letter-spacing:3px">` : ''}<label class="row"><input type="checkbox" id="ok"> <span>${esc(session.consentText).replace('Terms of Use', '<a href="/terms" target="_blank" rel="noopener">Terms of Use</a>')} <small class="note">(consent version ${esc(session.consentVersion || '')})</small></span></label><p class="note" style="margin:8px 0 0">When you click ${approver ? 'Approve' : 'Finish'}, your ${approver ? 'approval' : 'signature'}, name, email, IP address, browser, and the time are recorded in the document’s audit trail.</p></div><div class="pages" id="pages"></div>`
   await renderPages($('#pages'), d)
   const mine = () => d.fields.filter(f => f.signer === s.id && visible(d.fields, f) && f.type !== 'formula')
@@ -1456,6 +1456,21 @@ async function signToken(token) {
       V.innerHTML = `<div class="card"><h2>You declined this document.</h2><p>The sender has been emailed:</p><p class="note">${esc(j.reason || reason)}</p>${handBack()}</div>`
     }
     setTimeout(() => box.focus(), 0)
+  }
+  const rea = $('#rea'); if (rea) rea.onclick = () => {
+    modal(`<h3>Assign to someone else</h3><p>Not the right person to sign? Send it to someone who is. The sender will be told, and your link will stop working.</p>
+      <label class="f" for="ran">Their name</label><input id="ran" maxlength="120" style="width:100%" autocomplete="off">
+      <label class="f" for="rae">Their email</label><input id="rae" type="email" maxlength="200" style="width:100%" autocomplete="off">
+      <label class="f" for="rar">Note for the sender (optional)</label><input id="rar" maxlength="300" style="width:100%">
+      <div class="row" style="margin-top:14px"><button class="p" id="rago">Send to them</button><button onclick="closeModal()">Cancel</button></div>`)
+    $('#rago').onclick = async () => {
+      $('#rago').disabled = true
+      const r = await fetch('/api/sign/' + token + '/reassign', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Device-Local': deviceLocal() }, body: JSON.stringify({ name: $('#ran').value, email: $('#rae').value, reason: $('#rar').value }) })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) { $('#rago').disabled = false; return toast(j.message || 'Could not reassign') }
+      closeModal()
+      V.innerHTML = `<div class="card" style="text-align:center"><h2>Sent to ${esc(j.name)}.</h2><p>We emailed ${esc(j.email)} a signing link and let the sender know. You can close this page.</p></div>`
+    }
   }
   $('#cm').onclick = () => { modal(`<h3>Comments</h3>${d.comments.map(c => `<div class="card" style="margin:6px 0;padding:10px"><b>${esc(c.who)}</b> <small>${fmt(c.ts)}</small><br>${esc(c.t)}</div>`).join('') || '<p>No comments yet.</p>'}<textarea id="ct" style="width:100%"></textarea><br><br><button class="p" id="cs">Post</button> <button onclick="closeModal()">Close</button>`); $('#cs').onclick = async () => { const t = $('#ct').value.trim(); if (!t) return; await fetch('/api/sign/' + token + '/comment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t }) }); d.comments.push({ t, who: s.name, ts: now() }); closeModal(); toast('Comment posted') } }
   $('#fin').onclick = async () => {

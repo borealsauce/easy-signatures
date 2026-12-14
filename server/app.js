@@ -13,7 +13,7 @@ import {
   bulkSend, checkPhone, commentAs, copyAsTemplate, createBlank, createLink, createUpload, finishDirectUpload, instantiateTemplate, startDirectUpload, UPLOAD_MAX_MB,
   startTwoFactor, enableTwoFactor, disableTwoFactor,
   declineSign, deleteDocument, deleteDocumentContent, documentEvidence, deviceFrom, fail, finishSign, grantCheckout, login,
-  ownerFile, publicStart, remind, correctSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
+  ownerFile, publicStart, remind, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
   saveDraft, saveSettings, saveFavorites, saveLogo, removeLogo, brandLogo, saveSignFields, sendDocument, setLinkActive, signSession,
   signerFile, signup, startPhone, stateFor, userFromAuth, verificationRecord,
   verifyEmailToken, resendByEmail, requestPasswordReset, resetPassword, logout, remindAll, setDocReminders, resendFromLink
@@ -661,6 +661,10 @@ export async function createApp(env = process.env) {
 
   app.post('/api/sign/:token/attachments/:fieldId', express.raw({ type: () => true, limit: '4200kb' }), asyncRoute(async (req, res) => {
     res.json(await uploadSignerAttachment(ctx, req.params.token, req.params.fieldId, req.body, req.get('x-filename'), deviceFrom(req, res, ctx.config)))
+  }))
+
+  app.post('/api/sign/:token/reassign', asyncRoute(async (req, res) => {
+    res.json(await reassignSigner(ctx, req.params.token, req.body || {}, deviceFrom(req, res, ctx.config)))
   }))
 
   app.post('/api/links', auth, asyncRoute(async (req, res) => {

@@ -193,3 +193,35 @@ test('correct a recipient after sending: new link to the new address, old link d
   for (let i = 0; i < 4; i++) last = await api(path(second.id), { method: 'PATCH', token: owner.auth, ip: owner.ip, device: owner.device, body: { email: 'second' + (10 + i) + '@sign.test' } })
   assert.equal(last.status, 429, last.text)
 })
+
+
+test('signer reassigns to someone else: new person emailed, old link dead, sender notified, audited, guarded', { timeout: 60000 }, async t => {
+  await boot()
+  t.after(shutdown)
+  const owner = await verifiedUser({ email: 'reassign-owner@example.com' })
+  const doc = await saveDoc(owner, {
+    name: 'Vendor agreement', ordered: true,
+    signers: [{ name: 'Assistant', email: 'assistant@acme.test' }, { name: 'Later', email: 'later@acme.test' }],
+    fields: [{ signerIndex: 0, label: 'A' }, { signerIndex: 1, label: 'B', x: 0.5 }]
+  })
+  const sent = await api('/api/documents/' + doc.id + '/send', { method: 'POST', token: owner.auth, ip: owner.ip, device: owner.device })
+  const tokA = sent.json.links.find(l => l.email === 'assistant@acme.test').url.split('/sign/')[1]
+  const tokB = sent.json.links.find(l => l.email === 'later@acme.test').url.split('/sign/')[1]
+  const ra = body => api('/api/sign/' + tokA + '/reassign', { method: 'POST', ip: '198.51.100.70', device: 'ra-dev-aaaa', body })
+  assert.equal((await api('/api/sign/' + tokB + '/reassign', { method: 'POST', ip: '198.51.100.71', device: 'rb-dev-aaaa', body: { name: 'X', email: 'x@acme.test' } })).status, 409, 'not your turn yet')
+  assert.equal((await ra({ name: 'Boss', email: 'nope' })).status, 400)
+  assert.equal((await ra({ name: 'Boss', email: 'later@acme.test' })).status, 409, 'already a signer')
+  const ok = await ra({ name: 'Bea Boss', email: 'bea@acme.test', reason: 'Bea signs contracts.' })
+  assert.equal(ok.status, 200, ok.text)
+  const mail = mailTo('bea@acme.test', m => /Vendor agreement/.test(m.subject || ''))
+  assert.ok(mail?.url || /\/sign\//.test(mail?.text || ''), 'new signer emailed')
+  assert.ok(mailTo('reassign-owner@example.com', m => /reassigned to Bea Boss/.test(m.subject || '')), 'sender notified')
+  assert.notEqual((await api('/api/sign/' + tokA, { ip: '198.51.100.70', device: 'ra-dev-aaaa' })).status, 200, 'old link dead')
+  const newTok = (mail.url || mail.text).match(/\/sign\/([A-Za-z0-9_-]+)/)[1]
+  const s = await api('/api/sign/' + newTok, { ip: '198.51.100.72', device: 'bea-dev-aaaa' })
+  assert.equal(s.status, 200, s.text)
+  assert.equal(s.json.me.name, 'Bea Boss')
+  const state = await api('/api/state', { token: owner.auth, ip: owner.ip, device: owner.device })
+  const d = (state.json.docs || state.json.documents).find(x => x.id === doc.id)
+  assert.ok(d.events.some(e => /Reassigned by Assistant \(assistant@acme.test\) to Bea Boss \(bea@acme.test\): Bea signs contracts/.test(e.t)))
+})
