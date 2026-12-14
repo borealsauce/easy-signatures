@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
 
-const EVENTS = ['document.signed', 'document.declined', 'document.expired']
+const EVENTS = ['document.signed', 'document.declined', 'document.expired', 'document.voided']
 // Retry schedule after a failed delivery (attempt 1 is immediate). Retries run from the maintenance job.
 export const RETRY_DELAYS_MIN = [5, 30, 120, 720, 1440]
 const MAX_ATTEMPTS = RETRY_DELAYS_MIN.length + 1

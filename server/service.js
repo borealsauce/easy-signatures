@@ -2436,3 +2436,41 @@ export async function embedOriginsForToken(ctx, token) {
   const row = (await ctx.db.query('select p.embed_origins from documents d join profiles p on p.id = d.owner_id where d.id=$1', [signer.document_id])).rows[0]
   return asJson(row?.embed_origins, [])
 }
+
+
+// ---- Owner voids a document that is out for signature ----
+export async function voidDocument(ctx, user, id, body = {}) {
+  const reason = String(body.reason || '').replace(/\s+/g, ' ').trim().slice(0, 300)
+  if (reason.length < 3) throw fail(400, 'reason', 'Add a short reason. Recipients will see it.')
+  const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
+  if (doc.status === 'scheduled') throw fail(409, 'status', 'This document hasn’t been sent yet. Use Cancel schedule instead.')
+  if (!['sent', 'waiting'].includes(doc.status)) throw fail(409, 'status', 'Only documents that are still out for signature can be voided.')
+  const r = await ctx.db.query(`update documents set status='voided', updated_at=now() where id=$1 and status in ('sent','waiting') returning id`, [id])
+  if (!r.rows[0]) throw fail(409, 'status', 'This document just changed. Reload and try again.')
+  const q = ctx.db.query.bind(ctx.db)
+  await audit(q, id, { type: 'Voided by ' + user.full_name + ': ' + reason, actor: user.full_name, email: user.email, meta: { reason } })
+  await retainAuditRecord(q, id, 'voided').catch(() => {})
+  // Tell the people who already had the document: in an ordered document, those up to the current signer.
+  const signers = await loadSigners(q, id)
+  const active = signers.filter(s => s.role !== 'cc')
+  const current = doc.ordered_sign ? active.find(s => !s.signed_at) : null
+  const told = active.filter(s => s.email && s.role !== 'in-person' && (!doc.ordered_sign || s.signed_at || s.viewed_at || (current && s.sort_index <= current.sort_index)))
+  const owner = (await q('select * from profiles where id=$1', [doc.owner_id])).rows[0]
+  let notified = 0
+  for (const s of told) {
+    try {
+      await ctx.email.send({
+        to: s.email,
+        subject: 'Voided: ' + doc.name,
+        text: (owner?.full_name || 'The sender') + ' canceled the signing request for “' + doc.name + '”. Reason: ' + reason + '. You don’t need to do anything, and the signing link no longer works.',
+        html: htmlEmail({ title: 'Signing request canceled', intro: 'Hi ' + esc(s.full_name || '') + ', ' + esc(owner?.full_name || 'the sender') + ' canceled the signing request for <b>' + esc(doc.name) + '</b>.<br><br>Reason: ' + esc(reason) + '<br><br>You don’t need to do anything. The signing link no longer works.', brand: brandOf(owner, ctx) })
+      })
+      notified++
+      await audit(q, id, { type: 'Void notice emailed to ' + s.full_name, actor: 'System', email: s.email, signerId: s.id })
+    } catch (err) {
+      await audit(q, id, { type: 'Void notice failed', actor: 'System', email: s.email, signerId: s.id, meta: { error: String(err.message || err).slice(0, 200) } })
+    }
+  }
+  try { await fireWebhooks(ctx, doc.owner_id, 'document.voided', { documentId: id, name: doc.name, reason }) } catch {}
+  return { ok: true, notified, document: await getOwned(ctx, user, id) }
+}

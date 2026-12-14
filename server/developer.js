@@ -5,7 +5,7 @@ import { allow } from './ratelimit.js'
 import { sendTestEvent, redeliver } from './webhooks.js'
 
 const KEY_PREFIX = 'eds_live_'
-const EVENTS = ['document.signed', 'document.declined', 'document.expired']
+const EVENTS = ['document.signed', 'document.declined', 'document.expired', 'document.voided']
 
 function privateHost(url) {
   let h = ''
