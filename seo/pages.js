@@ -187,7 +187,7 @@ export const PAGES = [
   })
 ]
 
-function useCase({ slug, crumb, title, description, h1, lede, docs, why, caution, faqs, extra = '', moreFaqs = [] }) {
+export function useCase({ slug, crumb, title, description, h1, lede, docs, why, caution, faqs, extra = '', moreFaqs = [] }) {
   return {
     path: '/' + slug, title, description, h1, lede, crumb, eyebrow: 'Use case',
     jsonld: [APP_LD],
