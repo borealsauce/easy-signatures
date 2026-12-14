@@ -62,6 +62,8 @@ create table if not exists documents (
   fields jsonb not null default '[]'::jsonb,
   comments jsonb not null default '[]'::jsonb,
   replaces uuid,
+  scheduled_at timestamptz,
+  redirect_url text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -454,3 +456,7 @@ alter table webhook_deliveries enable row level security;
 alter table teams enable row level security;
 alter table team_members enable row level security;
 alter table team_invites enable row level security;
+
+alter table documents add column if not exists scheduled_at timestamptz;
+alter table documents add column if not exists redirect_url text;
+create index if not exists documents_scheduled_idx on documents (scheduled_at) where status = 'scheduled';

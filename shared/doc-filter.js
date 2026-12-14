@@ -1,6 +1,6 @@
 // Dashboard search, status filters, and CSV export. Pure functions shared by the browser and tests.
 export const STATUS_FILTERS = [
-  ['all', 'All'], ['draft', 'Drafts'], ['waiting', 'Waiting'], ['expiring', 'Expiring soon'], ['completed', 'Completed'], ['declined', 'Declined'], ['expired', 'Expired'], ['voided', 'Voided']
+  ['all', 'All'], ['draft', 'Drafts'], ['scheduled', 'Scheduled'], ['waiting', 'Waiting'], ['expiring', 'Expiring soon'], ['completed', 'Completed'], ['declined', 'Declined'], ['expired', 'Expired'], ['voided', 'Voided']
 ]
 const DAY = 864e5
 

@@ -11,7 +11,7 @@ import {
 } from './crypto.js'
 import { num } from './db.js'
 import { FREE_MESSAGES, assertSignupAllowed, evaluateFree, noteCardFingerprint, recordFreeClaim } from './abuse.js'
-import { assertReadablePdf, blankPdf, imageToPdf, sealPdf } from './pdf.js'
+import { assertReadablePdf, blankPdf, imageToPdf, sealPdf, extractCertificate } from './pdf.js'
 import { htmlEmail, isVoipLine } from './providers.js'
 import { appConfirmUrl } from './confirm-link.js'
 import { DISABLED_MESSAGE } from './admin.js'
@@ -142,6 +142,8 @@ function mapDoc(row, signers, events, secret, reveal) {
     expiresDays: row.expires_days,
     remindDays: row.remind_days,
     lastReminded: iso(row.last_reminded_at),
+    scheduledAt: iso(row.scheduled_at),
+    redirectUrl: row.redirect_url || null,
     autoReminders: num(row.auto_reminders),
     message: row.message,
     idv: row.idv,
@@ -991,6 +993,15 @@ async function storeNewDoc(ctx, user, { name, template, signers, bytes, folder, 
   return getOwned(ctx, user, id)
 }
 
+export function cleanRedirect(v) {
+  const raw = String(v == null ? '' : v).trim()
+  if (!raw) return null
+  let u
+  try { u = new URL(raw) } catch { throw fail(400, 'redirect', 'Enter a full web address that starts with https://') }
+  if (!['https:', 'http:'].includes(u.protocol) || raw.length > 500 || !u.hostname.includes('.')) throw fail(400, 'redirect', 'Enter a full web address that starts with https://')
+  return u.toString()
+}
+
 export async function saveDraft(ctx, user, id, body) {
   const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
   if (doc.status !== 'draft') throw fail(409, 'locked', 'This document has already been sent.')
@@ -1003,7 +1014,7 @@ export async function saveDraft(ctx, user, id, body) {
   await ctx.db.tx(async q => {
     await q(
       `update documents set name=$2, folder=$3, ordered_sign=$4, expires_days=$5, remind_days=$6,
-        message=$7, idv=$8, fields=$9::jsonb, updated_at=now() where id=$1`,
+        message=$7, idv=$8, fields=$9::jsonb, redirect_url=$10, updated_at=now() where id=$1`,
       [
         id,
         name,
@@ -1013,7 +1024,8 @@ export async function saveDraft(ctx, user, id, body) {
         cadence(body.remindDays, 3),
         String(body.message || '').slice(0, 2000),
         !!body.idv,
-        JSON.stringify(fields)
+        JSON.stringify(fields),
+        body.redirectUrl === undefined ? (doc.redirect_url || null) : cleanRedirect(body.redirectUrl)
       ]
     )
     await insertSigners(q, id, signers)
@@ -1048,8 +1060,8 @@ export async function instantiateTemplate(ctx, user, templateId) {
     value: null
   }))
   await ctx.db.query(
-    `update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7 where id=$1`,
-    [created.id, JSON.stringify(fields), template.ordered_sign, template.expires_days, template.remind_days, template.message, template.idv]
+    `update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8 where id=$1`,
+    [created.id, JSON.stringify(fields), template.ordered_sign, template.expires_days, template.remind_days, template.message, template.idv, template.redirect_url || null]
   )
   return getOwned(ctx, user, created.id)
 }
@@ -1078,8 +1090,8 @@ export async function copyAsTemplate(ctx, user, id, name) {
     signer: f.signer === ME_ID ? ME_ID : (idMap.get(f.signer) || created.signers[0]?.id),
     value: null
   }))
-  await ctx.db.query(`update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7 where id=$1`, [
-    created.id, JSON.stringify(fields), doc.ordered_sign, doc.expires_days, doc.remind_days, doc.message, doc.idv
+  await ctx.db.query(`update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8 where id=$1`, [
+    created.id, JSON.stringify(fields), doc.ordered_sign, doc.expires_days, doc.remind_days, doc.message, doc.idv, doc.redirect_url || null
   ])
   return getOwned(ctx, user, created.id)
 }
@@ -1185,7 +1197,7 @@ async function emailSigner(ctx, user, doc, signer, token, accessCode, { reminder
   return trackEmail(ctx, sent, { documentId: doc.id, signerId: signer.id, email: signer.email, kind: reminder ? 'reminder' : 'signing' })
 }
 
-export async function sendDocument(ctx, user, id, device) {
+export async function sendDocument(ctx, user, id, device, opts = {}) {
   let prepared
   try {
     prepared = await ctx.db.tx(async q => {
@@ -1194,7 +1206,8 @@ export async function sendDocument(ctx, user, id, device) {
       if (!doc) throw fail(404, 'not_found', 'Document not found.')
       if (doc.is_template) throw fail(400, 'template', 'Use the template to create a document, then send that document.')
       if (['sent', 'waiting', 'completed'].includes(doc.status)) return { ok: true, already: true, id }
-      if (doc.status !== 'draft') throw fail(409, 'status', `This document is ${doc.status}.`)
+      if (doc.status === 'scheduled' && !opts.dispatch) throw fail(409, 'scheduled', 'This document is scheduled. Use Send now or Cancel schedule.')
+      if (doc.status !== 'draft' && !(opts.dispatch && doc.status === 'scheduled')) throw fail(409, 'status', `This document is ${doc.status}.`)
       const signers = await loadSigners(q, id)
       const fields = asJson(doc.fields, [])
       const clientSigners = signers.map(s => ({ ...s, name: s.full_name }))
@@ -1247,6 +1260,11 @@ export async function sendDocument(ctx, user, id, device) {
           }
         }
       }
+      if (opts.scheduleAt) {
+        await q(`update documents set status='scheduled', billing_source=$2, scheduled_at=$3, updated_at=now() where id=$1`, [id, source, opts.scheduleAt])
+        await audit(q, id, { type: `Scheduled to send ${opts.scheduleAt.replace('T', ' ').slice(0, 16)} UTC`, actor: profile.full_name, email: profile.email, ip: device.ip, ua: device.ua })
+        return { ok: true, scheduled: true, id, source }
+      }
       const issued = []
       for (const s of signers) {
         if (s.role === 'cc') continue
@@ -1265,7 +1283,7 @@ export async function sendDocument(ctx, user, id, device) {
         [id, source, hash]
       )
       await q(`update profiles set first_send_ip=coalesce(first_send_ip,$2) where id=$1`, [user.id, device.ip || null])
-      await audit(q, id, { type: `Sent for signature (${doc.ordered_sign ? 'in order' : 'all at once'})`, actor: profile.full_name, email: profile.email, ip: device.ip, ua: device.ua })
+      await audit(q, id, { type: `Sent for signature (${doc.ordered_sign ? 'in order' : 'all at once'})${opts.dispatch ? ', on schedule' : ''}`, actor: profile.full_name, email: profile.email, ip: device.ip, ua: device.ua })
       return { ok: true, id, source, ordered: doc.ordered_sign, issued, doc: { ...doc, name: doc.name, message: doc.message }, profile }
     })
   } catch (err) {
@@ -1273,6 +1291,7 @@ export async function sendDocument(ctx, user, id, device) {
     if (reason) return { ok: false, status: 402, error: 'payment_required', reason, message: FREE_MESSAGES[reason] }
     throw err
   }
+  if (prepared.scheduled) return { ok: true, scheduled: true, billingSource: prepared.source, document: await getOwned(ctx, user, id) }
   if (!prepared.ok || prepared.already) return prepared.already ? { ok: true, already: true, document: await getOwned(ctx, user, id) } : prepared
   const firsts = prepared.ordered
     ? prepared.issued.filter(s => s.role !== 'cc').slice(0, 1)
@@ -1432,6 +1451,7 @@ export async function signSession(ctx, token, device, { markView }) {
     consentText: CONSENT_TEXT,
     consentVersion: CONSENT_VERSION,
     accessCodeRequired: !!fresh.idv && !me.signed_at,
+    redirectUrl: fresh.redirect_url || null,
     me: mapSigner(me, ctx.config.jwtSecret, false),
     document: mapped,
     brand: brandOf(owner, ctx)
@@ -1784,8 +1804,8 @@ async function cloneFromTemplate(ctx, template, { name, email, fields: merge = n
     return out
   })
   await ctx.db.query(
-    'update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7 where id=$1',
-    [created.id, JSON.stringify(fields), template.ordered_sign && keep.filter(s => s.role !== 'cc').length > 1, template.expires_days, template.remind_days, template.message, template.idv]
+    'update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8 where id=$1',
+    [created.id, JSON.stringify(fields), template.ordered_sign && keep.filter(s => s.role !== 'cc').length > 1, template.expires_days, template.remind_days, template.message, template.idv, template.redirect_url || null]
   )
   return { owner, id: created.id }
 }
@@ -2018,6 +2038,8 @@ async function expireDocument(ctx, id) {
 }
 
 export async function runMaintenance(ctx) {
+  let scheduled = 0
+  try { scheduled = (await dispatchScheduled(ctx)).sent } catch (err) { await ctx.logError?.('cron.scheduled', String(err.message || err)) }
   const warned = await sendExpiryWarnings(ctx)
   const expired = await ctx.db.query(
     `select id from documents where status in ('sent','waiting') and sent_at is not null
@@ -2050,7 +2072,7 @@ export async function runMaintenance(ctx) {
   const welcomed = await welcomeCron(ctx)
   let webhooks = null
   try { webhooks = await retryDueWebhooks(ctx); await pruneDeliveries(ctx) } catch (err) { await ctx.logError?.('cron.webhooks', String(err.message || err)) }
-  return { expired: expired.rows.length, reminded, signers, nudged, warned, welcomed, webhooks }
+  return { scheduled, expired: expired.rows.length, reminded, signers, nudged, warned, welcomed, webhooks }
 }
 
 function ago(date) {
@@ -2311,4 +2333,70 @@ export async function reassignSigner(ctx, token, body = {}, device = {}) {
     } catch (err) { await ctx.logError?.('email.reassign', String(err.message || err)) }
   }
   return { ok: true, name, email }
+}
+
+
+// ---- Scheduled send ----
+const SCHEDULE_MIN_MS = 5 * 60e3
+const SCHEDULE_MAX_DAYS = 90
+const DISPATCH_DEVICE = { localId: '', cookieId: '', ip: '', ua: 'scheduled-send', allowMissingDevice: true }
+
+export async function scheduleDocument(ctx, user, id, at, device = {}) {
+  const t = new Date(String(at || '')).getTime()
+  if (!Number.isFinite(t)) throw fail(400, 'when', 'Pick a date and time to send.')
+  if (t < Date.now() + SCHEDULE_MIN_MS) throw fail(400, 'when', 'Pick a time at least 5 minutes from now, or just press Send.')
+  if (t > Date.now() + SCHEDULE_MAX_DAYS * 864e5) throw fail(400, 'when', 'You can schedule up to 90 days ahead.')
+  return sendDocument(ctx, user, id, device, { scheduleAt: new Date(t).toISOString() })
+}
+
+export async function cancelSchedule(ctx, user, id) {
+  const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
+  if (doc.status !== 'scheduled') throw fail(409, 'status', 'This document is not scheduled.')
+  const r = await ctx.db.query(`update documents set status='draft', scheduled_at=null, updated_at=now() where id=$1 and status='scheduled' returning id`, [id])
+  if (!r.rows[0]) throw fail(409, 'status', 'This document was just sent.')
+  await audit(ctx.db.query.bind(ctx.db), id, { type: 'Scheduled send canceled (back to draft; already paid for)', actor: user.full_name, email: user.email })
+  return { ok: true, document: await getOwned(ctx, user, id) }
+}
+
+export async function sendScheduledNow(ctx, user, id) {
+  const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
+  if (doc.status !== 'scheduled') throw fail(409, 'status', 'This document is not scheduled.')
+  return sendDocument(ctx, user, id, DISPATCH_DEVICE, { dispatch: true })
+}
+
+export async function dispatchScheduled(ctx, { limit = 50 } = {}) {
+  const due = await ctx.db.query(`select id, owner_id from documents where status='scheduled' and scheduled_at <= now() order by scheduled_at limit $1`, [limit])
+  let sent = 0, failed = 0
+  for (const row of due.rows) {
+    const owner = (await ctx.db.query(`select * from profiles where id=$1`, [row.owner_id])).rows[0]
+    try {
+      if (!owner || owner.blocked_at) throw fail(403, 'account_disabled', 'Account disabled.')
+      const r = await sendDocument(ctx, owner, row.id, DISPATCH_DEVICE, { dispatch: true })
+      if (!r.ok) throw fail(r.status || 400, r.error || 'send', r.message || 'Could not send.')
+      sent++
+    } catch (err) {
+      failed++
+      await ctx.db.query(`update documents set status='draft', scheduled_at=null, updated_at=now() where id=$1 and status='scheduled'`, [row.id])
+      await audit(ctx.db.query.bind(ctx.db), row.id, { type: 'Scheduled send failed; moved back to draft', actor: 'System', meta: { error: String(err.message || err).slice(0, 200) } })
+    }
+  }
+  return { sent, failed }
+}
+
+// ---- Standalone certificate of completion (the certificate pages of the sealed PDF) ----
+async function certificateOf(ctx, doc) {
+  if (doc.content_deleted_at) throw fail(410, 'deleted', 'The owner deleted this document’s files. The audit-trail record is kept.')
+  if (doc.status !== 'completed' || !doc.final_path) throw fail(409, 'status', 'The certificate is ready after everyone signs.')
+  const [finalBytes, original] = await Promise.all([ctx.storage.get(doc.final_path), ctx.storage.get(doc.original_path)])
+  return { bytes: await extractCertificate(finalBytes, original), name: doc.name + '_certificate' }
+}
+
+export async function ownerCertificate(ctx, user, id) {
+  return certificateOf(ctx, await ownDoc(ctx.db.query.bind(ctx.db), user.id, id))
+}
+
+export async function signerCertificate(ctx, token) {
+  const signer = await signerByToken(ctx, token)
+  if (!signer) throw fail(404, 'not_found', 'This signing link is not valid.')
+  return certificateOf(ctx, await partyDoc(ctx, signer))
 }

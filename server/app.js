@@ -13,7 +13,7 @@ import {
   bulkSend, checkPhone, commentAs, copyAsTemplate, createBlank, createLink, createUpload, finishDirectUpload, instantiateTemplate, startDirectUpload, UPLOAD_MAX_MB,
   startTwoFactor, enableTwoFactor, disableTwoFactor,
   declineSign, deleteDocument, deleteDocumentContent, documentEvidence, deviceFrom, fail, finishSign, grantCheckout, login,
-  ownerFile, publicStart, remind, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
+  ownerFile, publicStart, remind, scheduleDocument, cancelSchedule, sendScheduledNow, dispatchScheduled, ownerCertificate, signerCertificate, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
   saveDraft, saveSettings, saveFavorites, saveLogo, removeLogo, brandLogo, saveSignFields, sendDocument, setLinkActive, signSession,
   signerFile, signup, startPhone, stateFor, userFromAuth, verificationRecord,
   verifyEmailToken, resendByEmail, requestPasswordReset, resetPassword, logout, remindAll, setDocReminders, resendFromLink
@@ -139,6 +139,7 @@ export async function createApp(env = process.env) {
       ev.ipHash = ipHash(ip, config.jwtSecret)
       if (/(?:^|;\s*)eds_internal=1/.test(String(req.headers.cookie || ''))) ev.internal = true
     }
+    await maybeDispatch()
     if (ev && await allow(db, 'ev:' + createHash('sha256').update(ip || 'unknown').digest('hex').slice(0, 16), { limit: 600, windowMs: 60 * 60 * 1000 })) await recordEvent(db, ev)
     res.status(204).end()
   }))
@@ -419,7 +420,23 @@ export async function createApp(env = process.env) {
     res.json(await adminSetActive(db, req.params.code, req.body?.active))
   }))
 
+  // Scheduled sends: dispatched by the daily cron, /api/cron/scheduled pings, and opportunistically on app and page activity.
+  let lastDispatch = 0
+  const maybeDispatch = async () => {
+    if (Date.now() - lastDispatch < 60e3) return null
+    lastDispatch = Date.now()
+    try { return await dispatchScheduled(ctx) } catch (err) { await ctx.logError?.('scheduled.dispatch', String(err.message || err)); return null }
+  }
+  const dispatchRoute = asyncRoute(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    const r = await maybeDispatch()
+    res.json({ ok: true, ran: !!r, sent: r?.sent || 0 })
+  })
+  app.get('/api/cron/scheduled', dispatchRoute)
+  app.post('/api/cron/scheduled', dispatchRoute)
+
   app.get('/api/state', auth, asyncRoute(async (req, res) => {
+    await maybeDispatch()
     const state = await stateFor(ctx, req.user, req.device)
     res.json({ ...state, me: { ...state.me, isAdmin: isAdmin(config, req.user), internal: internalEmails(config).includes(String(req.user.email || '').toLowerCase()) } })
   }))
@@ -603,6 +620,30 @@ export async function createApp(env = process.env) {
     const result = await sendDocument(ctx, req.user, req.params.id, req.device)
     if (!result.ok) return res.status(result.status || 400).json(result)
     res.json(result)
+  }))
+
+  app.post('/api/documents/:id/schedule', auth, asyncRoute(async (req, res) => {
+    const result = await scheduleDocument(ctx, req.user, req.params.id, req.body?.at, req.device)
+    if (!result.ok) return res.status(result.status || 400).json(result)
+    res.json(result)
+  }))
+
+  app.delete('/api/documents/:id/schedule', auth, asyncRoute(async (req, res) => {
+    res.json(await cancelSchedule(ctx, req.user, req.params.id))
+  }))
+
+  app.post('/api/documents/:id/send-now', auth, asyncRoute(async (req, res) => {
+    const result = await sendScheduledNow(ctx, req.user, req.params.id)
+    if (!result.ok) return res.status(result.status || 400).json(result)
+    res.json(result)
+  }))
+
+  app.get('/api/documents/:id/certificate', auth, asyncRoute(async (req, res) => {
+    pdf(res, await ownerCertificate(ctx, req.user, req.params.id), true)
+  }))
+
+  app.get('/api/sign/:token/certificate', asyncRoute(async (req, res) => {
+    pdf(res, await signerCertificate(ctx, req.params.token), true)
   }))
 
   app.post('/api/documents/remind-all', auth, asyncRoute(async (req, res) => {

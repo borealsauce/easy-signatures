@@ -194,3 +194,18 @@ export async function sealPdf({ original, doc, verifyUrl, publicVerifyUrl }) {
   const finalBytes = Buffer.from(await sealed.save())
   return { bytes: finalBytes, contentHash, finalHash: sha256(finalBytes) }
 }
+
+// The certificate-of-completion pages are appended after the signed pages, so they can be copied out on their own.
+export async function extractCertificate(finalBytes, originalBytes) {
+  const sealed = await PDFDocument.load(finalBytes)
+  const sourcePages = (await PDFDocument.load(originalBytes)).getPageCount()
+  const total = sealed.getPageCount()
+  if (total <= sourcePages) throw new Error('No certificate pages found')
+  const out = await PDFDocument.create()
+  out.setProducer('Easy Digital Signatures')
+  out.setCreator('Easy Digital Signatures')
+  out.setTitle('Certificate of Completion')
+  const idx = Array.from({ length: total - sourcePages }, (_, i) => sourcePages + i)
+  for (const p of await out.copyPages(sealed, idx)) out.addPage(p)
+  return Buffer.from(await out.save())
+}
