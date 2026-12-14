@@ -1,3 +1,4 @@
+import { ROUND_I_PAGES } from '../seo/round-i-2026-12.js'
 import { USECASE_PAGES_6 } from '../seo/usecases-2026-12.js'
 import { VS_PAGES } from '../seo/vs-2026-12.js'
 import { TOOL_PAGES_5 } from '../seo/tools-2026-12.js'
@@ -13,7 +14,7 @@ import { TOOL_PAGES_4 } from '../seo/tools-2026-12.js'
 
 test('agent, tool, and calculator pages', () => {
   const paths = SEO_PAGES.map(p => p.path)
-  for (const p of [...RE_PAGES, ...TOOL_PAGES_4, ...TOOL_PAGES_5, ...HUB_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES, ...VS_PAGES, ...USECASE_PAGES_6]) {
+  for (const p of [...RE_PAGES, ...TOOL_PAGES_4, ...TOOL_PAGES_5, ...HUB_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES, ...VS_PAGES, ...USECASE_PAGES_6, ...ROUND_I_PAGES]) {
     assert.ok(paths.includes(p.path), p.path)
     const html = renderPage(p)
     assert.match(html, /"@type":"FAQPage"/, p.path)

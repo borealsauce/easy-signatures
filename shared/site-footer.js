@@ -25,6 +25,7 @@ export const FOOTER_GROUPS = [
   ['Compare', [
     ['/compare', 'All comparisons'],
     ['/docusign-vs-dropbox-sign', 'DocuSign vs Dropbox Sign'],
+    ['/docusign-pricing', 'DocuSign pricing explained'],
     ['/best-free-e-signature-software', 'Best free e-signature software'],
     ['/free-docusign-alternative', 'Free DocuSign alternatives'],
     ['/signnow-alternative', 'SignNow alternative'],
@@ -59,7 +60,8 @@ export const FOOTER_GROUPS = [
     ['/consulting-agreement-e-signature', 'Consulting agreements'],
     ['/change-order-e-signature', 'Change orders'],
     ['/employee-handbook-acknowledgment', 'Handbook acknowledgments'],
-    ['/bill-of-sale-e-signature', 'Bill of sale']
+    ['/bill-of-sale-e-signature', 'Bill of sale'],
+    ['/e-signature-for-loan-officers', 'Loan officers']
   ]],
   ['Guides', [
     ['/blog', 'Blog'],
