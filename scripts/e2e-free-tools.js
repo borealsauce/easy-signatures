@@ -8,9 +8,9 @@ import { PDFDocument } from 'pdf-lib'
 import { createApp } from '../server/app.js'
 
 const dir = mkdtempSync(join(tmpdir(), 'eds-tools-'))
-let base = process.argv[2], server
+let base = process.argv[2], server, ctx
 if (!base) {
-  const ctx = await createApp({ NODE_ENV: 'test', APP_URL: 'http://127.0.0.1:4194', JWT_SECRET: 't', DATA_DIR: dir, DEV_MAILBOX: '1' })
+  ctx = await createApp({ NODE_ENV: 'test', APP_URL: 'http://127.0.0.1:4194', JWT_SECRET: 't', DATA_DIR: dir, DEV_MAILBOX: '1' })
   server = await new Promise(r => { const s = ctx.app.listen(4194, '127.0.0.1', () => r(s)) }); base = 'http://127.0.0.1:4194'
 }
 const form = await PDFDocument.create(); const pg = form.addPage([612, 792]); const f = form.getForm()
@@ -56,6 +56,14 @@ try {
   await page.click('#calc-out thead th:nth-child(3)'); await page.click('#calc-out thead th:nth-child(3)')
   const top = await page.$eval('#calc-out tbody tr td', td => td.textContent)
   ok('calculator: 10/month → EDS ' + calc[0][2] + '; sorted by cost desc, top = ' + top)
+  if (await page.$eval('#calc-consent', el => el.checked)) throw new Error('consent box must start unchecked')
+  await page.type('#calc-email', 'calc-e2e@example.com'); await page.click('#calc-mail button')
+  await page.waitForFunction(() => /Tick the box/.test(document.querySelector('#calc-mail-msg').textContent), { timeout: 5000 })
+  if (ctx.mailbox.some(m => m.to === 'calc-e2e@example.com')) throw new Error('email sent without consent')
+  await page.click('#calc-consent'); await page.click('#calc-mail button')
+  await page.waitForFunction(() => /Sent\./.test(document.querySelector('#calc-mail-msg').textContent), { timeout: 8000 })
+  if (!ctx.mailbox.some(m => m.to === 'calc-e2e@example.com' && /7914 Calle Jalisco/.test(m.text))) throw new Error('calculator email missing')
+  ok('calculator email: box starts unchecked, blocked without consent, sent with it (fake address, postal address in footer)')
   await page.goto(base + '/real-estate-agents', { waitUntil: 'networkidle0' })
   const tpl = await page.$$eval('a[href^="/templates/"]', as => as.map(a => a.getAttribute('href')))
   for (const h of tpl) { const r = await fetch(base + h); if (r.status !== 200 || !/pdf/.test(r.headers.get('content-type'))) throw new Error('template ' + h + ' ' + r.status) }

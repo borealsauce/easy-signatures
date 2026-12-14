@@ -30,6 +30,7 @@ export const PRIVACY = {
 <li><b>Two-factor authentication:</b> if you turn it on, we store an encrypted authenticator secret and one-way hashes of your recovery codes.</li></ul>
 <h2>How we use information</h2>
 <ul><li>To provide the service: store documents, send signing links, reminders, and completion emails, and produce signed PDFs with audit certificates.</li>
+<li>To send the short getting-started emails after you create an account, and, only if you tick the consent box on our cost calculator, one email with your calculator result (we do not keep that address or add it to a list).</li>
 <li>To process payments and keep your credit balance.</li>
 <li>To prevent fraud and abuse, including limiting the free document to one per person.</li>
 <li>To answer support requests and improve the service.</li>

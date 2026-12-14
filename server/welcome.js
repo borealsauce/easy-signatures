@@ -2,9 +2,10 @@
 // 2) ~day 2, a reminder if nothing has been sent; 3) ~day 5, a pack offer if nothing has been bought.
 // Only accounts created after this shipped are enrolled (profiles.welcome_enrolled_at is set in createProfile).
 // Every email has a one-click unsubscribe link (also as List-Unsubscribe headers).
-// Email 3 is promotional: it only goes out when MAIL_POSTAL_ADDRESS is set (CAN-SPAM needs a postal address).
+// Every email carries the business postal address (CAN-SPAM); see server/mailing.js.
 import { htmlEmail } from './providers.js'
 import { signJwt, readJwt } from './crypto.js'
+import { postalAddress } from './mailing.js'
 
 const BRAND = { company: 'Easy Digital Signatures', color: '#0f766e' }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -19,13 +20,13 @@ export async function unsubscribe(ctx, token) {
   return { ok: true }
 }
 
-function postal() { return String(process.env.MAIL_POSTAL_ADDRESS || '').trim() }
+const postal = postalAddress
 
 export function welcomeEmail(ctx, user, step) {
   const app = ctx.config.appUrl
   const first = esc(String(user.full_name || '').split(' ')[0] || 'there')
   const unsub = app + '/email/unsubscribe?t=' + encodeURIComponent(unsubToken(ctx, user.id))
-  const foot = 'You’re getting this because you created an Easy Digital Signatures account. <a href="' + unsub + '" style="color:#64748b">Unsubscribe from these tips</a>.' + (postal() ? '<br>Boreal MT LLC · ' + esc(postal()) : '')
+  const foot = 'You’re getting this because you created an Easy Digital Signatures account. <a href="' + unsub + '" style="color:#64748b">Unsubscribe from these tips</a>.' + '<br>' + esc(postal())
   const E = {
     1: {
       subject: 'Send your free document in 2 minutes',
@@ -52,7 +53,7 @@ export function welcomeEmail(ctx, user, step) {
   const unsubHeaders = { 'List-Unsubscribe': '<' + unsub + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
   return {
     to: user.email, subject: E.subject, headers: unsubHeaders,
-    text: E.title + '\n\n' + E.intro.replace(/<li>/g, '\n- ').replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') + '\n\n' + E.button + ': ' + E.href + '\n\nUnsubscribe: ' + unsub,
+    text: E.title + '\n\n' + E.intro.replace(/<li>/g, '\n- ').replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') + '\n\n' + E.button + ': ' + E.href + '\n\nUnsubscribe: ' + unsub + '\n' + postal(),
     html: htmlEmail({ title: E.title, intro: E.intro, button: E.button, href: E.href, note: foot, brand: BRAND, preheader: E.preheader })
   }
 }
@@ -95,7 +96,7 @@ export async function welcomeCron(ctx) {
       } else if (u.welcome_step === 2 && age >= 4.9) {
         const paid = (await ctx.db.query('select 1 from payments where user_id=$1 limit 1', [u.id])).rows.length
         if (paid) await ctx.db.query('update profiles set welcome_step=3 where id=$1', [u.id])
-        else if (postal()) { await send(ctx, u, 3); sent++ }
+        else { await send(ctx, u, 3); sent++ }
       }
     } catch (err) { await ctx.logError?.('email.welcome', String(err?.message || err)) }
   }

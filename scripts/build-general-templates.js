@@ -63,8 +63,52 @@ export const GEN_TEMPLATES = [
     ['p', 'Changes to the services or price must be in writing and signed by both parties. Either party may cancel with ______ days written notice; the client pays for work done up to cancellation.'],
     ['h', '4. Other terms'], ['p', L],
     ['sig', ['Client', 'Provider']]
+  ] },
+  { file: 'rental-application-acknowledgment.pdf', title: 'Rental Application Acknowledgment', note, parts: [
+    ['p', 'Property address: ______________________________________________________________'],
+    ['p', 'Applicant(s): ____________________________________   Date: ______________'],
+    ['h', 'Acknowledgment'],
+    ['p', 'I applied to rent the property above. I understand that submitting an application does not guarantee approval or hold the unit unless the landlord confirms in writing.'],
+    ['p', 'I confirm the information in my application is true and complete. I authorize the landlord or manager to verify it, including employment, rental history, and credit, as permitted by law.'],
+    ['p', 'Application fee paid: $____________   Screening fee, if any: $____________   Refundable? ____________'],
+    ['p', 'Fees and screening rules vary by state; the landlord will give required notices separately.'],
+    ['sig', ['Applicant', 'Applicant', 'Landlord / manager']]
+  ] },
+  { file: 'independent-contractor-agreement-shell.pdf', title: 'Independent Contractor Agreement (Shell)', note, parts: [
+    ['p', 'Client: ______________________________   Contractor: ______________________________'],
+    ['p', 'Start date: ______________   End date or "until complete": ______________'],
+    ['h', '1. Work'], ['p', L], ['p', L],
+    ['h', '2. Payment'],
+    ['p', 'Rate: $____________ (fixed / hourly).   Invoices due within ______ days of receipt.'],
+    ['h', '3. Independent contractor'],
+    ['p', 'Contractor controls how and when the work is done, uses their own tools, and is responsible for their own taxes and insurance. Contractor is not an employee. Whether a worker is a contractor depends on the facts and your state’s rules.'],
+    ['h', '4. Ownership and confidentiality'],
+    ['p', 'Ownership of the finished work: ______________________________________________'],
+    ['p', 'Contractor will keep the client’s non-public information confidential.'],
+    ['sig', ['Client', 'Contractor']]
+  ] },
+  { file: 'invoice-approval-form.pdf', title: 'Invoice Approval', note, parts: [
+    ['p', 'Invoice No.: ______________   Invoice date: ______________   Amount: $____________'],
+    ['p', 'Vendor / contractor: ______________________________   Project: ______________________________'],
+    ['h', 'Approval'],
+    ['p', 'Work described on the invoice is complete and accepted:   [ ] Yes, in full   [ ] Yes, with adjustments below   [ ] No'],
+    ['p', 'Approved amount: $____________   Adjustments or notes: ______________________________'],
+    ['p', L],
+    ['p', 'Approved for payment on or before: ______________'],
+    ['sig', ['Approver', 'Vendor / contractor']]
+  ] },
+  { file: 'home-inspection-agreement-shell.pdf', title: 'Home Inspection Agreement (Shell)', note, parts: [
+    ['p', 'Inspector / company: __________________________   License #: ____________'],
+    ['p', 'Client: ______________________________   Property address: ______________________________'],
+    ['p', 'Inspection date: ______________   Fee: $____________   Payable: ______________'],
+    ['h', 'Scope'],
+    ['p', 'The inspection is a visual review of the readily accessible areas of the property and its main systems on the inspection date. It does not include hidden or inaccessible areas, and is not a warranty or guarantee.'],
+    ['p', 'Additional services requested (radon, pests, sewer, other): ______________________________'],
+    ['h', 'Report and limits'],
+    ['p', 'The written report will be delivered within ______ days. Liability limits and dispute terms: ______________________________'],
+    ['p', 'Many states set inspector licensing, report standards, and limits on liability clauses; check yours before use.'],
+    ['sig', ['Client', 'Inspector']]
   ] }
 ]
-
 for (const t of GEN_TEMPLATES) writeFileSync(join(out, t.file), await build(t))
 console.log('wrote', GEN_TEMPLATES.length, 'templates')

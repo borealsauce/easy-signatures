@@ -42,6 +42,7 @@ import { recordDeliveryEvent, lookupByHash } from './evidence.js'
 import { recordEvent, cleanClientEvent, funnelReport, realVisitorsReport, ipHash } from './funnel.js'
 import { SEO_PAGES, registerSeo } from '../seo/routes.js'
 import { notFoundPage } from '../seo/layout.js'
+import { calcEmailRequest } from './calc-email.js'
 
 function projectRoot() {
   const here = dirname(fileURLToPath(import.meta.url))
@@ -195,6 +196,12 @@ export async function createApp(env = process.env) {
   app.post('/api/auth/signup', asyncRoute(async (req, res) => {
     const user = await signup(ctx, { name: req.body.name, email: req.body.email, password: req.body.password, ip: req.device.ip, promo: req.body.promo, acceptTerms: req.body.acceptTerms === true })
     res.status(201).json({ ok: true, email: user.email, emailSent: user.emailSent !== false, promo: user.promo || null })
+  }))
+
+  app.post('/api/calc-email', asyncRoute(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    const out = await calcEmailRequest(ctx, req)
+    res.status(out.status).json(out.body)
   }))
 
   app.post('/api/auth/forgot', asyncRoute(async (req, res) => {

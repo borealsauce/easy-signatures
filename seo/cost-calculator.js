@@ -22,5 +22,18 @@
   }
   inp.addEventListener('input', render)
   el.querySelectorAll('[data-n]').forEach(function (b) { b.addEventListener('click', function () { inp.value = b.getAttribute('data-n'); render() }) })
+
+  var form = document.getElementById('calc-mail')
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault()
+    var msg = document.getElementById('calc-mail-msg'), btn = form.querySelector('button')
+    var say = function (t, bad) { msg.textContent = t; msg.style.color = bad ? '#B91C1C' : '#0F766E' }
+    if (!document.getElementById('calc-consent').checked) return say('Tick the box to say you want this email.', true)
+    btn.disabled = true; say('Sending…')
+    fetch('/api/calc-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: document.getElementById('calc-email').value, perMonth: +inp.value || 0, consent: true, company: document.getElementById('calc-hp').value }) })
+      .then(function (r) { return r.json().then(function (j) { return [r.ok, j] }) })
+      .then(function (x) { btn.disabled = false; say(x[0] ? 'Sent. Check your inbox.' : (x[1].message || 'Could not send.'), !x[0]); if (x[0] && window.edsTrack) try { window.edsTrack('calc_email', {}) } catch (er) {} })
+      .catch(function () { btn.disabled = false; say('Could not send. Try again.', true) })
+  })
   render()
 })()
