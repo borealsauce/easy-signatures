@@ -4,7 +4,7 @@ import { PRICING_BLOCK, HOW_IT_WORKS, LEGAL_NOTE } from './shared-blocks.js'
 // State real estate e-signature pages (2026-12-14). Statute cites checked against the state code sites on this date.
 const card = inner => '<section class="card"><div class="prose">' + inner + '</div></section>'
 
-function stateRE({ slug, state, title, description, lede, law, forms, deeds, faqs }) {
+export function stateRE({ slug, state, title, description, lede, law, forms, deeds, faqs }) {
   return {
     path: '/' + slug, title, description, eyebrow: 'Real estate · ' + state, crumb: state + ' real estate e-signatures',
     breadcrumbs: [['Home', '/'], ['Real estate agents', '/real-estate-agents'], [state, '/' + slug]],
