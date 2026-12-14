@@ -52,5 +52,28 @@ export const USECASE_PAGES_8 = [
     extra: tplCard('simple-service-agreement.pdf'),
     caution: '<p>Contractor licensing for landscaping and irrigation work varies by state, and home improvement contract rules, including cancellation rights, may apply to larger projects. E-signatures are generally valid under the ESIGN Act and state UETA laws. Check your state’s rules for your type of work.</p>',
     faqs: [['Can customers approve a quote on their phone?', 'Yes. They open the emailed link and sign in the browser.'], ['Is there a free agreement template?', 'Yes. The simple service agreement is free to download, no account.']]
+  }),
+  useCase({
+    slug: 'tutoring-agreement-e-signature', crumb: 'Tutors',
+    title: 'Tutoring Agreement E-Signature: Parents Sign From Their Phone',
+    description: 'Send tutoring agreements, session policies, and parent permissions for e-signature. Parents sign from their phone. First document free, then $1 or less.',
+    h1: 'Tutoring agreements signed before the first session',
+    lede: 'Send your rates, cancellation policy, and parent consent in one document. Parents sign from their phone, and you start with clear terms.',
+    docs: ['Tutoring service agreements', 'Session package and payment terms', 'Cancellation and no-show policies', 'Parent consent for online sessions', 'Photo and recording permissions', 'Tutor contractor agreements for tutoring companies'],
+    why: '<p>Independent tutors lose money to late cancellations and unclear packages. A short signed agreement with rates, package terms, and a cancellation window settles most of that before it happens.</p><p>Save it as a template and add the parent as the signer. For a family with two guardians, add both. Each document is $1 or less, about 20¢ in a 50-pack.</p>',
+    extra: tplCard('simple-service-agreement.pdf'),
+    caution: '<p>When the student is a minor, a parent or guardian should sign. Some schools and districts have their own rules for tutors who work with their students, and recording sessions may need consent from everyone recorded under state law. E-signatures are generally valid under the ESIGN Act and state UETA laws.</p>',
+    faqs: [['Can both parents sign?', 'Yes. Add each as a signer; the agreement completes when both have signed.'], ['Can I send the same agreement to every new family?', 'Yes. Save it as a template, or use bulk send with a list of parents.']]
+  }),
+  useCase({
+    slug: 'hoa-e-signature', crumb: 'HOAs',
+    title: 'HOA E-Signature: Architectural Requests, Consents, and Board Approvals',
+    description: 'Collect HOA architectural requests, board approvals, and owner acknowledgments by e-signature. Owners sign from their phone. First document free, then $1 or less.',
+    h1: 'E-signatures for HOAs and community associations',
+    lede: 'Architectural requests, board approvals, and owner acknowledgments without chasing paper. Owners and board members sign from their phones.',
+    docs: ['Architectural review requests and approvals', 'Board resolutions and written consents', 'Owner rule and policy acknowledgments', 'Pool, clubhouse, and amenity waivers', 'Vendor and management contracts', 'Parking and gate access agreements'],
+    why: '<p>Volunteer boards are spread out and busy. Send a resolution to every board member with a signing order, or in parallel, and see who has signed on the dashboard. Automatic reminders do the chasing.</p><p>For notices to all owners, use bulk send so each owner gets their own copy and signed record. You pay per document, so a small HOA isn’t stuck with a monthly plan.</p>',
+    caution: '<p>Whether a board can act by written or electronic consent, and whether owners can vote or consent electronically, depends on your state’s community association laws and your governing documents. Check your bylaws and state law before replacing meetings or ballots with e-signatures. E-signatures are generally valid under the ESIGN Act and state UETA laws.</p>',
+    faqs: [['Can board members sign a resolution in a set order?', 'Yes. Turn on signing order, or let everyone sign at once.'], ['Can I send an acknowledgment to every owner?', 'Yes. Bulk send from a one-signer template; each owner gets a separate copy.']]
   })
 ]

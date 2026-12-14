@@ -17,7 +17,7 @@ export const VENDORS = [
   ['PandaDoc', '5 documents a month', 'Starter $19/seat/mo billed annually', '2026-12-14', '/pandadoc-alternative'],
   ['Jotform Sign', '10 signed documents a month', 'Bronze $34/mo billed annually', '2026-11-30', '/jotform-sign-alternative'],
   ['Zoho Sign', '5 envelopes a month', 'Standard $10/user/mo billed annually', '2026-11-30', '/zoho-sign-alternative'],
-  ['SignNow', '7-day trial', 'Business $8/mo billed annually', '2026-11-16', '/signnow-alternative'],
+  ['SignNow', 'Free trial', 'Business $8/mo billed annually (100 invites a year)', '2026-12-14', '/signnow-alternative'],
   ['Smallpdf (Sign.com)', '2 documents a month', 'Sign.com Premium USD 7/mo billed yearly', '2026-11-16', '/smallpdf-sign-alternative'],
   ['SignWell', '3 documents a month', 'Light $10/mo billed yearly', '2026-12-14', '/signwell-alternative'],
   ['DocuSeal', '10 request emails a month (cloud)', 'Pro $20/user/mo', '2026-12-14', '/docuseal-alternative'],
@@ -54,7 +54,7 @@ export const HUB_PAGES = [
     jsonld: [APP_LD, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'E-signature tool comparisons', itemListElement: VENDORS.map((v, i) => ({ '@type': 'ListItem', position: i + 1, name: v[0] + ' alternative', url: SITE + v[4] })) }],
     body: [
       wide('<h2>All comparisons</h2>' + tbl(['Service', 'Free option', 'Paid plans from', 'Checked', 'Comparison'], [['Easy Digital Signatures', 'First document free', '$1 per document, or 20¢ each in a 50-pack; no subscription', '—', a('/e-signature-pricing', 'Our pricing')], ...VENDORS.map(v => [v[0], v[1], v[2], v[3], a(v[4], v[0] + ' alternative')])]) + '<p class="src">Prices are US list prices before tax, as shown on each vendor’s public pricing page on the date listed. Plans change often; check the vendor’s page before you decide. Trademarks belong to their owners; we’re not affiliated.</p>'),
-      card('<h2>Head to head</h2><p>' + a('/docusign-vs-dropbox-sign', 'DocuSign vs Dropbox Sign') + ' · ' + a('/docusign-vs-adobe-sign', 'DocuSign vs Adobe Acrobat Sign') + ' · ' + a('/docusign-vs-pandadoc', 'DocuSign vs PandaDoc') + ' · ' + a('/docusign-pricing', 'DocuSign pricing explained') + ' · ' + a('/dropbox-sign-vs-pandadoc', 'Dropbox Sign vs PandaDoc') + ' · ' + a('/adobe-sign-vs-dropbox-sign', 'Adobe vs Dropbox Sign') + ' · ' + a('/docusign-vs-zoho-sign', 'DocuSign vs Zoho Sign') + ' · ' + a('/docusign-vs-jotform-sign', 'DocuSign vs Jotform Sign') + '</p>'),
+      card('<h2>Head to head</h2><p>' + a('/docusign-vs-dropbox-sign', 'DocuSign vs Dropbox Sign') + ' · ' + a('/docusign-vs-signnow', 'DocuSign vs SignNow') + ' · ' + a('/signnow-vs-signwell', 'SignNow vs SignWell') + ' · ' + a('/docusign-vs-adobe-sign', 'DocuSign vs Adobe Acrobat Sign') + ' · ' + a('/docusign-vs-pandadoc', 'DocuSign vs PandaDoc') + ' · ' + a('/docusign-pricing', 'DocuSign pricing explained') + ' · ' + a('/dropbox-sign-vs-pandadoc', 'Dropbox Sign vs PandaDoc') + ' · ' + a('/adobe-sign-vs-dropbox-sign', 'Adobe vs Dropbox Sign') + ' · ' + a('/docusign-vs-zoho-sign', 'DocuSign vs Zoho Sign') + ' · ' + a('/docusign-vs-jotform-sign', 'DocuSign vs Jotform Sign') + '</p>'),
       card('<h2>Not sure which fits?</h2>' + checklist(['Send a few documents a month: pay per document is usually cheapest. Try the ' + a('/esignature-cost-calculator', 'cost calculator') + '.', 'Send hundreds a month with a team: a flat plan from a larger provider may cost less.', 'Need it free: see ' + a('/best-free-e-signature-software', 'best free e-signature software') + ' and ' + a('/free-docusign-alternative', 'free DocuSign alternatives') + '.', 'Real estate agent: see ' + a('/docusign-alternative-for-realtors', 'DocuSign alternative for realtors') + '.']) + '<p>Just signing your own PDF? The ' + a('/sign-pdf-online', 'free PDF signer') + ' needs no account.</p>'),
       card('<h2>Our pricing</h2>' + PRICING_BLOCK)
     ].join('\n'),
@@ -111,7 +111,7 @@ export const TEMPLATES_HUB = {
 
 // Related-pages clusters. Each page shows up to 6 others from its cluster.
 export const CLUSTERS = [
-  ['Compare', p => /alternative|best-free|^\/compare$|(docusign|dropbox-sign|adobe-sign)-vs-|docusign-pricing|e-signature-pricing|pay-per-document|cost-comparison|free-electronic-signature|sign-document-online-free/.test(p)],
+  ['Compare', p => /alternative|best-free|^\/compare$|(docusign|dropbox-sign|adobe-sign|signnow)-vs-|docusign-pricing|e-signature-pricing|pay-per-document|cost-comparison|free-electronic-signature|sign-document-online-free/.test(p)],
   ['E-signature law', p => /laws-by-state|are-electronic-signatures-legal|notarization-vs|vs-digital-signature/.test(p)],
   ['Free tools', p => /^\/(free-templates|sign-pdf-online|fill-pdf-online|merge-pdf|make-pdf-signable|signature-generator|transparent-signature-png|esignature-cost-calculator|free-tools|split-pdf|rotate-pdf|jpg-to-pdf)$/.test(p)],
   ['Real estate', p => /real-estate|realtor|leases|rental|landlord/.test(p)],

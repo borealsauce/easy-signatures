@@ -6,7 +6,9 @@ export const SOURCES = {
   adobe: ['Adobe Acrobat plans and pricing', 'https://www.adobe.com/acrobat.html'],
   pandadoc: ['PandaDoc pricing', 'https://www.pandadoc.com/pricing/'],
   jotform: ['Jotform Sign features and pricing', 'https://www.jotform.com/products/sign/pricing/'],
-  zoho: ['Zoho Sign pricing', 'https://www.zoho.com/sign/pricing.html']
+  zoho: ['Zoho Sign pricing', 'https://www.zoho.com/sign/pricing.html'],
+  signnow: ['signNow plans and pricing', 'https://www.signnow.com/pricing'],
+  signwell: ['SignWell pricing', 'https://www.signwell.com/pricing/']
 }
 const link = k => `<a href="${SOURCES[k][1]}" rel="nofollow noopener" target="_blank">${SOURCES[k][0]}</a>`
 
@@ -41,6 +43,16 @@ export const COMPETITORS = {
     ['Standard', '$10/user/month billed annually, or $12/user/month billed monthly', '25 envelopes per user per month'],
     ['Professional', '$16/user/month billed annually, or $20/user/month billed monthly', 'Unlimited envelopes'],
     ['Enterprise', '$22/user/month billed annually, or $28/user/month billed monthly', 'Unlimited envelopes, plus bulk send, SignForms, and APIs']
+  ] },
+  signnow: { name: 'SignNow', rows: [
+    ['Business', '$8/month billed annually, or $20 month to month', '100 invites per year, unlimited users'],
+    ['Business Premium', '$18/month billed annually, or $30 month to month', 'Adds bulk send, signing links, payments'],
+    ['Enterprise', '$30/month billed annually, or $50 month to month', 'Adds branding, SMS, signer authentication']
+  ] },
+  signwell: { name: 'SignWell', rows: [
+    ['Free', '$0', '3 documents a month, 1 template'],
+    ['Light', '$10/month billed yearly', 'Unlimited documents, 1 sender, bulk send'],
+    ['Business', '$30/month billed yearly', '3 senders, attachments, in-person signing, branding']
   ] }
 }
 
