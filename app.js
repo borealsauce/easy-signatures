@@ -589,7 +589,7 @@ function dashboard() {
     afterRender()
   }
   const chosen = () => ds.filter(d => sel.has(d.id))
-  const bulkBar = () => `<div class="card row" id="bulkbar" role="region" aria-label="Selected documents" style="margin-bottom:10px;gap:8px;align-items:center"><b role="status">${sel.size} selected</b><button id="bmove">Move to folder…</button><button id="bzip">Download ZIP</button><button id="bvoid" class="danger">Void…</button><button id="bdel" class="danger">Delete drafts…</button><span class="sp"></span><button id="bclear">Clear selection</button></div>`
+  const bulkBar = () => `<div class="card row" id="bulkbar" role="region" aria-label="Selected documents" style="margin-bottom:10px;gap:8px;align-items:center"><b role="status">${sel.size} selected</b><button id="bmove">Move to folder…</button><button id="brem">Send reminders</button><button id="bzip">Download ZIP</button><button id="bvoid" class="danger">Void…</button><button id="bdel" class="danger">Delete drafts…</button><span class="sp"></span><button id="bclear">Clear selection</button></div>`
   const bindBulkBar = () => {
     if (!$('#bulkbar')) return
     $('#bclear').onclick = () => { sel.clear(); drawT() }
@@ -605,6 +605,23 @@ function dashboard() {
         for (const d of chosen()) { const r = await api('/api/documents/' + d.id + '/organize', { method: 'PATCH', body: { folder } }); if (r.ok) ok++ }
         if (!S.folders.includes(folder)) { S.folders.push(folder); await api('/api/settings', { method: 'PUT', body: { brand: S.brand, folders: S.folders } }) }
         closeModal(); sel.clear(); await hydrate(); toast(`Moved ${ok} document${ok === 1 ? '' : 's'} to ${folder}`); route()
+      }
+    }
+    $('#brem').onclick = async () => {
+      const ids = chosen().filter(d => ['sent', 'waiting'].includes(d.status)).map(d => d.id)
+      if (!ids.length) return toast('None of the selected documents is waiting for signatures.')
+      const pre = await api('/api/documents/remind-all', { method: 'POST', body: { dryRun: true, ids } })
+      if (!pre.ok) return toast(pre.json?.message || 'Could not check documents')
+      const p = pre.json
+      const skippedNote = p.skipped ? `<p class="note">${p.skipped} selected document${p.skipped === 1 ? ' was' : 's were'} reminded in the last 24 hours and will be skipped.</p>` : ''
+      if (!p.signers) return modal(`<h3>Nothing to remind</h3><p>No one on the selected documents is waiting to be reminded right now.</p>${skippedNote}<button onclick="closeModal()">OK</button>`)
+      modal(`<h3>Send reminders to ${p.signers} signer${p.signers === 1 ? '' : 's'} on ${p.documents} selected document${p.documents === 1 ? '' : 's'}?</h3><p>Only people who haven’t signed yet get the reminder. This doesn’t use any credits.</p>${skippedNote}<div class="row" style="margin-top:12px"><button class="p" id="bremgo">Send reminders</button><button onclick="closeModal()">Cancel</button></div>`)
+      $('#bremgo').onclick = async () => {
+        $('#bremgo').disabled = true
+        const r = await api('/api/documents/remind-all', { method: 'POST', body: { ids } })
+        closeModal(); sel.clear()
+        toast(r.ok ? `Reminders sent to ${r.json.reminded} signer${r.json.reminded === 1 ? '' : 's'}` : (r.json?.message || 'Could not send reminders'))
+        await hydrate(); route()
       }
     }
     $('#bvoid').onclick = () => {

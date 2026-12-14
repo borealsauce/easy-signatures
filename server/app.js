@@ -715,7 +715,7 @@ export async function createApp(env = process.env) {
   }))
 
   app.post('/api/documents/remind-all', auth, asyncRoute(async (req, res) => {
-    res.json(await remindAll(ctx, req.user, { dryRun: !!req.body?.dryRun }))
+    res.json(await remindAll(ctx, req.user, { dryRun: !!req.body?.dryRun, ids: Array.isArray(req.body?.ids) ? req.body.ids : null }))
   }))
 
   app.patch('/api/documents/:id/reminders', auth, asyncRoute(async (req, res) => {

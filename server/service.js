@@ -1379,10 +1379,15 @@ export async function remind(ctx, user, id, { force = false, auto = false } = {}
 }
 
 // Preview + run "Resend all unsigned" for one account. Skips documents reminded in the last 24 hours.
-export async function remindAll(ctx, user, { dryRun = false } = {}) {
-  const docs = (await ctx.db.query(
+export async function remindAll(ctx, user, { dryRun = false, ids = null } = {}) {
+  let docs = (await ctx.db.query(
     `select * from documents where owner_id=$1 and status in ('sent','waiting') and not is_template order by sent_at`, [user.id]
   )).rows
+  if (Array.isArray(ids)) {
+    if (ids.length > 100) throw fail(400, 'too_many', 'Select up to 100 documents at a time.')
+    const want = new Set(ids.map(x => String(x)))
+    docs = docs.filter(d => want.has(d.id))
+  }
   const plan = []
   let skipped = 0
   for (const doc of docs) {
