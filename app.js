@@ -1093,11 +1093,15 @@ async function googleDocToFile(doc, token) {
 }
 
 function newDoc() {
-  V.innerHTML = `<h1>Start a document</h1><div id="dz" class="dz"><div class="ic">⬆️</div><h3>Drop PDFs, Word docs, or images here</h3><p>PDF · Word · Excel · CSV · text · JPG · PNG · HEIC · screenshots &amp; more · up to ${MAX_MB} MB each. Several photos become one document.</p>${(S.docs || []).length ? '' : '<p class="note">No file handy? <button id="sample2" class="tap">Try a sample agreement</button> to see how placing fields and sending works.</p>'}<div class="cloud-btns"><label class="btn p lg">Browse files<input type="file" id="up" accept="${ACCEPT}" multiple hidden></label><label class="btn lg camb">📷 Photo or camera<input type="file" id="upcam" accept="image/*" multiple hidden></label>${cloudImportButtons()}</div></div>
+  const pc = pendingContact()
+  const pcBar = pc ? `<div class="card row" id="ucbar" role="status" style="margin-bottom:12px;gap:8px;align-items:center"><span>Recipient for your next document: <b>${esc(pc.name ? pc.name + ' (' + pc.email + ')' : pc.email)}</b>. Upload a file or pick a template, and they’ll be added automatically.</span><span class="sp"></span><button id="ucblank">Start from a blank page</button><button id="ucx" aria-label="Don’t use this contact">✕</button></div>` : ''
+  V.innerHTML = pcBar + `<h1>Start a document</h1><div id="dz" class="dz"><div class="ic">⬆️</div><h3>Drop PDFs, Word docs, or images here</h3><p>PDF · Word · Excel · CSV · text · JPG · PNG · HEIC · screenshots &amp; more · up to ${MAX_MB} MB each. Several photos become one document.</p>${(S.docs || []).length ? '' : '<p class="note">No file handy? <button id="sample2" class="tap">Try a sample agreement</button> to see how placing fields and sending works.</p>'}<div class="cloud-btns"><label class="btn p lg">Browse files<input type="file" id="up" accept="${ACCEPT}" multiple hidden></label><label class="btn lg camb">📷 Photo or camera<input type="file" id="upcam" accept="image/*" multiple hidden></label>${cloudImportButtons()}</div></div>
   <div class="grid3">${S.templates.map(t => `<div class="card"><div class="ic">📄</div><h3>${esc(t.name)}</h3><p>Your template · roles: ${t.signers.map(s => esc(s.name)).join(', ')}</p><br><button class="p" onclick="fromTemplate('${t.id}')">Use template</button></div>`).join('')}
   <div class="card"><div class="ic">🧩</div><h3>Create a template</h3><p>Upload your own PDF or start from a blank page, then place fields by role. Nothing prebuilt.</p><br><button onclick="tplBuilder()">Create template</button></div>
   <div class="card"><div class="ic">🧾</div><h3>Build a proposal</h3><p>Pricing table → PDF → signature.</p><br><a class="btn" href="#/proposal">Open builder</a></div></div>`
   if ($('#sample2')) $('#sample2').onclick = async () => { const sb = $('#sample2'); sb.disabled = true; try { window.edsTrack && window.edsTrack('sample_doc', { from: 'start' }) } catch {} try { const r = await fetch('/samples/sample-agreement.pdf'); const b = await r.blob(); uploadFiles([new File([b], 'Sample Agreement.pdf', { type: 'application/pdf' })]) } catch { sb.disabled = false; toast('Couldn’t load the sample. Try again.') } }
+  if ($('#ucblank')) $('#ucblank').onclick = contactBlank
+  if ($('#ucx')) $('#ucx').onclick = () => { sessionStorage.removeItem('useContact'); newDoc() }
   $('#up').onchange = e => uploadFiles(e.target.files)
   $('#upcam').onchange = e => uploadFiles(e.target.files)
   $('#fromdbx')?.addEventListener('click', importFromDropbox)
@@ -1264,6 +1268,18 @@ function needsRecipients(d) {
   if (d.status !== 'draft' || rcpSkipped.has(d.id) || (d.fields || []).length) return false
   return !d.signers.some(s => (s.email || '').trim())
 }
+function pendingContact() { try { const c = JSON.parse(sessionStorage.useContact || 'null'); return c && c.email ? c : null } catch { return null } }
+function useContact(email) {
+  const c = contactRows().find(x => x.email.toLowerCase() === String(email).toLowerCase())
+  if (!c) return
+  sessionStorage.useContact = JSON.stringify({ email: c.email, name: c.name || '' })
+  location.hash = '#/new'
+}
+async function contactBlank() {
+  const r = await api('/api/documents/blank', { method: 'POST', body: { name: 'Untitled document', pages: 1 } })
+  if (!r.ok) return toast(r.json?.message || 'Could not start a blank document')
+  await hydrate(); location.hash = '#/edit/' + r.json.id
+}
 function contactRows() {
   const m = new Map()
   for (const d of S.docs || []) for (const s of d.signers || []) {
@@ -1287,10 +1303,11 @@ function contactsPage() {
   const draw = () => {
     const q = ($('#cq').value || '').trim().toLowerCase()
     shown = all.filter(c => !q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q))
-    $('#ct').innerHTML = shown.length ? table(['Name', 'Email', 'Documents', 'Signed', 'Last activity'], shown.map(c => `<tr><td>${esc(c.name || '—')}</td><td><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></td><td data-v="${c.docs}">${c.docs}</td><td data-v="${c.signed}">${c.signed}</td><td data-v="${c.last}">${fmt(c.last)}</td></tr>`)) : `<div class="card"><h3>${all.length ? 'No contacts match' : 'No contacts yet'}</h3><p>${all.length ? 'Try another search.' : 'Contacts appear here after you add recipients to a document.'}</p></div>`
+    $('#ct').innerHTML = shown.length ? table(['Name', 'Email', 'Documents', 'Signed', 'Last activity', 'Actions'], shown.map(c => `<tr><td>${esc(c.name || '—')}</td><td><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></td><td data-v="${c.docs}">${c.docs}</td><td data-v="${c.signed}">${c.signed}</td><td data-v="${c.last}">${fmt(c.last)}</td><td><button class="sm" data-use="${esc(c.email)}" aria-label="Use ${esc(c.name || c.email)} for a new document">Use this contact</button></td></tr>`)) : `<div class="card"><h3>${all.length ? 'No contacts match' : 'No contacts yet'}</h3><p>${all.length ? 'Try another search.' : 'Contacts appear here after you add recipients to a document.'}</p></div>`
     afterRender()
   }
   $('#cq').oninput = draw
+  $('#ct').addEventListener('click', e => { const b = e.target.closest('[data-use]'); if (b) useContact(b.dataset.use) })
   $('#ccsv').onclick = () => {
     const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'
     const csv = [['Name', 'Email', 'Documents', 'Signed', 'Last activity'].map(cell).join(',')].concat(shown.map(c => [c.name, c.email, c.docs, c.signed, c.last].map(cell).join(','))).join('\r\n')
@@ -1412,6 +1429,21 @@ let sel = null
 async function editor(id) {
   const d = doc(id)
   if (!d) { V.innerHTML = '<p>Not found</p>'; return }
+  const pc = pendingContact()
+  if (pc && !d.tpl && d.status === 'draft') {
+    sessionStorage.removeItem('useContact')
+    const k = pc.email.toLowerCase()
+    if (!d.signers.some(s => (s.email || '').trim().toLowerCase() === k)) {
+      const s = d.signers.find(x => x.role !== 'cc' && !(x.email || '').trim())
+      if (s) { s.email = pc.email; if (pc.name && (!s.name.trim() || /^signer( \d+)?$/i.test(s.name.trim()))) s.name = pc.name; await persist(id) }
+      else {
+        const color = ['#2563eb', '#16a34a', '#db2777', '#ea580c', '#7c3aed', '#0891b2']
+        d.signers.push({ id: uid(), name: pc.name || 'Signer ' + (d.signers.length + 1), email: pc.email, role: 'signer', color: color[d.signers.length % color.length] })
+        await persist(id)
+      }
+      toast('Added ' + (pc.name || pc.email) + ' as a recipient')
+    }
+  }
   activeId = d.status === 'draft' ? id : null
   sel = null
   let cur = d.signers.find(s => s.role !== 'cc')?.id
@@ -2358,7 +2390,7 @@ function settings() {
   $('#portal').onclick = async () => { const r = await api('/api/billing/portal', { method: 'POST' }); if (r.json?.url) location.href = r.json.url; else toast(r.json?.message || 'Receipts appear after your first purchase.') }
 }
 
-Object.assign(window, { tplNudge, tplNudgeDismiss, __edsTest: { state: () => S, tplNudgeBanner }, closeModal, uploadFiles, fromTemplate, tplBuilder, saveTpl, editTpl, delTpl, remind, fixRecipient, timeline, downloadDoc, downloadCert, voidDoc, duplicateDoc, extendExpiry, auditCsv, resendCopy, remindOne, organizeDoc, cancelSchedule, sendNow, mkLink, buy, addSigner: () => {} })
+Object.assign(window, { tplNudge, tplNudgeDismiss, __edsTest: { state: () => S, tplNudgeBanner }, closeModal, uploadFiles, useContact, fromTemplate, tplBuilder, saveTpl, editTpl, delTpl, remind, fixRecipient, timeline, downloadDoc, downloadCert, voidDoc, duplicateDoc, extendExpiry, auditCsv, resendCopy, remindOne, organizeDoc, cancelSchedule, sendNow, mkLink, buy, addSigner: () => {} })
 
 function meterText() {
   const u = S.usage
