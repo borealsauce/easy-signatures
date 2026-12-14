@@ -298,7 +298,7 @@ function sortable(t) {
 function table(heads, rows) { return `<div class="tw"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` }
 function afterRender() { $$('table').forEach(sortable) }
 
-const NAV = [['#/app', 'Dashboard'], ['#/templates', 'Templates'], ['#/links', 'Signing links'], ['#/bulk', 'Bulk send'], ['#/proposal', 'Proposals'], ['#/team', 'Team'], ['#/developer', 'Developer'], ['#/settings', 'Settings'], ['#/pricing', 'Pricing']]
+const NAV = [['#/app', 'Dashboard'], ['#/templates', 'Templates'], ['#/contacts', 'Contacts'], ['#/links', 'Signing links'], ['#/bulk', 'Bulk send'], ['#/proposal', 'Proposals'], ['#/team', 'Team'], ['#/developer', 'Developer'], ['#/settings', 'Settings'], ['#/pricing', 'Pricing']]
 function meter() {
   const u = S.usage
   if (!u) return ''
@@ -335,7 +335,7 @@ async function route() {
   if (!S.me && !pub.includes(r || '')) { location.hash = '#/login'; return }
   const R = {
     '': landing, pricing, login, signup, phone, contact, forgot, reset: () => resetPw(a), app: dashboard, new: newDoc, edit: () => editor(a),
-    sign: () => signToken(a), inperson: () => inperson(a), cert: () => cert(a), templates, links, form: () => publicForm(a), bulk, proposal, team, 'team-invite': () => teamInvite(a), developer, compare: () => compareView(a), settings
+    sign: () => signToken(a), inperson: () => inperson(a), cert: () => cert(a), templates, contacts: contactsPage, links, form: () => publicForm(a), bulk, proposal, team, 'team-invite': () => teamInvite(a), developer, compare: () => compareView(a), settings
   }
   if (['sign', 'inperson', 'edit', 'form', 'compare'].includes(r)) { warmPdfLibs(); await sigFontsReady() } else if (S.me) { warmPdfLibs(); sigFontsReady() }
   await (R[r] || landing)()
@@ -1198,6 +1198,43 @@ function needsRecipients(d) {
   if (d.status !== 'draft' || rcpSkipped.has(d.id) || (d.fields || []).length) return false
   return !d.signers.some(s => (s.email || '').trim())
 }
+function contactRows() {
+  const m = new Map()
+  for (const d of S.docs || []) for (const s of d.signers || []) {
+    const e = (s.email || '').trim().toLowerCase()
+    if (!EMAIL_RE.test(e) || (S.me?.email && e === S.me.email.toLowerCase())) continue
+    const c = m.get(e) || { email: s.email.trim(), name: '', docs: 0, signed: 0, last: '', lastName: '' }
+    c.docs++
+    if (s.done) c.signed++
+    const when = d.events?.at(-1)?.ts || d.created || ''
+    if (!c.last || when > c.last) { c.last = when; if (s.name && !/^signer \d+$/i.test(s.name)) c.name = s.name.trim() }
+    if (!c.name && s.name && !/^signer \d+$/i.test(s.name)) c.name = s.name.trim()
+    m.set(e, c)
+  }
+  return [...m.values()].sort((a, b) => (b.last || '').localeCompare(a.last || ''))
+}
+function contactsPage() {
+  const all = contactRows()
+  V.innerHTML = `<div class="row"><h1 style="margin:0">Contacts</h1><span class="sp"></span><input id="cq" type="search" aria-label="Search contacts" placeholder="Search by name or email" style="min-width:240px"><button id="ccsv">Export CSV</button></div>
+  <p class="note">Everyone you’ve sent a document to, gathered from your documents. Names and emails autocomplete from this list when you add recipients.</p><div id="ct"></div>`
+  let shown = all
+  const draw = () => {
+    const q = ($('#cq').value || '').trim().toLowerCase()
+    shown = all.filter(c => !q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q))
+    $('#ct').innerHTML = shown.length ? table(['Name', 'Email', 'Documents', 'Signed', 'Last activity'], shown.map(c => `<tr><td>${esc(c.name || '—')}</td><td><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></td><td data-v="${c.docs}">${c.docs}</td><td data-v="${c.signed}">${c.signed}</td><td data-v="${c.last}">${fmt(c.last)}</td></tr>`)) : `<div class="card"><h3>${all.length ? 'No contacts match' : 'No contacts yet'}</h3><p>${all.length ? 'Try another search.' : 'Contacts appear here after you add recipients to a document.'}</p></div>`
+    afterRender()
+  }
+  $('#cq').oninput = draw
+  $('#ccsv').onclick = () => {
+    const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'
+    const csv = [['Name', 'Email', 'Documents', 'Signed', 'Last activity'].map(cell).join(',')].concat(shown.map(c => [c.name, c.email, c.docs, c.signed, c.last].map(cell).join(','))).join('\r\n')
+    const blob = new Blob([csv], { type: 'text/csv' }); const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob); a.download = 'contacts-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    toast('Exported ' + shown.length + ' contact' + (shown.length === 1 ? '' : 's'))
+  }
+  draw()
+}
+
 function knownContacts() {
   const m = new Map()
   for (const x of [...S.docs, ...(S.bulkDocs || [])]) for (const s of x.signers || []) {
@@ -1245,7 +1282,7 @@ function recipientsStep(d, done) {
       $$('[data-k]', row).forEach(inp => {
         inp.oninput = () => {
           r[inp.dataset.k] = inp.value
-          if (inp.dataset.k === 'email') { const c = contacts.find(c => c.email.toLowerCase() === inp.value.trim().toLowerCase()); if (c && !r.name.trim()) { r.name = c.name; $('[data-k=name]', row).value = c.name } }
+          if (inp.dataset.k === 'email') { const c = contacts.find(c => c.email.toLowerCase() === inp.value.trim().toLowerCase()); if (c && (!r.name.trim() || /^signer( \d+)?$/i.test(r.name.trim()))) { r.name = c.name; $('[data-k=name]', row).value = c.name } }
           if (inp.dataset.k === 'name') { const c = contacts.find(c => c.name.toLowerCase() === inp.value.trim().toLowerCase()); if (c && !r.email.trim()) { r.email = c.email; $('[data-k=email]', row).value = c.email } }
           $('.rav', row).outerHTML = av(r, i)
         }
@@ -1327,12 +1364,18 @@ async function editor(id) {
   ${locked && d.signers.some(s => s.token) ? `<h4>Signing links</h4>${d.signers.filter(s => s.token).map(s => `<p style="font-size:12px"><b>${esc(s.name)}</b> ${s.role === 'in-person' ? '<span class="note">(in person)</span>' : ''}<br><a href="#/${s.role === 'in-person' ? 'inperson/' + d.id : 'sign/' + s.token}">${s.role === 'in-person' ? 'Hand this device' : 'Open link'}</a></p>`).join('')}` : ''}</div></div>`
   window.addSigner = () => { d.signers.push({ id: uid(), name: 'Signer ' + (d.signers.length + 1), email: '', role: 'signer', color: COLORS[d.signers.length % 6], done: false }); save(); drawS() }
   const drawS = () => {
-    $('#sg').innerHTML = d.signers.map((s, i) => `<div style="border:1px solid ${s.id === cur ? s.color : 'var(--line)'};border-radius:8px;padding:6px;margin-bottom:6px" data-s="${s.id}"><div class="signer"><span class="rav sm" style="background:${s.color}">${esc(s.name.trim() ? initialsOf(s.name) : '?')}</span><b style="font-size:12px">${d.ordered ? i + 1 + '.' : ''}</b><input value="${esc(s.name)}" data-k="name" placeholder="${d.tpl ? 'Role name' : 'Full name'}" ${locked ? 'disabled' : ''}>${i > 0 && !locked ? `<span style="cursor:pointer" data-up="${i}">↑</span><span style="cursor:pointer" data-del="${i}">✕</span>` : ''}</div><div class="signer"><input value="${esc(s.email || '')}" data-k="email" placeholder="${s.role === 'in-person' ? 'Email optional' : 'email@example.com'}" ${locked ? 'disabled' : ''}><div class="role-dd"><button type="button" class="role-dd-btn" data-k="role" data-role="${s.role}" ${locked ? 'disabled' : ''} aria-haspopup="listbox" aria-expanded="false" title="${esc((ROLE_LABELS.find(o => o.value === s.role) || ROLE_OPTIONS[0]).hint)}">${esc(roleLabel(s.role))}<span class="caret">▾</span></button></div></div>${s.role === 'in-person' ? '<p class="note">No email needed — you’ll hand them this device after you send.</p>' : s.role === 'approver' ? '<p class="note">Approves or declines with a reason. No signature fields needed.</p>' : s.role === 'cc' ? '<p class="note">Gets a copy of the finished document. They don’t sign.</p>' : ''}${!locked && !d.tpl && s.role !== 'cc' && s.role !== 'in-person' ? `<details class="pm" ${s.privateMessage ? 'open' : ''}><summary style="font-size:12px;cursor:pointer">Private note${s.privateMessage ? '' : ' (optional)'}</summary><textarea data-k="privateMessage" rows="2" maxlength="1000" aria-label="Private note for ${esc(s.name || 'this recipient')}, only they see it" placeholder="Only ${esc(s.name || 'this recipient')} sees this, in their email and on their signing page" style="width:100%;font-size:12px">${esc(s.privateMessage || '')}</textarea></details>` : ''}${d.tpl || s.role === 'cc' || s.role === 'approver' ? '' : `<div class="asig"><img data-ps="sig" src="${s.name.trim() ? typedSig(s.name) : ''}"><img data-ps="ini" src="${s.name.trim() ? typedSig(initialsOf(s.name)) : ''}"><small data-ps="txt">${s.name.trim() ? initialsOf(s.name) : ''}</small></div>`}</div>`).join('')
+    const sgContacts = d.tpl ? [] : knownContacts()
+    $('#sg').innerHTML = (d.tpl ? '' : `<datalist id="sg-names">${sgContacts.map(c => `<option value="${esc(c.name)}">${esc(c.email)}</option>`).join('')}</datalist><datalist id="sg-emails">${sgContacts.map(c => `<option value="${esc(c.email)}">${esc(c.name)}</option>`).join('')}</datalist>`) + d.signers.map((s, i) => `<div style="border:1px solid ${s.id === cur ? s.color : 'var(--line)'};border-radius:8px;padding:6px;margin-bottom:6px" data-s="${s.id}"><div class="signer"><span class="rav sm" style="background:${s.color}">${esc(s.name.trim() ? initialsOf(s.name) : '?')}</span><b style="font-size:12px">${d.ordered ? i + 1 + '.' : ''}</b><input value="${esc(s.name)}" data-k="name" placeholder="${d.tpl ? 'Role name' : 'Full name'}" ${d.tpl ? '' : 'autocomplete="off" list="sg-names"'} ${locked ? 'disabled' : ''}>${i > 0 && !locked ? `<span style="cursor:pointer" data-up="${i}">↑</span><span style="cursor:pointer" data-del="${i}">✕</span>` : ''}</div><div class="signer"><input value="${esc(s.email || '')}" data-k="email" placeholder="${s.role === 'in-person' ? 'Email optional' : 'email@example.com'}" ${d.tpl ? '' : 'autocomplete="off" list="sg-emails"'} ${locked ? 'disabled' : ''}><div class="role-dd"><button type="button" class="role-dd-btn" data-k="role" data-role="${s.role}" ${locked ? 'disabled' : ''} aria-haspopup="listbox" aria-expanded="false" title="${esc((ROLE_LABELS.find(o => o.value === s.role) || ROLE_OPTIONS[0]).hint)}">${esc(roleLabel(s.role))}<span class="caret">▾</span></button></div></div>${s.role === 'in-person' ? '<p class="note">No email needed — you’ll hand them this device after you send.</p>' : s.role === 'approver' ? '<p class="note">Approves or declines with a reason. No signature fields needed.</p>' : s.role === 'cc' ? '<p class="note">Gets a copy of the finished document. They don’t sign.</p>' : ''}${!locked && !d.tpl && s.role !== 'cc' && s.role !== 'in-person' ? `<details class="pm" ${s.privateMessage ? 'open' : ''}><summary style="font-size:12px;cursor:pointer">Private note${s.privateMessage ? '' : ' (optional)'}</summary><textarea data-k="privateMessage" rows="2" maxlength="1000" aria-label="Private note for ${esc(s.name || 'this recipient')}, only they see it" placeholder="Only ${esc(s.name || 'this recipient')} sees this, in their email and on their signing page" style="width:100%;font-size:12px">${esc(s.privateMessage || '')}</textarea></details>` : ''}${d.tpl || s.role === 'cc' || s.role === 'approver' ? '' : `<div class="asig"><img data-ps="sig" src="${s.name.trim() ? typedSig(s.name) : ''}"><img data-ps="ini" src="${s.name.trim() ? typedSig(initialsOf(s.name)) : ''}"><small data-ps="txt">${s.name.trim() ? initialsOf(s.name) : ''}</small></div>`}</div>`).join('')
     $$('[data-s]').forEach(el => {
       el.onclick = e => { if (e.target.closest('input,select,button,.role-dd')) return; cur = el.dataset.s; drawS(); if (typeof drawPanel === 'function') drawPanel() }
       const nm = $('[data-k=name]', el)
       if (nm) nm.oninput = () => { const v = nm.value.trim(), a = $('[data-ps=sig]', el); if (!a) return; a.src = v ? typedSig(v) : ''; $('[data-ps=ini]', el).src = v ? typedSig(initialsOf(v)) : ''; $('[data-ps=txt]', el).textContent = v ? initialsOf(v) : '' }
       $$('input[data-k]', el).forEach(inp => inp.onchange = () => { const s = sigOf(d, el.dataset.s); s[inp.dataset.k] = inp.value; save(); drawF() })
+      if (!d.tpl) $$('input[data-k]', el).forEach(inp => inp.addEventListener('input', () => {
+        const s = sigOf(d, el.dataset.s); if (!s) return
+        if (inp.dataset.k === 'email') { const c = sgContacts.find(c => c.email.toLowerCase() === inp.value.trim().toLowerCase()); const nm = $('[data-k=name]', el); if (c && nm && (!nm.value.trim() || /^signer( \d+)?$/i.test(nm.value.trim()))) { nm.value = c.name; s.name = c.name } }
+        if (inp.dataset.k === 'name') { const c = sgContacts.find(c => c.name.toLowerCase() === inp.value.trim().toLowerCase()); const em = $('[data-k=email]', el); if (c && em && !em.value.trim()) { em.value = c.email; s.email = c.email } }
+      }))
       $$('textarea[data-k]', el).forEach(inp => inp.onchange = () => { const s = sigOf(d, el.dataset.s); s[inp.dataset.k] = inp.value.trim().slice(0, 1000); save() })
       const roleBtn = $('[data-k=role]', el)
       if (roleBtn && !roleBtn.disabled) roleBtn.onclick = e => {
