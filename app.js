@@ -589,7 +589,7 @@ function dashboard() {
     afterRender()
   }
   const chosen = () => ds.filter(d => sel.has(d.id))
-  const bulkBar = () => `<div class="card row" id="bulkbar" role="region" aria-label="Selected documents" style="margin-bottom:10px;gap:8px;align-items:center"><b role="status">${sel.size} selected</b><button id="bmove">Move to folder…</button><button id="bzip">Download ZIP</button><button id="bdel" class="danger">Delete drafts…</button><span class="sp"></span><button id="bclear">Clear selection</button></div>`
+  const bulkBar = () => `<div class="card row" id="bulkbar" role="region" aria-label="Selected documents" style="margin-bottom:10px;gap:8px;align-items:center"><b role="status">${sel.size} selected</b><button id="bmove">Move to folder…</button><button id="bzip">Download ZIP</button><button id="bvoid" class="danger">Void…</button><button id="bdel" class="danger">Delete drafts…</button><span class="sp"></span><button id="bclear">Clear selection</button></div>`
   const bindBulkBar = () => {
     if (!$('#bulkbar')) return
     $('#bclear').onclick = () => { sel.clear(); drawT() }
@@ -605,6 +605,20 @@ function dashboard() {
         for (const d of chosen()) { const r = await api('/api/documents/' + d.id + '/organize', { method: 'PATCH', body: { folder } }); if (r.ok) ok++ }
         if (!S.folders.includes(folder)) { S.folders.push(folder); await api('/api/settings', { method: 'PUT', body: { brand: S.brand, folders: S.folders } }) }
         closeModal(); sel.clear(); await hydrate(); toast(`Moved ${ok} document${ok === 1 ? '' : 's'} to ${folder}`); route()
+      }
+    }
+    $('#bvoid').onclick = () => {
+      const open = chosen().filter(d => ['sent', 'waiting'].includes(d.status))
+      if (!open.length) return toast('Only documents that are still out for signature can be voided.')
+      const skipped = sel.size - open.length
+      modal(`<h3 id="mtitle">Void ${open.length} document${open.length === 1 ? '' : 's'}?</h3><p>The signing links stop working and the people who already received each document get an email with your reason.${skipped ? ' ' + skipped + ' selected document' + (skipped === 1 ? ' is' : 's are') + ' not out for signature and will be left as ' + (skipped === 1 ? 'it is.' : 'they are.') : ''} This can’t be undone, and documents aren’t refunded.</p><label class="f" for="bvreason">Reason (recipients will see this)</label><textarea id="bvreason" maxlength="300" style="width:100%" placeholder="For example: terms changed, sending a new version"></textarea><div class="row" style="margin-top:12px"><button onclick="closeModal()">Keep them</button><span class="sp"></span><button class="p danger" id="bvgo">Void</button></div>`)
+      $('#bvgo').onclick = async () => {
+        const reason = $('#bvreason').value.trim()
+        if (reason.length < 3) return toast('Add a short reason')
+        $('#bvgo').disabled = true
+        let ok = 0, notified = 0
+        for (const d of open) { const r = await api('/api/documents/' + d.id + '/void', { method: 'POST', body: { reason } }); if (r.ok) { ok++; notified += r.json.notified || 0 } }
+        closeModal(); sel.clear(); await hydrate(); toast(`Voided ${ok} document${ok === 1 ? '' : 's'}. ${notified} recipient${notified === 1 ? '' : 's'} notified.`); route()
       }
     }
     $('#bdel').onclick = () => {
