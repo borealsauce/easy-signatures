@@ -114,5 +114,5 @@ export const CLUSTERS = [
   ['Free tools', p => /^\/(free-templates|sign-pdf-online|fill-pdf-online|merge-pdf|make-pdf-signable|signature-generator|transparent-signature-png|esignature-cost-calculator|free-tools|split-pdf|rotate-pdf|jpg-to-pdf)$/.test(p)],
   ['Real estate', p => /real-estate|realtor|leases|rental|landlord/.test(p)],
   ['How-to guides', p => /^\/(sign-pdf-on-|sign-pdf-from-|blog\/how-|sign-contract-online|add-initials|multiple-signatures|sign-google-doc|sign-word|sign-pdf-without|get-document-signed|fill-and-sign|send-document)/.test(p)],
-  ['Use cases', p => /e-signature-for-|-e-signature$|^\/(contractors|hr-onboarding|nda|bulk-send-documents-for-signature|e-signature-templates)$/.test(p)]
+  ['Use cases', p => /e-signature-for-|-e-signature$|-enrollment-e-signature$|^\/(contractors|hr-onboarding|nda|bulk-send-documents-for-signature|e-signature-templates)$/.test(p)]
 ]
