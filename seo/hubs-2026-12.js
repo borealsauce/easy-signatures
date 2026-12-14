@@ -24,6 +24,8 @@ export const VENDORS = [
   ['BoldSign', '25 envelopes a month (5 for personal emails until verified)', 'Growth $5/user/mo billed yearly', '2026-12-14', '/boldsign-alternative'],
   ['Yousign', '2 signature requests a month', 'One €108/year (yearly billing, excl. VAT)', '2026-12-14', '/yousign-alternative'],
   ['Signeasy', '14-day trial', 'Personal $7/mo billed yearly', '2026-12-14', '/signeasy-alternative'],
+  ['iLovePDF Sign', 'Basic: limited tools and processing', 'Premium $5/mo billed annually ($9 monthly)', '2026-12-14', '/ilovepdf-sign-alternative'],
+  ['Adobe Fill & Sign', 'Free to fill and sign your own copy', 'Sending for signature: Acrobat Standard US$14.99/mo on an annual plan', '2026-12-14', '/adobe-fill-and-sign-alternative'],
   ['FormSwift', 'Closed in September 2026', '—', '2026-11-16', '/formswift-alternative']
 ]
 
