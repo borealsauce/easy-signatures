@@ -56,7 +56,10 @@ export const FOOTER_GROUPS = [
     ['/e-signature-for-property-managers', 'Property managers'],
     ['/e-signature-for-insurance-agents', 'Insurance agents'],
     ['/e-signature-for-photographers', 'Photographers'],
-    ['/consulting-agreement-e-signature', 'Consulting agreements']
+    ['/consulting-agreement-e-signature', 'Consulting agreements'],
+    ['/change-order-e-signature', 'Change orders'],
+    ['/employee-handbook-acknowledgment', 'Handbook acknowledgments'],
+    ['/bill-of-sale-e-signature', 'Bill of sale']
   ]],
   ['Guides', [
     ['/blog', 'Blog'],

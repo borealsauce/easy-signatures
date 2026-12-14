@@ -19,6 +19,8 @@ import { HUB_PAGES, CLUSTERS } from './hubs-2026-12.js'
 import { INDUSTRY_PAGES_5 } from './industries-2026-12.js'
 import { STATE_RE_PAGES } from './state-re-2026-12.js'
 import { VS_PAGES } from './vs-2026-12.js'
+import { USECASE_PAGES_6 } from './usecases-2026-12.js'
+import { GEN_TEMPLATE_LIST } from './gen-template-list.js'
 import { SIGNATURE_PNG_PAGE } from './signature-png-page.js'
 import { PRIVACY, TERMS } from './legal.js'
 import { LEGAL_PAGES } from './legal-more.js'
@@ -31,7 +33,7 @@ export const INDEXNOW_KEY = '9c0f7c0d74dd681b044655de2b7164e1'
 const HTML_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
 const ASSET_CACHE = 'public, max-age=86400, s-maxage=604800'
 
-export const SEO_PAGES = [...HUB_PAGES, SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES, ...TOOL_PAGES_5, ...VS_PAGES]
+export const SEO_PAGES = [...HUB_PAGES, SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES, ...TOOL_PAGES_5, ...VS_PAGES, ...USECASE_PAGES_6]
 
 const HOME = {
   path: '/',
@@ -100,6 +102,7 @@ const ASSETS = {
   '/cost-calculator.js': ['../cost-calculator.js', 'text/javascript; charset=utf-8'],
   '/table-sort.js': ['../table-sort.js', 'text/javascript; charset=utf-8'],
   '/samples/sample-agreement.pdf': ['samples/sample-agreement.pdf', 'application/pdf'],
+  ...Object.fromEntries(GEN_TEMPLATE_LIST.map(t => ['/templates/' + t.file, ['templates/' + t.file, 'application/pdf']])),
   ...Object.fromEntries(RE_TEMPLATE_LIST.map(t => ['/templates/' + t.file, ['templates/' + t.file, 'application/pdf']]))
 }
 

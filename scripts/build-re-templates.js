@@ -88,7 +88,7 @@ export const RE_TEMPLATES = [
 
 const NOTE = 'General template from easydigitalsignatures.com. Not legal advice and not a state or association form. Check your state rules and your brokerage requirements, and have a qualified professional review before use.'
 
-async function build(t) {
+export async function build(t) {
   const pdf = await PDFDocument.create()
   pdf.setTitle(t.title); pdf.setAuthor('Easy Digital Signatures'); pdf.setSubject('General template, not legal advice')
   const font = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold)
@@ -101,7 +101,7 @@ async function build(t) {
     if (cur) lines.push(cur); return lines
   }
   page.drawText(t.title, { x: M, y, size: 18, font: bold, color: rgb(0.06, 0.09, 0.16) }); y -= 18
-  for (const l of wrap(NOTE, font, 8.5)) { page.drawText(l, { x: M, y, size: 8.5, font, color: rgb(0.4, 0.45, 0.52) }); y -= 11 }
+  for (const l of wrap(t.note || NOTE, font, 8.5)) { page.drawText(l, { x: M, y, size: 8.5, font, color: rgb(0.4, 0.45, 0.52) }); y -= 11 }
   y -= 12
   for (const [kind, val] of t.parts) {
     if (kind === 'h') { y -= 4; page.drawText(val, { x: M, y, size: 11.5, font: bold }); y -= 18 }

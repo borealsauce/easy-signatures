@@ -1,5 +1,6 @@
 import { useCase } from './pages.js'
 import { checklist } from './layout.js'
+import { tplLink } from './gen-template-list.js'
 
 // Industry pages (2026-12-14). Costs use list prices on /e-signature-pricing.
 const card = inner => '<section class="card"><div class="prose">' + inner + '</div></section>'
@@ -38,7 +39,7 @@ export const INDUSTRY_PAGES_5 = [
     lede: 'Wedding and session contracts, model releases, and second-shooter agreements, signed from your client’s phone before the deposit is due.',
     docs: ['Wedding and event photography contracts', 'Portrait and session agreements', 'Model releases (adult)', 'Minor model releases signed by a parent or guardian', 'Second-shooter and assistant agreements', 'Image licensing agreements'],
     why: '<p>Booking season is busy and the rest of the year is quiet, so a monthly e-signature plan often costs more than the contracts are worth. Here you pay per document: a 50-pack is $10, which is 20¢ a contract.</p><p>Save your contract as a template with the client’s name, date, and package fields in place. For a minor’s release, add the parent or guardian as the signer. Both couples on a wedding contract can sign from their own phones.</p>',
-    extra: card('<h2>Typical year</h2>' + checklist(['25 weddings plus 35 sessions: 60 documents, <b>$15</b> (your free first document, a 50-pack, and a 10-pack).', 'Add a release for every model shoot without thinking about envelope limits.', 'Signing a release a client sent you? Use the free <a href="/sign-pdf-online">PDF signer</a>.'])),
+    extra: card('<h2>Typical year</h2>' + checklist(['25 weddings plus 35 sessions: 60 documents, <b>$15</b> (your free first document, a 50-pack, and a 10-pack).', 'Add a release for every model shoot without thinking about envelope limits.', 'Signing a release a client sent you? Use the free <a href="/sign-pdf-online">PDF signer</a>.']) + '<p>Free blank templates: ' + tplLink('photo-release-form.pdf') + ' and ' + tplLink('simple-service-agreement.pdf') + '.</p>'),
     caution: '<p>Contracts and releases can generally be signed electronically under the ESIGN Act and state UETA laws. Rules on minors, publicity rights, and image use vary by state, so have your contract and release wording reviewed for where you work.</p>',
     faqs: [['Can a parent sign a release for a minor?', 'Yes. Add the parent or guardian as the signer, with fields for the minor’s name.'], ['Can I collect a deposit with the contract?', 'Not inside the signing flow. Send your invoice or payment link separately, or include it in the email message.']],
     moreFaqs: [['Do clients need an account?', 'No. They sign in any browser, no app.']]

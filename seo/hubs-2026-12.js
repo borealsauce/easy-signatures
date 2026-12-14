@@ -1,5 +1,6 @@
 import { APP_LD, SITE, checklist } from './layout.js'
 import { PRICING_BLOCK } from './shared-blocks.js'
+import { GEN_TEMPLATE_LIST } from './gen-template-list.js'
 
 // Hubs (2026-12-14): /compare lists every alternative page; /free-tools lists every free tool.
 // Vendor facts below were read on each vendor's public pricing page on the date in the "Checked" column.
@@ -70,6 +71,7 @@ export const HUB_PAGES = [
     jsonld: [APP_LD, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free PDF and signature tools', itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[1], url: SITE + t[0] })) }],
     body: [
       wide('<h2>Tools</h2>' + tbl(['Tool', 'What it does', 'Account needed'], [['Send for e-signature', 'Upload a PDF, place fields, email each signer a secure link. First document free, then $1.', '<a href="/#/signup" data-cta="tools-hub-signup">Free account</a>'], ...TOOLS.map(t => [a(t[0], t[1]), t[2], 'No'])])),
+      wide('<h2>Free templates</h2>' + tbl(['Template', 'What it covers', 'Download'], [['Real estate and rental templates', 'Disclosure acknowledgment, listing and addendum shells, lease renewal, pet addendum', a('/real-estate-templates', 'See all')], ...GEN_TEMPLATE_LIST.map(t => [t.title, t.blurb, '<a href="/templates/' + t.file + '" download data-cta="gen-template">PDF</a>'])])),
       card('<h2>Why these are free</h2><p>They run in your browser with open-source PDF libraries, so they cost us almost nothing to offer. We charge only when you ask other people to sign: that needs secure links, email delivery, and an audit certificate.</p>' + checklist(['Nothing is uploaded to our servers.', 'No watermark on downloads.', 'Works on phones, tablets, Macs, PCs, and Chromebooks.'])),
       card('<h2>When others need to sign</h2>' + PRICING_BLOCK)
     ].join('\n'),
