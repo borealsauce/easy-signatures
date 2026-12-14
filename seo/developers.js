@@ -63,6 +63,26 @@ const HOOK_BODY = `{
   }
 }`
 
+const STATUS_RES = `{
+  "id": "9b2f…",
+  "name": "Acme NDA - Alex Client",
+  "status": "waiting",
+  "ordered": true,
+  "created": "2026-12-14T20:00:00.000Z",
+  "scheduledAt": null,
+  "sent": "2026-12-14T20:00:05.000Z",
+  "expiresAt": "2026-12-28T20:00:05.000Z",
+  "completed": null,
+  "contentDeleted": false,
+  "verifyUrl": null,
+  "sha256": null,
+  "signers": [
+    { "name": "Alex Client", "email": "alex@example.com", "role": "signer", "order": 1,
+      "status": "viewed", "viewedAt": "2026-12-14T20:10:00.000Z", "signedAt": null,
+      "declinedAt": null, "declineReason": null }
+  ]
+}`
+
 const EMBED = `<iframe src="EMBED_URL" style="width:100%;height:900px;border:0" title="Sign document"></iframe>
 <script>
 window.addEventListener('message', e => {
@@ -89,6 +109,7 @@ export const DEV_PAGES = [{
       ['<code>name</code>', 'No', 'Document name shown to signers. Defaults to the template name.'],
       ['<code>message</code>', 'No', 'Email message, up to 2,000 characters. Defaults to the template message.'],
       ['<code>expiresDays</code>', 'No', 'Days before the signing links close (1–365). Defaults to the template setting.'],
+      ['<code>signers[].privateMessage</code>', 'No', 'A private note for that recipient only (up to 1,000 characters). It appears in their email and on their signing page. If omitted, the note saved on the template role is used.'],
       ['<code>redirectUrl</code>', 'No', 'An https:// page that remote signers are sent to 5 seconds after they finish. Defaults to the template setting.']
     ]) + '<p>A successful send returns <b>201</b>:</p>' + code(SEND_RES) + '<p><code>url</code> is the normal signing link (it is also emailed to the signer). <code>embedUrl</code> is the same link for an iframe, see <a href="#embed">embedded signing</a>. <code>accessCode</code> is set only when the template requires an emailed access code.</p>' + tbl(['Status', 'Meaning'], [
       ['401 <code>auth</code>', 'Missing, wrong, or revoked API key.'],
@@ -96,6 +117,13 @@ export const DEV_PAGES = [{
       ['400', 'Bad input, for example a missing <code>templateId</code>, an invalid email, or a template that is not ready to send.'],
       ['402 <code>payment_required</code>', 'No documents left. Buy a pack in the app (1 for $1, 10 for $5, 50 for $10), then retry.']
     ])),
+    card('status', '<h2>Check a document’s status</h2><p><code>GET /api/v1/documents/{id}</code>, using the <code>id</code> returned by the send call, returns the document status and each recipient’s progress. Only API keys on the account that owns the document can read it; other keys get 404.</p>' + code(STATUS_RES) + tbl(['Field', 'Meaning'], [
+      ['<code>status</code>', '<code>draft</code>, <code>scheduled</code>, <code>sent</code>, <code>waiting</code> (at least one person opened it), <code>completed</code>, <code>declined</code>, <code>expired</code>, or <code>voided</code>.'],
+      ['<code>scheduledAt</code>, <code>sent</code>, <code>expiresAt</code>, <code>completed</code>', 'Times in UTC, or <code>null</code> when they don’t apply.'],
+      ['<code>signers[]</code>', '<code>name</code>, <code>email</code>, <code>role</code>, <code>order</code>, <code>status</code> (<code>pending</code>, <code>viewed</code>, <code>signed</code>, <code>approved</code>, <code>declined</code>, or <code>copied</code>), <code>viewedAt</code>, <code>signedAt</code>, <code>declinedAt</code>, <code>declineReason</code>.'],
+      ['<code>verifyUrl</code>, <code>sha256</code>', 'Set once the document is completed: the public verification page and the SHA-256 fingerprints of the original, the signed content, and the complete file.'],
+      ['<code>contentDeleted</code>', '<code>true</code> if the owner deleted the document’s files. The status and audit record remain.']
+    ]) + '<p>Signing links and access codes are never returned by this endpoint. For real-time updates, use webhooks instead of polling.</p>'),
     card('webhooks', '<h2>Webhooks</h2><p>Add an endpoint on the <a href="/#/developer">Developer</a> page. We POST JSON when a document is <code>document.signed</code> (everyone finished), <code>document.declined</code>, <code>document.expired</code>, or <code>document.voided</code> (you canceled it). The <b>Send test</b> button sends a <code>webhook.test</code> event.</p>' + code(HOOK_BODY) + tbl(['Event', '<code>data</code> fields'], [
       ['<code>document.signed</code>', '<code>documentId</code>, <code>name</code>, <code>completed</code>, <code>verifyUrl</code>'],
       ['<code>document.declined</code>', '<code>documentId</code>, <code>name</code>, <code>reason</code>, <code>signer</code> (<code>name</code>, <code>email</code>)'],

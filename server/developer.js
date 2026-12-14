@@ -134,7 +134,8 @@ export async function sendFromTemplate(ctx, user, body, device) {
       ...s,
       name: String(match?.name || s.name || '').trim().slice(0, 120),
       email: String(match?.email || s.email || '').trim().toLowerCase(),
-      role: s.role
+      role: s.role,
+      privateMessage: match?.privateMessage != null ? String(match.privateMessage) : s.privateMessage
     }
   })
   const saved = await saveDraft(ctx, user, created.id, {
