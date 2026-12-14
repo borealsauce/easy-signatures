@@ -52,6 +52,8 @@ const SHELLS = {
   '/app': { title: 'Dashboard | Easy Digital Signatures', description: 'Your documents.', robots: 'noindex,nofollow' }
 }
 
+const OG_BY_CLUSTER = { 'Compare': '/og/compare.png', 'Free tools': '/og/tools.png', 'Real estate': '/og/realestate.png', 'How-to guides': '/og/howto.png', 'Use cases': '/og/usecases.png', 'E-signature law': '/og/law.png' }
+
 // Up to 6 same-cluster links per page, rotated so every page in a cluster gets linked.
 export function relatedFor(page) {
   const c = CLUSTERS.find(([, test]) => test(page.path))
@@ -103,6 +105,7 @@ const ASSETS = {
   '/cost-calculator.js': ['../cost-calculator.js', 'text/javascript; charset=utf-8'],
   '/table-sort.js': ['../table-sort.js', 'text/javascript; charset=utf-8'],
   '/badge.svg': ['badge.svg', 'image/svg+xml'],
+  ...Object.fromEntries(['compare', 'tools', 'realestate', 'howto', 'usecases', 'law'].map(k => ['/og/' + k + '.png', ['og/' + k + '.png', 'image/png']])),
   '/samples/sample-agreement.pdf': ['samples/sample-agreement.pdf', 'application/pdf'],
   ...Object.fromEntries(GEN_TEMPLATE_LIST.map(t => ['/templates/' + t.file, ['templates/' + t.file, 'application/pdf']])),
   ...Object.fromEntries(RE_TEMPLATE_LIST.map(t => ['/templates/' + t.file, ['templates/' + t.file, 'application/pdf']]))
@@ -159,7 +162,8 @@ export function registerSeo(app, { root, config }) {
     app.get(path, (req, res) => send(res, html, undefined, 'public, max-age=0, s-maxage=600'))
   }
   for (const page of SEO_PAGES) {
-    const html = renderPage({ ...page, related: page.related || relatedFor(page) })
+    const rel = page.related || relatedFor(page)
+    const html = renderPage({ ...page, related: rel, image: page.image || (rel && OG_BY_CLUSTER[rel.name]) || undefined })
     app.get(page.path, (req, res) => send(res, html))
   }
   const sitemap = sitemapXml()

@@ -86,7 +86,7 @@ export const HUB_PAGES = [
 
 // Related-pages clusters. Each page shows up to 6 others from its cluster.
 export const CLUSTERS = [
-  ['Compare', p => /alternative|best-free|^\/compare$|docusign-vs|e-signature-pricing|pay-per-document|cost-comparison|free-electronic-signature|sign-document-online-free/.test(p)],
+  ['Compare', p => /alternative|best-free|^\/compare$|docusign-vs|docusign-pricing|e-signature-pricing|pay-per-document|cost-comparison|free-electronic-signature|sign-document-online-free/.test(p)],
   ['E-signature law', p => /laws-by-state|are-electronic-signatures-legal|notarization-vs|vs-digital-signature/.test(p)],
   ['Free tools', p => /^\/(sign-pdf-online|fill-pdf-online|merge-pdf|make-pdf-signable|signature-generator|transparent-signature-png|esignature-cost-calculator|free-tools|split-pdf|rotate-pdf)$/.test(p)],
   ['Real estate', p => /real-estate|realtor|leases|rental|landlord/.test(p)],

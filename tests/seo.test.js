@@ -23,7 +23,7 @@ test('SEO pages are server-rendered with unique meta, canonical, JSON-LD, and ar
       assert.ok(!titles.has(title), 'duplicate title ' + path); titles.add(title)
       assert.ok(!descs.has(desc), 'duplicate description ' + path); descs.add(desc)
       assert.match(html, new RegExp(`<link rel="canonical" href="https://easydigitalsignatures.com${path === '/' ? '/' : path}">`), path)
-      assert.match(html, /property="og:image" content="https:\/\/easydigitalsignatures.com\/og.png"/)
+      assert.match(html, /property="og:image" content="https://easydigitalsignatures.com/og(.png|/(compare|tools|realestate|howto|usecases|law).png)"/)
       assert.match(html, /<h1[ >]/, path)
       for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1])
       assert.ok(sitemap.includes(`<loc>https://easydigitalsignatures.com${path}</loc>`), 'sitemap ' + path)
