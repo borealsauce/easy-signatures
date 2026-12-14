@@ -173,3 +173,4 @@ label.f .note{display:inline;font-size:12px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 body.embed header.top,body.embed .site-footer,body.embed .help-launcher{display:none}body.embed main{padding-top:12px}
+.cmp p{line-height:1.7;margin:0 0 10px}.cmp-same{color:var(--mut)}.cmp ins{background:#dcfce7;color:#14532d;text-decoration:none;padding:0 2px;border-radius:3px}.cmp del{background:#fee2e2;color:#7f1d1d;padding:0 2px;border-radius:3px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

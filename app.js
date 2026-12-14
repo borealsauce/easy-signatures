@@ -9,6 +9,7 @@ import { ACCEPT, MAX_MB, toPdfs } from '/shared/convert.js'
 import { pdfjs, pdfLib, warmPdfLibs } from '/shared/pdf-libs.js'
 import { STATUS_FILTERS, filterDocs, statusCounts, docsToCsv } from '/shared/doc-filter.js'
 import { makeZip } from '/shared/zip.js'
+import { compareTexts, contextOf } from '/shared/diff.js'
 // Embedded signing (/embed/sign/TOKEN inside a customer's iframe): no site chrome, events posted to the allowed parent sites.
 const EMBED = location.pathname.startsWith('/embed/sign/')
 if (EMBED) {
@@ -334,9 +335,9 @@ async function route() {
   if (!S.me && !pub.includes(r || '')) { location.hash = '#/login'; return }
   const R = {
     '': landing, pricing, login, signup, phone, contact, forgot, reset: () => resetPw(a), app: dashboard, new: newDoc, edit: () => editor(a),
-    sign: () => signToken(a), inperson: () => inperson(a), cert: () => cert(a), templates, links, form: () => publicForm(a), bulk, proposal, team, 'team-invite': () => teamInvite(a), developer, settings
+    sign: () => signToken(a), inperson: () => inperson(a), cert: () => cert(a), templates, links, form: () => publicForm(a), bulk, proposal, team, 'team-invite': () => teamInvite(a), developer, compare: () => compareView(a), settings
   }
-  if (['sign', 'inperson', 'edit', 'form'].includes(r)) { warmPdfLibs(); await sigFontsReady() } else if (S.me) { warmPdfLibs(); sigFontsReady() }
+  if (['sign', 'inperson', 'edit', 'form', 'compare'].includes(r)) { warmPdfLibs(); await sigFontsReady() } else if (S.me) { warmPdfLibs(); sigFontsReady() }
   await (R[r] || landing)()
   if (pricingAnchor) document.getElementById('pricing')?.scrollIntoView()
   afterRender()
@@ -628,6 +629,54 @@ function fixRecipient(id) {
     msg.textContent = r.json.emailed ? 'Saved. New link sent.' : 'Saved. They’ll get the link when it’s their turn.'
     await hydrate(); if (!location.hash || location.hash === '#/' || location.hash.startsWith('#/app')) dashboard()
   })
+}
+async function pdfText(bytes) {
+  const pdf = await (await pdfjs()).getDocument({ data: bytes.slice() }).promise
+  let out = ''
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const tc = await (await pdf.getPage(p)).getTextContent()
+    out += tc.items.map(it => (it.str || '') + (it.hasEOL ? '\n' : ' ')).join('') + '\n'
+  }
+  return out
+}
+async function docBytes(id) {
+  const r = await fetch('/api/documents/' + id + '/file', { headers: authHeaders(false) })
+  if (r.status === 410) throw new Error('That document’s files were deleted.')
+  if (!r.ok) throw new Error('Could not open that document.')
+  return new Uint8Array(await r.arrayBuffer())
+}
+async function compareView(id) {
+  const d = doc(id); if (!d) return V.innerHTML = '<p>Not found</p>'
+  const others = [...(S.docs || []), ...(S.templates || [])].filter(x => x.id !== id && !x.contentDeleted)
+  V.innerHTML = `<div class="row" style="margin-bottom:12px"><a class="btn" href="#/${d.status === 'completed' ? 'cert' : 'edit'}/${id}">← Back</a></div>
+  <h1>Compare versions</h1><p style="color:var(--mut)">See which words changed between <b>${esc(d.name)}</b> and another version: an earlier draft, a template, or a PDF the other side sent back. Uploaded files are compared in your browser and are not uploaded. Scanned pages without a text layer can’t be compared.</p>
+  <div class="card"><label class="f" for="cmpb">Compare with</label><select id="cmpb" style="width:100%;max-width:520px"><option value="">Choose a document or template…</option><option value="upload">Upload a PDF from this device…</option>${others.map(x => `<option value="${x.id}">${esc(x.name)}${x.tpl ? ' (template)' : ' (' + esc(x.status) + ')'}</option>`).join('')}</select><input type="file" id="cmpf" accept="application/pdf,.pdf" hidden aria-label="PDF to compare"></div>
+  <div id="cmpout" aria-live="polite"></div>`
+  const out = $('#cmpout')
+  const run = async (otherName, getOther) => {
+    out.innerHTML = '<p class="note">Reading both PDFs…</p>'
+    try {
+      const [a, b] = await Promise.all([docBytes(id).then(pdfText), getOther().then(pdfText)])
+      if (!a.trim() || !b.trim()) return out.innerHTML = '<div class="card"><p>One of these PDFs has no selectable text (it may be a scan), so it can’t be compared word by word.</p></div>'
+      const r = compareTexts(b, a)
+      if (r.identical) return out.innerHTML = `<div class="card"><h3>No text differences</h3><p>${esc(otherName)} and ${esc(d.name)} have the same words. Layout, images, and signatures aren’t compared.</p></div>`
+      const html = r.blocks.map(bl => {
+        if (bl.same != null) { const c = contextOf(bl.same); return `<p class="cmp-same">${esc(c.head)}${c.skipped ? ` <span class="note">… ${c.skipped} unchanged words …</span> ${esc(c.tail)}` : ''}</p>` }
+        return '<p class="cmp-chg">' + bl.change.map(([t, s]) => t === '=' ? esc(s) : t === '-' ? `<del><span class="vh">removed: </span>${esc(s)}</del>` : `<ins><span class="vh">added: </span>${esc(s)}</ins>`).join(' ') + '</p>'
+      }).join('')
+      out.innerHTML = `<div class="card"><h3>${r.added} word${r.added === 1 ? '' : 's'} added, ${r.removed} removed</h3><p class="note">Going from <b>${esc(otherName)}</b> to <b>${esc(d.name)}</b>. <del>Struck out</del> words are only in ${esc(otherName)}; <ins>highlighted</ins> words are only in ${esc(d.name)}.</p><div class="cmp">${html}</div></div>`
+    } catch (e) { out.innerHTML = `<div class="card"><p>${esc(e.message || 'Could not compare those files.')}</p></div>` }
+  }
+  $('#cmpb').onchange = e => {
+    const v = e.target.value
+    if (v === 'upload') return $('#cmpf').click()
+    if (v) run(doc(v)?.name || 'the other version', () => docBytes(v))
+  }
+  $('#cmpf').onchange = e => {
+    const f = e.target.files[0]; if (!f) return
+    if (f.size > 25 * 1024 * 1024) return toast('Choose a PDF under 25 MB')
+    run(f.name, async () => new Uint8Array(await f.arrayBuffer()))
+  }
 }
 async function downloadCert(id) {
   const res = await fetch('/api/documents/' + id + '/certificate', { headers: authHeaders(false) })
@@ -1117,7 +1166,7 @@ async function editor(id) {
   let cur = d.signers.find(s => s.role !== 'cc')?.id
   const locked = d.status !== 'draft'
   V.innerHTML = `<div class="row" style="margin-bottom:12px"><input id="dn" value="${esc(d.name)}" style="font-size:20px;font-weight:700;flex:1;min-width:200px" ${locked ? 'disabled' : ''}><span class="pill s-${d.status}">${d.status}</span>
-  ${d.tpl ? `<span class="pill s-draft">template builder</span><a class="btn" href="#/templates">Done</a><button class="p" onclick="saveTpl('${d.id}')">Save template</button>` : locked ? `${d.status === 'scheduled' ? `<span class="note">Sends ${fmt(d.scheduledAt)}</span><button onclick="cancelSchedule('${d.id}')">Cancel schedule</button><button class="p" onclick="sendNow('${d.id}')">Send now</button>` : ''}<button onclick="timeline('${d.id}')">Timeline</button>` : `<button onclick="saveTpl('${d.id}')">Save as template</button><button id="sch" title="Pick a date and time to send">Schedule</button><button class="p" id="send">Send</button>`}</div>
+  ${d.tpl ? `<span class="pill s-draft">template builder</span><a class="btn" href="#/templates">Done</a><button class="p" onclick="saveTpl('${d.id}')">Save template</button>` : locked ? `<a class="btn" href="#/compare/${d.id}" title="See what changed between this PDF and another version">Compare</a>${d.status === 'scheduled' ? `<span class="note">Sends ${fmt(d.scheduledAt)}</span><button onclick="cancelSchedule('${d.id}')">Cancel schedule</button><button class="p" onclick="sendNow('${d.id}')">Send now</button>` : ''}<button onclick="timeline('${d.id}')">Timeline</button>` : `<a class="btn" href="#/compare/${d.id}" title="See what changed between this PDF and another version">Compare</a><button onclick="saveTpl('${d.id}')">Save as template</button><button id="sch" title="Pick a date and time to send">Schedule</button><button class="p" id="send">Send</button>`}</div>
   ${d.tpl ? '<div class="card" style="margin-bottom:12px;padding:10px 14px;font-size:13px"><b>Template builder.</b> Recipients here are roles. Real names and emails are filled in each time you use the template.</div>' : ''}
   <div class="editor"><div class="panel fpanel" id="fpanel"></div>
   <div class="pages" id="pages"></div>
@@ -1615,7 +1664,7 @@ function sigModal(kind, s, d, cb) {
 
 async function cert(id) {
   const d = doc(id); if (!d) return V.innerHTML = '<p>Not found</p>'
-  V.innerHTML = `<div class="row" style="max-width:820px;margin:0 auto 12px"><a href="#/app">← Dashboard</a><span class="sp"></span>${d.status === 'completed' ? `<button class="p" onclick="downloadDoc('${id}')">Download sealed PDF</button><button onclick="downloadCert('${id}')">Certificate PDF</button>` : `<span class="pill s-${d.status}">${d.status}</span>`}<a class="btn" href="/verify/${id}">Public fingerprint</a></div>
+  V.innerHTML = `<div class="row" style="max-width:820px;margin:0 auto 12px"><a href="#/app">← Dashboard</a><span class="sp"></span>${d.status === 'completed' ? `<button class="p" onclick="downloadDoc('${id}')">Download sealed PDF</button><button onclick="downloadCert('${id}')">Certificate PDF</button>` : `<span class="pill s-${d.status}">${d.status}</span>`}<a class="btn" href="#/compare/${id}">Compare versions</a><a class="btn" href="/verify/${id}">Public fingerprint</a></div>
   <div class="cert" style="border-top-color:${esc(S.brand?.color || 'var(--brand)')}"><div class="row">${S.brand?.logoUrl ? `<img src="${esc(S.brand.logoUrl)}" alt="" style="height:36px;max-width:160px;object-fit:contain">` : logoMarkSvg({ size: 36 })}<h1 style="margin:0">Certificate of Completion</h1></div><p style="color:var(--mut)">${esc(S.brand?.company || 'Easy Digital Signatures')} electronic signature record. Compare the complete-file fingerprint at the public verify page.</p>
   <div class="grid3" style="grid-template-columns:1fr 1fr;margin:16px 0"><div><b>Document</b><br>${esc(d.name)}</div><div><b>Status</b><br><span class="pill s-${d.status}">${d.status}</span></div><div><b>Document ID</b><br><span class="mono">${d.id}</span></div><div><b>Completed</b><br>${fmt(d.completed)}</div></div>
   <p><b>Original SHA-256</b><br><span class="mono">${d.hashOrig || '—'}</span></p><p><b>Signed content SHA-256</b><br><span class="mono">${d.hashContent || '—'}</span></p><p><b>Complete file SHA-256</b><br><span class="mono">${d.hashFinal || '—'}</span></p>
