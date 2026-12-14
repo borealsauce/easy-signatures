@@ -138,6 +138,7 @@ function mapDoc(row, signers, events, secret, reveal) {
     name: row.name,
     status: row.status,
     folder: row.folder,
+    tags: Array.isArray(asJson(row.tags, [])) ? asJson(row.tags, []) : [],
     created: iso(row.created_at),
     ordered: row.ordered_sign,
     expiresDays: row.expires_days,
@@ -2646,13 +2647,28 @@ export async function apiDocumentStatus(ctx, user, id) {
 }
 
 // ---- Rename a document or move it to another folder (any status; content unchanged, so the audit trail is untouched) ----
+// Document tags: up to 10 short labels, trimmed, unique ignoring case.
+function cleanTags(v) {
+  const list = Array.isArray(v) ? v : String(v || '').split(',')
+  const out = []
+  for (const raw of list) {
+    const t = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 30)
+    if (t && !out.some(x => x.toLowerCase() === t.toLowerCase())) out.push(t)
+  }
+  if (out.length > 10) return { error: 'Use up to 10 tags per document.' }
+  return out
+}
+
 export async function organizeDocument(ctx, user, id, body = {}) {
   const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
   const name = body.name === undefined ? doc.name : String(body.name || '').replace(/\s+/g, ' ').trim().slice(0, 160)
   const folder = body.folder === undefined ? doc.folder : String(body.folder || '').replace(/\s+/g, ' ').trim().slice(0, 40)
   if (!name) throw fail(400, 'name', 'Enter a name.')
   if (!folder) throw fail(400, 'folder', 'Choose a folder.')
-  await ctx.db.query(`update documents set name=$2, folder=$3, updated_at=now() where id=$1`, [id, name, folder])
+  const tags = body.tags === undefined ? null : cleanTags(body.tags)
+  if (tags && tags.error) throw fail(400, 'tags', tags.error)
+  if (tags) await ctx.db.query('update documents set name=$2, folder=$3, tags=$4::jsonb, updated_at=now() where id=$1', [id, name, folder, JSON.stringify(tags)])
+  else await ctx.db.query(`update documents set name=$2, folder=$3, updated_at=now() where id=$1`, [id, name, folder])
   return { ok: true, document: await getOwned(ctx, user, id) }
 }
 

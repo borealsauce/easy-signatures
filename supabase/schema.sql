@@ -65,6 +65,7 @@ create table if not exists documents (
   scheduled_at timestamptz,
   redirect_url text,
   email_subject text,
+  tags jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -464,3 +465,4 @@ create index if not exists documents_scheduled_idx on documents (scheduled_at) w
 alter table profiles add column if not exists embed_origins jsonb not null default '[]'::jsonb;
 alter table signers add column if not exists private_message text;
 alter table documents add column if not exists email_subject text;
+alter table documents add column if not exists tags jsonb not null default '[]'::jsonb;
