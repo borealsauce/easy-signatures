@@ -48,7 +48,7 @@ export function competitorTable(keys, { withUs = true } = {}) {
   const us = withUs ? `<tr class="us"><td><b>Easy Digital Signatures</b></td><td>First document free</td><td>$1 per document, 10 for $5, or 50 for $10. No subscription.</td></tr>` : ''
   const rows = keys.flatMap(k => COMPETITORS[k].rows.map(([plan, price, note]) => `<tr><td>${COMPETITORS[k].name} – ${plan}</td><td>${price}</td><td>${note}</td></tr>`)).join('')
   return `<div class="tbl-wrap"><table><thead><tr><th>Service and plan</th><th>Listed price</th><th>What the price covers</th></tr></thead><tbody>${us}${rows}</tbody></table></div>
-<p class="src">Competitor prices are US list prices shown on each vendor’s public pricing page on ${CHECKED}: ${keys.map(link).join(', ')}. Prices, taxes, and plan limits change; check the vendor’s page before you decide. Trademarks belong to their owners; we’re not affiliated with them.</p>`
+<p class="src">Competitor prices are US list prices shown on each vendor’s public pricing page on ${CHECKED} (Adobe, DocuSign, Dropbox Sign, PandaDoc, and Jotform re-checked December 14, 2026): ${keys.map(link).join(', ')}. Prices, taxes, and plan limits change; check the vendor’s page before you decide. Trademarks belong to their owners; we’re not affiliated with them.</p>`
 }
 
 export const PRICING_BLOCK = `<div class="price-row">
