@@ -316,6 +316,7 @@ export const ACCESSIBILITY_PAGE = {
 <p>Our goal is to conform to the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA. We haven’t had an independent accessibility audit, and we don’t claim full conformance.</p>
 <h2>How we test</h2>
 <ul><li>We run Google Lighthouse’s automated accessibility check on our main public pages. In our Nov 2026 tests, those pages (including the home page, signup, pricing, and guides) scored 100 out of 100 on mobile and desktop.</li>
+<li>In December 2026 we added an automated axe-core check (WCAG 2.1 A and AA rules) that covers the signer’s page, dashboard, login, signup, and main public pages on mobile and desktop, plus a keyboard-only signing test: fields can be reached with Tab, checkboxes toggle with Space, signature and other fields open with Enter, dialogs trap focus, close with Escape, and return focus to the field.</li>
 <li>Automated checks catch only some problems, so a perfect score doesn’t mean a page is free of barriers.</li>
 <li>We use semantic HTML, labeled form fields, visible focus, keyboard-reachable controls, and text alternatives for meaningful images.</li></ul>
 <h2>Known limits</h2>

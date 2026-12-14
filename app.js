@@ -58,8 +58,29 @@ const PHONE_NOTE = "Your number is only used to verify your account. We'll never
 
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2800) }
-function modal(html) { $('#mbox').innerHTML = html; $('#modal').classList.remove('hidden') }
-function closeModal() { $('#modal').classList.add('hidden') }
+let modalReturn = null
+function modal(html) {
+  const box = $('#mbox'), wasOpen = !$('#modal').classList.contains('hidden')
+  if (!wasOpen) modalReturn = document.activeElement
+  box.innerHTML = html; $('#modal').classList.remove('hidden')
+  const h = box.querySelector('h2,h3'); if (h) { h.id = h.id || 'mbox-title'; box.setAttribute('aria-labelledby', h.id) } else box.removeAttribute('aria-labelledby')
+  setTimeout(() => { if (box.contains(document.activeElement)) return; const f = box.querySelector('input:not([type=hidden]),textarea,select,button,[href],[tabindex]:not([tabindex="-1"])'); (f || box).focus?.() }, 0)
+}
+function closeModal() {
+  $('#modal').classList.add('hidden')
+  const r = modalReturn; modalReturn = null
+  if (r && document.contains(r) && r.focus) r.focus()
+}
+document.addEventListener('keydown', e => {
+  if ($('#modal').classList.contains('hidden')) return
+  if (e.key === 'Escape') { e.preventDefault(); closeModal(); return }
+  if (e.key !== 'Tab') return
+  const items = [...$('#mbox').querySelectorAll('input:not([type=hidden]):not([disabled]),textarea,select,button:not([disabled]),[href],[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null)
+  if (!items.length) return
+  const first = items[0], last = items[items.length - 1]
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+})
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal() }
 
 let TOKEN = localStorage.getItem('eds_token') || ''
@@ -1329,11 +1350,14 @@ async function signToken(token) {
   }
   const approver = s.role === 'approver'
   const brand = session.brand || {}
-  V.innerHTML = `<div class="signbar" style="border-top:4px solid ${esc(brand.color || 'var(--brand2)')}">${brand.logoUrl ? `<img src="${esc(brand.logoUrl)}" alt="" style="height:28px;max-width:140px;object-fit:contain">` : ''}<b>${esc(brand.company ? brand.company + ' · ' : '')}${esc(d.name)}</b><span>· ${esc(s.name)}${s.role === 'in-person' ? ' · signing in person' : ''}</span><span class="sp"></span><span id="prog"></span>${approver ? '' : '<button id="nx" style="background:var(--acc)">Next field</button>'}<button id="fin" class="p" style="background:var(--brand2)">${approver ? 'Approve' : 'Finish'}</button><button id="dec" style="background:#fee2e2">Decline</button><button id="cm">Comments (${d.comments.length})</button></div>
+  V.innerHTML = `<div class="signbar" style="border-top:4px solid ${esc(brand.color || 'var(--brand2)')}">${brand.logoUrl ? `<img src="${esc(brand.logoUrl)}" alt="" style="height:28px;max-width:140px;object-fit:contain">` : ''}<b>${esc(brand.company ? brand.company + ' · ' : '')}${esc(d.name)}</b><span>· ${esc(s.name)}${s.role === 'in-person' ? ' · signing in person' : ''}</span><span class="sp"></span><span id="prog" aria-live="polite"></span>${approver ? '' : '<button id="nx" style="background:var(--acc)">Next field</button>'}<button id="fin" class="p" style="background:var(--brand)">${approver ? 'Approve' : 'Finish'}</button><button id="dec" style="background:#fee2e2">Decline</button><button id="cm">Comments (${d.comments.length})</button></div>
   <div class="card" id="consent" style="margin-bottom:12px">${session.accessCodeRequired ? `<label class="f" for="acode">Access code from your email</label><input id="acode" maxlength="6" style="max-width:160px;letter-spacing:3px">` : ''}<label class="row"><input type="checkbox" id="ok"> <span>${esc(session.consentText).replace('Terms of Use', '<a href="/terms" target="_blank" rel="noopener">Terms of Use</a>')} <small class="note">(consent version ${esc(session.consentVersion || '')})</small></span></label><p class="note" style="margin:8px 0 0">When you click ${approver ? 'Approve' : 'Finish'}, your ${approver ? 'approval' : 'signature'}, name, email, IP address, browser, and the time are recorded in the document’s audit trail.</p></div><div class="pages" id="pages"></div>`
   await renderPages($('#pages'), d)
   const mine = () => d.fields.filter(f => f.signer === s.id && visible(d.fields, f) && f.type !== 'formula')
+  let refocusId = null
   const draw = () => {
+    const act = document.activeElement, actFld = act && act.closest ? act.closest('.fld') : null
+    const keepId = actFld ? actFld.dataset.id : null, keepCtl = actFld && act !== actFld
     $$('.fld').forEach(x => x.remove())
     d.fields.forEach(f => {
       if (!visible(d.fields, f)) return
@@ -1355,16 +1379,34 @@ async function signToken(token) {
         $$('input', el).forEach(r => { r.onchange = () => { f.value = r.value; push(); prog() } })
       } else if (me && (f.type === 'datetime' || f.type === 'date')) {
         el.innerHTML = `<input type="${f.type === 'date' || f.format === 'date' ? 'date' : 'datetime-local'}" value="${esc(v || '')}">`
-        $('input', el).onchange = e => { f.value = e.target.value || null; push(); prog(); draw() }
+        $('input', el).onchange = e => { f.value = e.target.value || null; push(); prog(); el.classList.toggle('done', !!f.value) }
       } else if (me && INPUT_TYPES.includes(f.type)) {
         el.innerHTML = `<input type="text" autocomplete="off" placeholder="${ph}" value="${esc(v || '')}">`
-        $('input', el).onchange = () => { const val = $('input', el).value; if (val && !validate(f, val)) { toast(`${f.label} doesn’t look valid.`); return } f.value = isSensitive(f.type) || f.type === 'currency' || f.type === 'phone' || f.type === 'zip' ? formatField(f, val) : (val || null); push(); prog(); draw() }
+        $('input', el).onchange = () => { const val = $('input', el).value; if (val && !validate(f, val)) { toast(`${f.label} doesn’t look valid.`); return } f.value = isSensitive(f.type) || f.type === 'currency' || f.type === 'phone' || f.type === 'zip' ? formatField(f, val) : (val || null); push(); prog(); if (f.value != null && $('input', el).value !== String(f.value)) $('input', el).value = f.value; el.classList.toggle('done', f.value != null && f.value !== '') }
       } else el.innerHTML = v && String(v).startsWith('data:') ? `<img src="${v}">` : v === true ? '✔' : v ? esc(formatField(f, v)) : f.type === 'checkbox' ? '' : (me ? meta.icon + ' ' + esc(f.label) : (o?.name ? esc(o.name) : 'Filled'))
       if (me && f.type === 'attachment' && !f.value) el.innerHTML = '📎 Drop file or tap'
       if (me && f.type === 'stamp' && !f.value) el.innerHTML = '🏷️ Upload stamp'
       if (me) el.onclick = e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'LABEL') return; fill(f) }
+      const filled = f.value != null && f.value !== '' && f.value !== false
+      const name = (f.label || meta.label || f.type) + (f.required ? ', required' : '')
+      if (me) {
+        const ctl = el.querySelector('input:not([type=radio]),select')
+        if (ctl) { ctl.setAttribute('aria-label', name); if (f.required) ctl.setAttribute('aria-required', 'true') }
+        else if (f.type === 'radio') { const g = el.querySelector('.radios'); if (g) { g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', name) } }
+        else {
+          el.tabIndex = 0
+          el.setAttribute('role', f.type === 'checkbox' ? 'checkbox' : 'button')
+          if (f.type === 'checkbox') el.setAttribute('aria-checked', f.value === true ? 'true' : 'false')
+          el.setAttribute('aria-label', name + (f.type === 'checkbox' ? '' : filled ? ', filled. Activate to change' : ', empty. Activate to ' + (f.type === 'signature' || f.type === 'initials' ? 'sign' : f.type === 'attachment' ? 'attach a file' : 'fill')))
+          el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); refocusId = f.id; fill(f) } }
+          el.addEventListener('click', () => { refocusId = f.id })
+        }
+      } else el.setAttribute('aria-hidden', 'true')
       pg.appendChild(el)
     })
+    const back = keepId || ((!document.activeElement || document.activeElement === document.body) ? refocusId : null)
+    if (back) { const t = $('.fld[data-id="' + back + '"]'); const target = t && (keepCtl || !t.tabIndex || t.tabIndex < 0 ? t.querySelector('input,select') || t : t); if (target && target.focus) target.focus({ preventScroll: true }) }
+    if (!keepId) refocusId = null
   }
   const prog = () => { const m = mine(); $('#prog').textContent = `${m.filter(f => f.value != null && f.value !== '').length}/${m.length} fields` }
   const fill = f => {

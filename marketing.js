@@ -47,7 +47,7 @@ export function marketingHtml({ loggedIn, smsEnabled = true }) {
       <ul class="trust" aria-label="Why Easy Digital Signatures">${TRUST.map(t => `<li>${tick}${t}</li>`).join('')}</ul>
     </div>
     <div class="demo" aria-label="Signing editor preview">
-      <div class="fields">
+      <div class="fields" tabindex="0" role="group" aria-label="Field types you can add">
         <div class="fields-label">Fields</div>
         <div class="chip ghost">${sig}Signature</div>
         <div class="chip">${initials}Initials</div>
