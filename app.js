@@ -522,10 +522,36 @@ function creditBanner() {
   return ''
 }
 
+async function zipModal(list, label) {
+  modal(`<h3 id="mtitle">Download ZIP</h3><p>${label}, in folders.</p><label class="row" style="font-size:14px"><input type="checkbox" id="zcert" checked> Also include each certificate of completion as its own PDF</label><p class="note" id="zprog" role="status" aria-live="polite"></p><div class="row" style="margin-top:12px"><button onclick="closeModal()">Cancel</button><span class="sp"></span><button class="p" id="zgo">Download</button></div>`)
+  $('#zgo').onclick = async () => {
+    $('#zgo').disabled = true
+    const withCert = $('#zcert').checked, files = [], failed = []
+    for (const [i, d] of list.entries()) {
+      $('#zprog').textContent = `Fetching ${i + 1} of ${list.length}…`
+      const base = (d.folder || 'Documents') + '/' + String(d.name || 'document').replace(/[\/]+/g, '_')
+      try {
+        const r = await fetch('/api/documents/' + d.id + '/download', { headers: authHeaders(false) })
+        if (!r.ok) throw new Error()
+        files.push({ name: base + '_signed.pdf', bytes: new Uint8Array(await r.arrayBuffer()), date: new Date(d.completed || Date.now()) })
+        if (withCert) {
+          const c = await fetch('/api/documents/' + d.id + '/certificate', { headers: authHeaders(false) })
+          if (c.ok) files.push({ name: base + '_certificate.pdf', bytes: new Uint8Array(await c.arrayBuffer()), date: new Date(d.completed || Date.now()) })
+        }
+      } catch { failed.push(d.name) }
+    }
+    if (!files.length) { $('#zgo').disabled = false; return toast('Could not download those documents') }
+    const blob = new Blob([makeZip(files)], { type: 'application/zip' }); const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob); a.download = 'signed-documents-' + new Date().toISOString().slice(0, 10) + '.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+    closeModal(); toast(`Downloaded ${list.length - failed.length} document${list.length - failed.length === 1 ? '' : 's'}${failed.length ? '; ' + failed.length + ' could not be fetched' : ''}`)
+  }
+}
+
 function dashboard() {
   let folder = sessionStorage.qpf || 'All'
   const ds = S.docs
   let shown = ds
+  const sel = new Set()
   const c = k => ds.filter(d => d.status === k).length
   const months = [...Array(6)].map((_, i) => { const m = new Date(); m.setMonth(m.getMonth() - 5 + i); return m })
   const per = months.map(m => ds.filter(d => { const x = new Date(d.created); return x.getMonth() === m.getMonth() && x.getFullYear() === m.getFullYear() }).length)
@@ -543,6 +569,8 @@ function dashboard() {
     $('#stf').innerHTML = STATUS_FILTERS.filter(([k]) => k === 'all' || counts[k] || k === status).map(([k, l]) => `<button class="${(k === status ? 'p' : '')}" data-st="${k}" aria-pressed="${(k === status)}">${l} <span class="note">${counts[k]}</span></button>`).join('')
     $$('[data-st]').forEach(b => b.onclick = () => { sessionStorage.qst = b.dataset.st; drawT() })
     shown = filterDocs(ds, { folder, status, q })
+    for (const id of [...sel])
+      if (!ds.some(d => d.id === id)) sel.delete(id)
     const rows = shown.map(d => {
       const sg = d.signers.filter(s => s.role !== 'cc'); const n = sg.filter(s => s.done).length; const st = d.status
       const next = d.signers.find(s => s.role !== 'cc' && !s.done)
@@ -551,11 +579,39 @@ function dashboard() {
       const declinedBy = d.signers.find(s => s.declined)
       const schNote = st === 'scheduled' && d.scheduledAt ? `<div class="note">Sends ${fmt(d.scheduledAt)}</div>` : ''
       const decNote = st === 'declined' && declinedBy ? `<div class="note">${esc(declinedBy.name)} declined${declinedBy.declineReason ? ': ' + esc(declinedBy.declineReason) : ''}</div>` : ''
-      return `<tr><td><a href="#/${st === 'draft' ? 'edit' : st === 'completed' ? 'cert' : 'edit'}/${d.id}">${esc(d.name)}</a></td><td data-v="${st}"><span class="pill s-${st}">${st[0].toUpperCase() + st.slice(1)}</span>${expNote}${schNote}${decNote}</td><td>${esc(d.folder)}</td><td>${sg.map(s => esc(s.name)).join(', ')}</td><td data-v="${n / Math.max(1, sg.length)}">${n}/${sg.length}</td><td data-v="${d.created}">${fmt(d.created)}</td><td data-v="${d.events.at(-1)?.ts || ''}">${fmt(d.events.at(-1)?.ts)}</td><td>${st === 'draft' ? `<a href="#/edit/${d.id}">Edit</a>` + (d.contentDeleted ? '' : ` · <a href="javascript:duplicateDoc('${d.id}')" title="Make a new draft with the same recipients, fields, and settings">Duplicate</a>`) : ''}${['sent', 'waiting'].includes(st) && next?.token ? `<a href="#/${next.role === 'in-person' ? 'inperson/' + d.id : 'sign/' + next.token}">${next.role === 'in-person' ? 'Sign in person' : 'Signing link'}</a> · ${recentlyReminded(d) ? `<span class="note" title="You can resend once every 24 hours">Reminded ${fmt(d.lastReminded)}</span>` : `<a href="javascript:remind('${d.id}')">Resend</a>${d.lastReminded ? ` <span class="note">(last ${fmt(d.lastReminded)})</span>` : ''}`}` : ''}${st === 'completed' ? `<a href="javascript:downloadDoc('${d.id}')">PDF</a> · <a href="#/cert/${d.id}">Certificate</a>` : ''}${['sent', 'waiting'].includes(st) ? ` · <a href="javascript:fixRecipient('${d.id}')" title="Fix a typo in a name or email; the old link stops working">Edit recipient</a> · <a href="javascript:voidDoc('${d.id}')" title="Cancel this signing request">Void</a> · <a href="javascript:extendExpiry('${d.id}')" title="Give signers more (or less) time">Change expiry</a>` : ''}${st !== 'draft' ? ` · <a href="javascript:timeline('${d.id}')">Timeline</a> · <a href="javascript:duplicateDoc('${d.id}')" title="Make a new draft with the same recipients, fields, and settings">Duplicate</a>` : ''} · <a href="javascript:organizeDoc('${d.id}')" title="Rename or move to another folder">Rename / move</a></td></tr>`
+      return `<tr><td class="selc"><input type="checkbox" data-sel="${d.id}" aria-label="Select ${esc(d.name)}" ${sel.has(d.id) ? 'checked' : ''}></td><td><a href="#/${st === 'draft' ? 'edit' : st === 'completed' ? 'cert' : 'edit'}/${d.id}">${esc(d.name)}</a></td><td data-v="${st}"><span class="pill s-${st}">${st[0].toUpperCase() + st.slice(1)}</span>${expNote}${schNote}${decNote}</td><td>${esc(d.folder)}</td><td>${sg.map(s => esc(s.name)).join(', ')}</td><td data-v="${n / Math.max(1, sg.length)}">${n}/${sg.length}</td><td data-v="${d.created}">${fmt(d.created)}</td><td data-v="${d.events.at(-1)?.ts || ''}">${fmt(d.events.at(-1)?.ts)}</td><td>${st === 'draft' ? `<a href="#/edit/${d.id}">Edit</a>` + (d.contentDeleted ? '' : ` · <a href="javascript:duplicateDoc('${d.id}')" title="Make a new draft with the same recipients, fields, and settings">Duplicate</a>`) : ''}${['sent', 'waiting'].includes(st) && next?.token ? `<a href="#/${next.role === 'in-person' ? 'inperson/' + d.id : 'sign/' + next.token}">${next.role === 'in-person' ? 'Sign in person' : 'Signing link'}</a> · ${recentlyReminded(d) ? `<span class="note" title="You can resend once every 24 hours">Reminded ${fmt(d.lastReminded)}</span>` : `<a href="javascript:remind('${d.id}')">Resend</a>${d.lastReminded ? ` <span class="note">(last ${fmt(d.lastReminded)})</span>` : ''}`}` : ''}${st === 'completed' ? `<a href="javascript:downloadDoc('${d.id}')">PDF</a> · <a href="#/cert/${d.id}">Certificate</a>` : ''}${['sent', 'waiting'].includes(st) ? ` · <a href="javascript:fixRecipient('${d.id}')" title="Fix a typo in a name or email; the old link stops working">Edit recipient</a> · <a href="javascript:voidDoc('${d.id}')" title="Cancel this signing request">Void</a> · <a href="javascript:extendExpiry('${d.id}')" title="Give signers more (or less) time">Change expiry</a>` : ''}${st !== 'draft' ? ` · <a href="javascript:timeline('${d.id}')">Timeline</a> · <a href="javascript:duplicateDoc('${d.id}')" title="Make a new draft with the same recipients, fields, and settings">Duplicate</a>` : ''} · <a href="javascript:organizeDoc('${d.id}')" title="Rename or move to another folder">Rename / move</a></td></tr>`
     })
     setTimeout(() => { const sb = $('#sample'); if (sb) sb.onclick = async () => { sb.disabled = true; try { window.edsTrack && window.edsTrack('sample_doc', {}) } catch {} try { const r = await fetch('/samples/sample-agreement.pdf'); const b = await r.blob(); uploadFiles([new File([b], 'Sample Agreement.pdf', { type: 'application/pdf' })]) } catch { sb.disabled = false; toast('Couldn’t load the sample. Try again.') } } }, 0)
-    $('#dt').innerHTML = rows.length ? table(['Document', 'Status', 'Folder', 'Recipients', 'Signed', 'Created', 'Last activity', 'Actions'], rows) : ds.length ? '<div class="card" id="nomatch"><h3>No documents match</h3><p>Try another search, or <a href="javascript:void 0" onclick="sessionStorage.qq=\'\';sessionStorage.qst=\'all\';dashboard()">clear filters</a>.</p></div>' : '<div class="card"><h3>No documents yet</h3><p><a href="#/new">Upload a PDF or start from a blank page.</a></p><p>Want to see how it works first? Open a one-page practice document, add yourself as the signer, and sign it the way your clients will.</p><p><button class="p" id="sample">Try a sample document</button></p></div>'
+    $('#dt').innerHTML = (sel.size ? bulkBar() : '') + (rows.length ? table(['<input type="checkbox" id="selall" aria-label="Select all documents shown">', 'Document', 'Status', 'Folder', 'Recipients', 'Signed', 'Created', 'Last activity', 'Actions'], rows) : ds.length ? '<div class="card" id="nomatch"><h3>No documents match</h3><p>Try another search, or <a href="javascript:void 0" onclick="sessionStorage.qq=\'\';sessionStorage.qst=\'all\';dashboard()">clear filters</a>.</p></div>' : '<div class="card"><h3>No documents yet</h3><p><a href="#/new">Upload a PDF or start from a blank page.</a></p><p>Want to see how it works first? Open a one-page practice document, add yourself as the signer, and sign it the way your clients will.</p><p><button class="p" id="sample">Try a sample document</button></p></div>')
+    $$('[data-sel]').forEach(cb => cb.onchange = () => { if (cb.checked) sel.add(cb.dataset.sel); else sel.delete(cb.dataset.sel); drawT(); $$('[data-sel]').find(x => x.dataset.sel === cb.dataset.sel)?.focus() })
+    const sa = $('#selall'); if (sa) { sa.checked = shown.length > 0 && shown.every(d => sel.has(d.id)); sa.onchange = () => { shown.forEach(d => sa.checked ? sel.add(d.id) : sel.delete(d.id)); drawT() } }
+    bindBulkBar()
     afterRender()
+  }
+  const chosen = () => ds.filter(d => sel.has(d.id))
+  const bulkBar = () => `<div class="card row" id="bulkbar" role="region" aria-label="Selected documents" style="margin-bottom:10px;gap:8px;align-items:center"><b role="status">${sel.size} selected</b><button id="bmove">Move to folder…</button><button id="bzip">Download ZIP</button><span class="sp"></span><button id="bclear">Clear selection</button></div>`
+  const bindBulkBar = () => {
+    if (!$('#bulkbar')) return
+    $('#bclear').onclick = () => { sel.clear(); drawT() }
+    $('#bmove').onclick = () => {
+      const folders = [...new Set((S.folders || []).filter(f => f !== 'All'))]
+      modal(`<h3 id="mtitle">Move ${sel.size} document${sel.size === 1 ? '' : 's'}</h3><label class="f" for="bmf">Folder</label><select id="bmf" style="width:100%">${folders.map(f => `<option>${esc(f)}</option>`).join('')}<option value="__new">New folder…</option></select><input id="bmnf" maxlength="40" placeholder="New folder name" aria-label="New folder name" style="width:100%;margin-top:6px" hidden><div class="row" style="margin-top:12px"><button onclick="closeModal()">Cancel</button><span class="sp"></span><button class="p" id="bmgo">Move</button></div>`)
+      $('#bmf').onchange = e => { $('#bmnf').hidden = e.target.value !== '__new'; if (!$('#bmnf').hidden) $('#bmnf').focus() }
+      $('#bmgo').onclick = async () => {
+        const folder = $('#bmf').value === '__new' ? $('#bmnf').value.trim() : $('#bmf').value
+        if (!folder) return toast('Enter a folder name')
+        $('#bmgo').disabled = true
+        let ok = 0
+        for (const d of chosen()) { const r = await api('/api/documents/' + d.id + '/organize', { method: 'PATCH', body: { folder } }); if (r.ok) ok++ }
+        if (!S.folders.includes(folder)) { S.folders.push(folder); await api('/api/settings', { method: 'PUT', body: { brand: S.brand, folders: S.folders } }) }
+        closeModal(); sel.clear(); await hydrate(); toast(`Moved ${ok} document${ok === 1 ? '' : 's'} to ${folder}`); route()
+      }
+    }
+    $('#bzip').onclick = () => {
+      const done = chosen().filter(d => d.status === 'completed' && !d.contentDeleted)
+      if (!done.length) return toast('None of the selected documents is completed')
+      zipModal(done.slice(0, 100), `${done.length} selected completed document${done.length === 1 ? '' : 's'}${done.length > 100 ? ' (the first 100)' : ''}`)
+    }
   }
   $$('[data-f]').forEach(b => b.onclick = () => { sessionStorage.qpf = b.dataset.f; dashboard() })
   if ($('#rall')) $('#rall').onclick = async () => {
@@ -584,28 +640,7 @@ function dashboard() {
     const done = shown.filter(d => d.status === 'completed' && !d.contentDeleted)
     if (!done.length) return toast('No completed documents in this view')
     const list = done.slice(0, 100)
-    modal(`<h3 id="mtitle">Download ZIP</h3><p>${list.length} completed document${list.length === 1 ? '' : 's'} from this view${done.length > 100 ? ' (the first 100; narrow the filter for the rest)' : ''}, in folders.</p><label class="row" style="font-size:14px"><input type="checkbox" id="zcert" checked> Also include each certificate of completion as its own PDF</label><p class="note" id="zprog" role="status" aria-live="polite"></p><div class="row" style="margin-top:12px"><button onclick="closeModal()">Cancel</button><span class="sp"></span><button class="p" id="zgo">Download</button></div>`)
-    $('#zgo').onclick = async () => {
-      $('#zgo').disabled = true
-      const withCert = $('#zcert').checked, files = [], failed = []
-      for (const [i, d] of list.entries()) {
-        $('#zprog').textContent = `Fetching ${i + 1} of ${list.length}…`
-        const base = (d.folder || 'Documents') + '/' + String(d.name || 'document').replace(/[\/]+/g, '_')
-        try {
-          const r = await fetch('/api/documents/' + d.id + '/download', { headers: authHeaders(false) })
-          if (!r.ok) throw new Error()
-          files.push({ name: base + '_signed.pdf', bytes: new Uint8Array(await r.arrayBuffer()), date: new Date(d.completed || Date.now()) })
-          if (withCert) {
-            const c = await fetch('/api/documents/' + d.id + '/certificate', { headers: authHeaders(false) })
-            if (c.ok) files.push({ name: base + '_certificate.pdf', bytes: new Uint8Array(await c.arrayBuffer()), date: new Date(d.completed || Date.now()) })
-          }
-        } catch { failed.push(d.name) }
-      }
-      if (!files.length) { $('#zgo').disabled = false; return toast('Could not download those documents') }
-      const blob = new Blob([makeZip(files)], { type: 'application/zip' }); const a = document.createElement('a')
-      a.href = URL.createObjectURL(blob); a.download = 'signed-documents-' + new Date().toISOString().slice(0, 10) + '.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
-      closeModal(); toast(`Downloaded ${list.length - failed.length} document${list.length - failed.length === 1 ? '' : 's'}${failed.length ? '; ' + failed.length + ' could not be fetched' : ''}`)
-    }
+    zipModal(list, `${list.length} completed document${list.length === 1 ? '' : 's'} from this view${done.length > 100 ? ' (the first 100; narrow the filter for the rest)' : ''}`)
   }
   drawT()
 }
