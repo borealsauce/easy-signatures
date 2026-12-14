@@ -58,6 +58,7 @@ export function parseBulkRecipients(text) {
   let started = false
   let delim = ','
   let map = { name: 0, email: 1 }
+  let headers = null
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i].trim()
@@ -67,6 +68,7 @@ export function parseBulkRecipients(text) {
       const cells = splitCsvLine(raw, delim)
       if (isHeader(cells)) {
         map = columnMap(cells)
+        headers = cells.map(c => String(c || '').trim())
         started = true
         continue
       }
@@ -94,7 +96,9 @@ export function parseBulkRecipients(text) {
       continue
     }
     seen.add(key)
-    recipients.push({ name: name.slice(0, 120), email, line: i + 1 })
+    const fields = {}
+    if (headers) headers.forEach((h, j) => { if (h && j !== map.name && j !== map.email && cells[j] != null && String(cells[j]).trim() !== '') fields[h.slice(0, 80)] = String(cells[j]).trim().slice(0, 500) })
+    recipients.push({ name: name.slice(0, 120), email, line: i + 1, ...(Object.keys(fields).length ? { fields } : {}) })
   }
   return { recipients, errors }
 }
@@ -138,4 +142,30 @@ export function bulkCostSummary(count, usage) {
     enough: short === 0,
     remaining: cap.total - copies
   }
+}
+
+
+// Bulk send with more than one role: exactly one signing role is left blank on the template
+// (filled from the list); every other role has a saved name and email and gets each copy too.
+export function bulkTemplateInfo(tpl) {
+  const signers = (tpl?.signers || []).map(s => ({ ...s, name: s.name ?? s.full_name ?? '' }))
+  const signing = signers.filter(s => s.role !== 'cc')
+  if (!signing.length) return { ok: false, reason: 'This template has no signer.' }
+  if (signing.length === 1) return { ok: true, variable: signing[0], fixed: signers.filter(s => s.role === 'cc' && s.email) }
+  const blanks = signing.filter(s => !String(s.email || '').trim())
+  if (blanks.length !== 1) return { ok: false, reason: 'With more than one signer, leave exactly one role’s email blank on the template (it’s filled from your list) and save a name and email for every other role.' }
+  const fixed = signers.filter(s => s !== blanks[0] && String(s.email || '').trim())
+  return { ok: true, variable: blanks[0], fixed }
+}
+
+// Extra CSV columns fill the sender’s own text fields (“me” fields) whose label matches the column header.
+const MERGE_TYPES = ['text', 'name', 'number', 'currency', 'date', 'email', 'phone', 'zip', 'state']
+export function mergeTargets(tpl) {
+  return (tpl?.fields || []).filter(f => f.signer === 'me' && MERGE_TYPES.includes(f.type) && f.label)
+}
+export function mergePlan(tpl, recipients) {
+  const cols = [...new Set((recipients || []).flatMap(r => Object.keys(r.fields || {})))]
+  const targets = mergeTargets(tpl)
+  const byLabel = new Map(targets.map(f => [f.label.trim().toLowerCase(), f]))
+  return { matched: cols.filter(c => byLabel.has(c.trim().toLowerCase())), unmatched: cols.filter(c => !byLabel.has(c.trim().toLowerCase())) }
 }

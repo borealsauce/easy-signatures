@@ -16,6 +16,7 @@ import { htmlEmail, isVoipLine } from './providers.js'
 import { appConfirmUrl } from './confirm-link.js'
 import { DISABLED_MESSAGE } from './admin.js'
 import { checkCode, consumePromo, normalizeCode, promoUsage, redeemCode } from './promo.js'
+import { bulkTemplateInfo, mergeTargets } from '../shared/bulk.js'
 import { fireWebhooks, retryDueWebhooks, pruneDeliveries } from './webhooks.js'
 import { appendAudit, retainAuditRecord, loadChain, verifyChain } from './evidence.js'
 import { checkTotp, newTotpSecret, otpauthUrl, qrSvg, newRecoveryCodes, currentStep } from './totp.js'
@@ -1750,29 +1751,41 @@ export async function setLinkActive(ctx, user, id, active) {
   return { ok: true }
 }
 
-async function cloneFromTemplate(ctx, template, { name, email }, asUser = null) {
-  const owner = asUser || (await ctx.db.query(`select * from profiles where id=$1`, [template.owner_id])).rows[0]
+async function cloneFromTemplate(ctx, template, { name, email, fields: merge = null }, asUser = null, { bulk = false } = {}) {
+  const owner = asUser || (await ctx.db.query('select * from profiles where id=$1', [template.owner_id])).rows[0]
   const signers = await loadSigners(ctx.db.query.bind(ctx.db), template.id)
   const signing = signers.filter(s => s.role !== 'cc')
-  if (signing.length !== 1) throw fail(400, 'template', 'Public links and bulk send need a template with one signer.')
+  let variable, fixed = []
+  if (signing.length === 1) variable = signing[0]
+  else if (bulk) {
+    const info = bulkTemplateInfo({ signers })
+    if (!info.ok) throw fail(400, 'template', info.reason)
+    variable = signers.find(s => s.id === info.variable.id)
+    fixed = signers.filter(s => s.id !== variable.id && s.email)
+    if (fixed.some(s => s.email.toLowerCase() === email)) throw fail(400, 'recipients', email + ' is already a fixed role on this template.')
+  } else throw fail(400, 'template', 'Public links need a template with one signer.')
+  const keep = signers.filter(s => s.id === variable.id || fixed.includes(s))
+  const idMap = new Map(keep.map(s => [s.id, crypto.randomUUID()]))
   const bytes = await ctx.storage.get(template.original_path)
   const created = await storeNewDoc(ctx, owner, {
-    name: `${template.name} — ${name}`.slice(0, 160),
+    name: (template.name + ' — ' + name).slice(0, 160),
     template: false,
-    signers: [{ id: crypto.randomUUID(), name, email, role: signing[0].role, color: signing[0].color }],
+    signers: keep.map(s => s.id === variable.id
+      ? { id: idMap.get(s.id), name, email, role: s.role, color: s.color }
+      : { id: idMap.get(s.id), name: s.full_name, email: s.email, role: s.role, color: s.color }),
     bytes,
     folder: template.folder,
     teamId: template.team_id || null
   })
-  const fields = asJson(template.fields, []).filter(f => f.signer === signing[0].id).map(f => ({
-    ...f,
-    id: crypto.randomUUID(),
-    signer: created.signers[0].id,
-    value: null
-  }))
+  const byLabel = new Map(Object.entries(merge || {}).map(([k, v]) => [String(k).trim().toLowerCase(), String(v)]))
+  const fields = asJson(template.fields, []).filter(f => idMap.has(f.signer) || f.signer === ME_ID).map(f => {
+    const out = { ...f, id: crypto.randomUUID(), signer: f.signer === ME_ID ? ME_ID : idMap.get(f.signer), value: f.signer === ME_ID ? f.value : null }
+    if (f.signer === ME_ID && f.label && !isSensitive(f.type) && byLabel.has(f.label.trim().toLowerCase())) out.value = byLabel.get(f.label.trim().toLowerCase())
+    return out
+  })
   await ctx.db.query(
-    `update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7 where id=$1`,
-    [created.id, JSON.stringify(fields), template.ordered_sign, template.expires_days, template.remind_days, template.message, template.idv]
+    'update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7 where id=$1',
+    [created.id, JSON.stringify(fields), template.ordered_sign && keep.filter(s => s.role !== 'cc').length > 1, template.expires_days, template.remind_days, template.message, template.idv]
   )
   return { owner, id: created.id }
 }
@@ -1803,11 +1816,22 @@ export async function bulkSend(ctx, user, { templateId, recipients }, device) {
   const template = await loadAccessibleTemplate(ctx.db.query.bind(ctx.db), user.id, templateId)
   const people = (recipients || []).map(r => ({
     name: String(r.name || '').trim().slice(0, 120),
-    email: String(r.email || '').trim().toLowerCase()
+    email: String(r.email || '').trim().toLowerCase(),
+    fields: r.fields && typeof r.fields === 'object' ? Object.fromEntries(Object.entries(r.fields).slice(0, 30).map(([k, v]) => [String(k).slice(0, 80), String(v ?? '').slice(0, 500)])) : null
   })).filter(r => r.name)
   if (!people.length) throw fail(400, 'recipients', 'Add at least one recipient.')
   if (people.length > 100) throw fail(400, 'recipients', 'Send at most 100 at a time.')
   if (people.some(p => !emailOk(p.email))) throw fail(400, 'email', 'Each recipient needs a valid email.')
+  const tplSigners = await loadSigners(ctx.db.query.bind(ctx.db), template.id)
+  const info = bulkTemplateInfo({ signers: tplSigners })
+  if (!info.ok) throw fail(400, 'template', info.reason)
+  const targets = new Map(mergeTargets({ fields: asJson(template.fields, []) }).filter(f => !isSensitive(f.type)).map(f => [f.label.trim().toLowerCase(), f]))
+  const mergeErrors = []
+  for (const p of people) for (const [k, v] of Object.entries(p.fields || {})) {
+    const f = targets.get(k.trim().toLowerCase())
+    if (f && v && !validate(f, v)) mergeErrors.push(p.name + ': “' + f.label + '” value “' + v.slice(0, 40) + '” doesn’t look valid.')
+  }
+  if (mergeErrors.length) throw fail(400, 'merge', mergeErrors.slice(0, 3).join(' ') + (mergeErrors.length > 3 ? ' (and ' + (mergeErrors.length - 3) + ' more)' : ''))
   const usage = await usageFor(ctx, user, device)
   const capacity = template.team_id
     ? (usage.teamCredits || 0)
@@ -1825,10 +1849,10 @@ export async function bulkSend(ctx, user, { templateId, recipients }, device) {
   }
   const links = []
   for (const person of people) {
-    const cloned = await cloneFromTemplate(ctx, template, person, user)
+    const cloned = await cloneFromTemplate(ctx, template, person, user, { bulk: true })
     const sent = await sendDocument(ctx, user, cloned.id, device)
     if (!sent.ok) return { ...sent, sent: links.length, links, cost: { ...cost, creditsUsed: links.length } }
-    links.push({ name: person.name, email: person.email, url: sent.links?.[0]?.url })
+    links.push({ name: person.name, email: person.email, url: (sent.links || []).find(l => l.email === person.email)?.url || sent.links?.[0]?.url })
   }
   const after = await usageFor(ctx, user, device)
   const remaining = template.team_id

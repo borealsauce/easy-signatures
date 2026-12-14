@@ -85,6 +85,8 @@ async function api(path, { method = 'GET', body, ...opt } = {}) {
   return { status: res.status, json, text }
 }
 
+function mailAll(email, pred = () => true) { return ctx.mailbox.filter(m => m.to === email && pred(m)) }
+
 function mailTo(email, pred = () => true) {
   return [...ctx.mailbox].reverse().find(m => m.to === email && pred(m))
 }
@@ -239,4 +241,49 @@ test('bulk send: a multi-signer template is rejected', { timeout: 60000 }, async
   })
   assert.equal(refused.status, 400, refused.text)
   assert.match(String(refused.json.message || ''), /one signer/i)
+})
+
+
+test('bulk send: multi-role template with a fixed countersigner, and CSV columns fill the sender’s fields', { timeout: 60000 }, async t => {
+  await boot()
+  t.after(shutdown)
+  const owner = await verifiedUser({ email: 'bulk-roles@example.com' })
+  await ctx.db.query('update entitlements set credits=10 where user_id=(select id from profiles where email=$1)', ['bulk-roles@example.com'])
+  const created = await api('/api/documents/blank', { method: 'POST', body: { name: 'Lease renewal', pages: 1, template: true, roles: ['Tenant', 'Landlord'] }, ...owner, token: owner.auth })
+  const signers = created.json.signers.map((s, i) => ({ ...s, name: i ? 'Lou Landlord' : 'Tenant', email: i ? 'lou@landlord.test' : '', role: 'signer' }))
+  const put = await api('/api/documents/' + created.json.id, {
+    method: 'PUT', token: owner.auth, ip: owner.ip, device: owner.device,
+    body: {
+      name: 'Lease renewal', ordered: false, expiresDays: 14, remindDays: 0, message: '', idv: false, folder: 'Rentals', signers,
+      fields: [
+        { type: 'signature', signer: signers[0].id, page: 0, x: 0.1, y: 0.7, w: 0.3, h: 0.08, required: true, label: 'Tenant' },
+        { type: 'signature', signer: signers[1].id, page: 0, x: 0.5, y: 0.7, w: 0.3, h: 0.08, required: true, label: 'Landlord' },
+        { type: 'number', signer: 'me', page: 0, x: 0.1, y: 0.2, w: 0.2, h: 0.05, required: false, label: 'Rent', value: '1000' },
+        { type: 'text', signer: 'me', page: 0, x: 0.4, y: 0.2, w: 0.2, h: 0.05, required: false, label: 'Unit', value: '' }
+      ]
+    }
+  })
+  assert.equal(put.status, 200, put.text)
+  const opts = { method: 'POST', token: owner.auth, ip: owner.ip, device: owner.device }
+  const bad = await api('/api/bulk', { ...opts, body: { templateId: created.json.id, recipients: [{ name: 'Ty One', email: 'ty1@tenant.test', fields: { Rent: '1200', Unit: '4B' } }, { name: 'Ty Two', email: 'ty2@tenant.test', fields: { Rent: 'lots' } }] } })
+  assert.equal(bad.status, 400, bad.text)
+  assert.match(bad.json.message, /Ty Two: “Rent”/)
+  assert.equal(mailAll('ty1@tenant.test').length, 0, 'nothing sent when a row is invalid')
+  const clash = await api('/api/bulk', { ...opts, body: { templateId: created.json.id, recipients: [{ name: 'Lou', email: 'lou@landlord.test' }] } })
+  assert.equal(clash.status, 400)
+  const ok = await api('/api/bulk', { ...opts, body: { templateId: created.json.id, recipients: [{ name: 'Ty One', email: 'ty1@tenant.test', fields: { Rent: '1200', Unit: '4B' } }, { name: 'Ty Two', email: 'ty2@tenant.test', fields: { Unit: '7' } }] } })
+  assert.equal(ok.status, 200, ok.text)
+  assert.equal(ok.json.sent, 2)
+  assert.equal(ok.json.cost.creditsUsed, 2)
+  assert.ok(ok.json.links.every((l, i) => l.email === ['ty1@tenant.test', 'ty2@tenant.test'][i] && /\/sign\//.test(l.url)))
+  assert.equal(mailAll('lou@landlord.test', m => /Lease renewal/.test(m.subject || '')).length, 2, 'fixed role gets every copy')
+  assert.ok(mailTo('ty1@tenant.test', m => /Lease renewal/.test(m.subject || '')))
+  const state = await api('/api/state', { token: owner.auth, ip: owner.ip, device: owner.device })
+  const docs = (state.json.docs || state.json.documents).filter(d => /Lease renewal — /.test(d.name))
+  assert.equal(docs.length, 2)
+  const one = docs.find(d => /Ty One/.test(d.name)), two = docs.find(d => /Ty Two/.test(d.name))
+  assert.deepEqual(one.signers.map(s => s.email).sort(), ['lou@landlord.test', 'ty1@tenant.test'])
+  const me = d => Object.fromEntries(d.fields.filter(f => f.signer === 'me').map(f => [f.label, f.value]))
+  assert.deepEqual(me(one), { Rent: '1200', Unit: '4B' })
+  assert.deepEqual(me(two), { Rent: '1000', Unit: '7' }, 'unlisted columns keep the template value')
 })

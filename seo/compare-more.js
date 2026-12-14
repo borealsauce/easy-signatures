@@ -182,7 +182,7 @@ export const COMPARE_PAGES = [
     jsonld: [APP_LD],
     body: [
       card(`<h2>How bulk send works</h2><ol class="steps">
-<li><b>Make a template</b> with one signer role and the fields they fill in (signature, initials, date, name, text).</li>
+<li><b>Make a template</b> with the signer role your list fills in, plus any countersigner roles with a saved name and email, and the fields each person fills in (signature, initials, date, name, text).</li>
 <li><b>Add your list.</b> Paste names and emails, one per line, or a CSV with Name and Email columns. Commas, semicolons, and tabs all work, and we flag duplicates and bad emails before sending.</li>
 <li><b>Check the cost.</b> Each copy uses 1 credit, and we show how many you have before you send.</li>
 <li><b>Send.</b> Up to 100 people per batch. Each gets their own email and link, and each copy gets its own signed PDF and audit certificate.</li>
@@ -195,7 +195,8 @@ export const COMPARE_PAGES = [
       ['How many people can I bulk send to?', 'Up to 100 recipients per batch. Send another batch for more.'],
       ['How much does bulk send cost?', 'Each copy uses one document credit: $1 each, 10 for $5, or 50 for $10. Bulk send itself has no extra fee.'],
       ['What format should my CSV be?', 'A header row with Name and Email columns works best. You can also paste “Name, email” lines. Commas, semicolons, and tabs are detected automatically.'],
-      ['Can a bulk-sent document have more than one signer?', 'Bulk send uses a template with one signer role, so each recipient signs their own copy. For documents with several signers, send them individually.'],
+      ['Can a bulk-sent document have more than one signer?', 'Yes. Leave one role blank on the template (it’s filled from your list) and save a name and email for the other roles, such as a landlord or manager who countersigns. Every copy goes to the person on your list and to the saved roles, and still uses 1 credit.'],
+      ['Can each copy have different values, like rent or a start date?', 'Yes. Add extra columns to your CSV with the same names as your own fields on the template (for example Rent or Start date). Each copy is filled with that row’s values before it’s sent.'],
       SIGNER_FAQ
     ]
   },

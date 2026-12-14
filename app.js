@@ -1,6 +1,6 @@
 import { initialsOf } from '/shared/names.js'
 import { TERMS_VERSION } from '/shared/terms.js'
-import { parseBulkRecipients, bulkCostSummary, allowanceLabel } from '/shared/bulk.js'
+import { parseBulkRecipients, bulkCostSummary, allowanceLabel, bulkTemplateInfo, mergePlan } from '/shared/bulk.js'
 import { calc, visible, validate, ROLE_OPTIONS, ROLE_LABELS, roleLabel, ME_ID, ME_COLOR, FIELD_LIBRARY, fieldMeta, FT, MIN, INPUT_TYPES, US_STATES, isSensitive, formatField, DEFAULT_FAVORITES } from '/shared/fields.js'
 import { marketingHtml } from '/marketing.js'
 import { logoMarkSvg } from '/shared/logo.js'
@@ -1582,8 +1582,7 @@ function publicForm(lid) {
   }
 }
 function bulk() {
-  const oneSigner = t => (t.signers || []).filter(s => s.role !== 'cc').length === 1
-  const usable = S.templates.filter(oneSigner)
+  const usable = S.templates.filter(t => bulkTemplateInfo(t).ok)
   const others = S.templates.length - usable.length
   let recipients = []
   let issues = []
@@ -1594,9 +1593,13 @@ function bulk() {
     if (!recipients.length) {
       $('#bp').innerHTML = `<p class="note">Add people above or upload a CSV. Each copy uses 1 credit. You have ${esc(have)} (${cost.available} total).</p>`
     } else {
-      $('#bp').innerHTML = table(['Name', 'Email'], recipients.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.email)}</td></tr>`)) +
+      const plan = mergePlan(tpl, recipients)
+      const cols = [...plan.matched, ...plan.unmatched]
+      $('#bp').innerHTML = (cols.length ? `<p class="note">Extra columns: ${plan.matched.map(c => '<b>' + esc(c) + '</b> ✓ fills your field').join(', ')}${plan.matched.length && plan.unmatched.length ? '; ' : ''}${plan.unmatched.map(c => esc(c) + ' (no matching field, ignored)').join(', ')}</p>` : '') + table(['Name', 'Email', ...plan.matched], recipients.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.email)}</td>${plan.matched.map(c => '<td>' + esc((r.fields || {})[c] || '') + '</td>').join('')}</tr>`)) +
         `<p class="note">${cost.copies} ${cost.copies === 1 ? 'copy' : 'copies'} · <b>${cost.creditsUsed} credit${cost.creditsUsed === 1 ? '' : 's'}</b>. You have ${esc(have)} (${cost.available} total).${cost.enough ? '' : ` You are ${cost.short} short.`}</p>`
     }
+    const info = tpl ? bulkTemplateInfo(tpl) : null
+    $('#broles').innerHTML = info && info.ok ? 'Your list fills <b>' + esc(info.variable.name || 'the signer') + '</b>.' + (info.fixed.length ? ' Every copy also goes to ' + info.fixed.map(f => '<b>' + esc(f.name) + '</b> (' + esc(f.email) + (f.role === 'cc' ? ', copy' : '') + ')').join(', ') + '.' : '') : ''
     const ready = usable.length && recipients.length && !issues.length
     $('#bs').disabled = !ready
   }
@@ -1607,10 +1610,10 @@ function bulk() {
     refresh()
   }
   V.innerHTML = `<h1>Bulk send</h1><p style="color:var(--mut)">Send one template to a list of people. Each person gets their own copy, and each copy uses 1 credit.</p>
-  <div class="card">${usable.length ? '' : '<p>Create a template with exactly one signer first. Public links and bulk send use a single signing role.</p>'}
-  ${others ? `<p class="note">${others} template${others === 1 ? '' : 's'} hidden because they have more than one signer.</p>` : ''}
-  <label class="f">Template</label><select id="bt">${usable.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>
-  <label class="f">Recipients</label>
+  <div class="card">${usable.length ? '' : '<p>Create a template first. With more than one signer, leave one role’s email blank (filled from your list) and save the others.</p>'}
+  ${others ? `<p class="note">${others} template${others === 1 ? '' : 's'} hidden: with more than one signer, leave exactly one role’s email blank and save a name and email for the others.</p>` : ''}
+  <label class="f" for="bt">Template</label><select id="bt">${usable.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><p class="note" id="broles" aria-live="polite"></p><p class="note">Need a countersigner on every copy? On the template, save the countersigner’s name and email and leave the other role blank. Extra CSV columns (for example <span class="mono">Rent</span>) fill your own fields with the same label.</p>
+  <label class="f" for="bl">Recipients</label>
   <textarea id="bl" rows="6" style="width:100%" placeholder="Jordan Avery, jordan@example.com"></textarea>
   <p class="note">One person per line: name, email. Or upload a CSV with Name and Email columns.</p>
   <label class="btn" style="margin-top:8px">Upload CSV<input id="csv" type="file" accept=".csv,text/csv,text/plain,.txt" hidden></label>
@@ -1643,7 +1646,7 @@ function bulk() {
     if (!go) return
     go.onclick = async () => {
       go.disabled = true
-      const res = await api('/api/bulk', { method: 'POST', body: { templateId: $('#bt').value, recipients: recipients.map(r => ({ name: r.name, email: r.email })) } })
+      const res = await api('/api/bulk', { method: 'POST', body: { templateId: $('#bt').value, recipients: recipients.map(r => ({ name: r.name, email: r.email, fields: r.fields })) } })
       if (res.status === 402) { closeModal(); return payModal(null, res.json) }
       if (!res.ok) { go.disabled = false; return toast(res.json?.message || 'Could not send') }
       closeModal()
@@ -1651,6 +1654,7 @@ function bulk() {
       location.hash = '#/app'
     }
   }
+  const btSel = $('#bt'); if (btSel) btSel.onchange = refresh
   refresh()
 }
 function proposal() {
