@@ -598,7 +598,7 @@ function dashboard() {
     afterRender()
   }
   const chosen = () => ds.filter(d => sel.has(d.id))
-  const bulkBar = () => `<div class="card row" id="bulkbar" role="region" aria-label="Selected documents" style="margin-bottom:10px;gap:8px;align-items:center"><b role="status">${sel.size} selected</b><button id="bmove">Move to folder…</button><button id="btag">Add tag…</button><button id="brem">Send reminders</button><button id="bzip">Download ZIP</button><button id="bvoid" class="danger">Void…</button><button id="bdel" class="danger">Delete drafts…</button><span class="sp"></span><button id="bclear">Clear selection</button></div>`
+  const bulkBar = () => `<div class="card row" id="bulkbar" role="region" aria-label="Selected documents" style="margin-bottom:10px;gap:8px;align-items:center"><b role="status">${sel.size} selected</b><button id="bmove">Move to folder…</button><button id="btag">Add tag…</button><button id="buntag">Remove tag…</button><button id="brem">Send reminders</button><button id="bzip">Download ZIP</button><button id="bvoid" class="danger">Void…</button><button id="bdel" class="danger">Delete drafts…</button><span class="sp"></span><button id="bclear">Clear selection</button></div>`
   const bindBulkBar = () => {
     if (!$('#bulkbar')) return
     $('#bclear').onclick = () => { sel.clear(); drawT() }
@@ -633,6 +633,28 @@ function dashboard() {
           if (r.ok) ok++
         }
         closeModal(); sel.clear(); await hydrate(); toast(`Tagged ${ok} document${ok === 1 ? '' : 's'} with #${tag}${full ? '; ' + full + ' already had 10 tags' : ''}`); route()
+      }
+    }
+    $('#buntag').onclick = () => {
+      const m = new Map()
+      for (const d of chosen()) for (const t of d.tags || []) { const k = t.toLowerCase(); const x = m.get(k) || { tag: t, n: 0 }; x.n++; m.set(k, x) }
+      const tags = [...m.values()].sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag))
+      if (!tags.length) return toast('None of the selected documents has a tag.')
+      modal(`<h3 id="mtitle">Remove a tag from ${sel.size} document${sel.size === 1 ? '' : 's'}</h3><label class="f" for="butv">Tag</label><select id="butv" style="width:100%">${tags.map(x => '<option value="' + esc(x.tag.toLowerCase()) + '">#' + esc(x.tag) + ' (on ' + x.n + ')</option>').join('')}</select><p class="note">Other tags on each document are kept. Documents without this tag are left as they are.</p><div class="row" style="margin-top:12px"><button onclick="closeModal()">Cancel</button><span class="sp"></span><button class="p danger" id="butgo">Remove tag</button></div>`)
+      $('#butv').focus()
+      $('#butgo').onclick = async () => {
+        const key = $('#butv').value
+        const label = (tags.find(x => x.tag.toLowerCase() === key) || { tag: key }).tag
+        $('#butgo').disabled = true
+        let ok = 0, failed = 0
+        for (const d of chosen()) {
+          const have = d.tags || []
+          const keep = have.filter(t => t.toLowerCase() !== key)
+          if (keep.length === have.length) continue
+          const r = await api('/api/documents/' + d.id + '/organize', { method: 'PATCH', body: { tags: keep } })
+          if (r.ok) ok++; else failed++
+        }
+        closeModal(); sel.clear(); await hydrate(); toast('Removed #' + label + ' from ' + ok + ' document' + (ok === 1 ? '' : 's') + (failed ? '; ' + failed + ' could not be updated' : '')); route()
       }
     }
     $('#brem').onclick = async () => {
