@@ -198,11 +198,15 @@ export function confirmedPageHtml() {
 
     async function afterLogin(token) {
       localStorage.setItem('eds_token', token)
-      let dest = '/#/app'
+      let dest = '/#/new'
       try {
         const cfg = await api('/api/config')
         const me = await api('/api/me', { token: token })
         if (cfg.json && cfg.json.smsEnabled && me.json && me.json.usage && !me.json.usage.phoneVerified) dest = '/#/phone'
+        else {
+          const st = await api('/api/state', { token: token })
+          if (st.ok && ((st.json.documents || []).length || (st.json.templates || []).length)) dest = '/#/app'
+        }
       } catch (e) {}
       location.href = dest
     }
@@ -212,7 +216,8 @@ export function confirmedPageHtml() {
       if (signedIn) {
         panel.innerHTML = '<h1>You\\'re in! 🤙</h1>' +
           '<p class="sub">Email confirmed. Your first document is free — let’s get signing.</p>' +
-          '<a class="btn" id="go" href="/#/app">Go to my dashboard</a>' +
+          '<a class="btn" id="go" href="/#/new">Send your first document</a>' +
+          '<p class="foot"><a href="/#/app">Go to my dashboard</a></p>' +
           (email ? '<p class="foot">' + esc(email) + '</p>' : '')
         return
       }

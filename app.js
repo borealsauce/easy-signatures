@@ -498,7 +498,7 @@ function phone() {
     if (!res.ok) return toast(res.json?.message || 'That code did not match')
     await hydrate()
     toast(res.json.voip ? 'Phone saved. This number can’t unlock the free document.' : 'Phone verified')
-    location.hash = '#/app'
+    location.hash = (S.docs || []).length || (S.templates || []).length ? '#/app' : '#/new'
   }
 }
 
