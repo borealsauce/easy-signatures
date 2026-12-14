@@ -7,6 +7,7 @@ import { logoMarkSvg } from '/shared/logo.js'
 import { mountHelp } from '/help.js'
 import { ACCEPT, MAX_MB, toPdfs } from '/shared/convert.js'
 import { pdfjs, pdfLib, warmPdfLibs } from '/shared/pdf-libs.js'
+import { STATUS_FILTERS, filterDocs, statusCounts, docsToCsv } from '/shared/doc-filter.js'
 
 const $ = (s, r = document) => r.querySelector(s)
 const $$ = (s, r = document) => [...r.querySelectorAll(s)]
@@ -489,6 +490,7 @@ function creditBanner() {
 function dashboard() {
   let folder = sessionStorage.qpf || 'All'
   const ds = S.docs
+  let shown = ds
   const c = k => ds.filter(d => d.status === k).length
   const months = [...Array(6)].map((_, i) => { const m = new Date(); m.setMonth(m.getMonth() - 5 + i); return m })
   const per = months.map(m => ds.filter(d => { const x = new Date(d.created); return x.getMonth() === m.getMonth() && x.getFullYear() === m.getFullYear() }).length)
@@ -498,10 +500,15 @@ function dashboard() {
   V.innerHTML = `${phoneBanner()}${creditBanner()}${tplNudgeBanner()}<div class="row"><h1 style="margin:0">Documents</h1><span class="sp"></span>${meter()}${ds.some(d => ['sent', 'waiting'].includes(d.status)) ? '<button id="rall" title="Email a reminder to everyone who hasn’t signed yet. Doesn’t use credits.">↻ Resend all unsigned</button>' : ''}<a class="btn" href="#/bulk">Bulk send</a><a class="btn p" href="#/new">+ New document</a><label class="btn">⬆ Upload<input type="file" accept="${ACCEPT}" multiple hidden onchange="uploadFiles(this.files)"></label></div>
   <div class="grid4" style="margin:18px 0">${[['Drafts', c('draft')], ['Awaiting signatures', c('sent') + c('waiting')], ['Completed', c('completed')], ['Avg. hours to complete', avg]].map(([l, v]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>
   <div class="card" style="margin-bottom:18px"><h3>Documents sent per month</h3><div class="bar" style="margin:16px 0 22px">${per.map((v, i) => `<div style="height:${v / mx * 100}%" title="${v}"><span>${months[i].toLocaleString('en', { month: 'short' })} · ${v}</span></div>`).join('') || '<p>No documents yet.</p>'}</div></div>
-  <div class="row" style="margin-bottom:10px">${S.folders.map(f => `<button class="${f === folder ? 'p' : ''}" data-f="${esc(f)}">📁 ${esc(f)}</button>`).join('')}<span class="sp"></span><input id="q" placeholder="Search documents…"></div><div id="dt"></div>`
+  <div class="row" style="margin-bottom:10px">${S.folders.map(f => `<button class="${f === folder ? 'p' : ''}" data-f="${esc(f)}">📁 ${esc(f)}</button>`).join('')}<span class="sp"></span><input id="q" type="search" aria-label="Search documents" placeholder="Search by document, signer, or email" value="${esc(sessionStorage.qq || '')}"><button id="csv" title="Download the documents shown as a CSV file">Export CSV</button></div><div class="row" id="stf" role="group" aria-label="Filter by status" style="margin-bottom:10px;flex-wrap:wrap;gap:6px"></div><div id="dt"></div>`
   const drawT = () => {
-    const q = ($('#q').value || '').toLowerCase()
-    const rows = ds.filter(d => (folder === 'All' || d.folder === folder) && d.name.toLowerCase().includes(q)).map(d => {
+    const q = $('#q').value || ''; sessionStorage.qq = q
+    const status = sessionStorage.qst || 'all'
+    const counts = statusCounts(ds, folder)
+    $('#stf').innerHTML = STATUS_FILTERS.filter(([k]) => k === 'all' || counts[k] || k === status).map(([k, l]) => `<button class="${(k === status ? 'p' : '')}" data-st="${k}" aria-pressed="${(k === status)}">${l} <span class="note">${counts[k]}</span></button>`).join('')
+    $$('[data-st]').forEach(b => b.onclick = () => { sessionStorage.qst = b.dataset.st; drawT() })
+    shown = filterDocs(ds, { folder, status, q })
+    const rows = shown.map(d => {
       const sg = d.signers.filter(s => s.role !== 'cc'); const n = sg.filter(s => s.done).length; const st = d.status
       const next = d.signers.find(s => s.role !== 'cc' && !s.done)
       const exp = d.expiresAt || (d.sent && d.expiresDays ? new Date(new Date(d.sent).getTime() + d.expiresDays * 864e5).toISOString() : null)
@@ -511,7 +518,7 @@ function dashboard() {
       return `<tr><td><a href="#/${st === 'draft' ? 'edit' : st === 'completed' ? 'cert' : 'edit'}/${d.id}">${esc(d.name)}</a></td><td data-v="${st}"><span class="pill s-${st}">${st[0].toUpperCase() + st.slice(1)}</span>${expNote}${decNote}</td><td>${esc(d.folder)}</td><td>${sg.map(s => esc(s.name)).join(', ')}</td><td data-v="${n / Math.max(1, sg.length)}">${n}/${sg.length}</td><td data-v="${d.created}">${fmt(d.created)}</td><td data-v="${d.events.at(-1)?.ts || ''}">${fmt(d.events.at(-1)?.ts)}</td><td>${st === 'draft' ? `<a href="#/edit/${d.id}">Edit</a>` : ''}${['sent', 'waiting'].includes(st) && next?.token ? `<a href="#/${next.role === 'in-person' ? 'inperson/' + d.id : 'sign/' + next.token}">${next.role === 'in-person' ? 'Sign in person' : 'Signing link'}</a> · ${recentlyReminded(d) ? `<span class="note" title="You can resend once every 24 hours">Reminded ${fmt(d.lastReminded)}</span>` : `<a href="javascript:remind('${d.id}')">Resend</a>${d.lastReminded ? ` <span class="note">(last ${fmt(d.lastReminded)})</span>` : ''}`}` : ''}${st === 'completed' ? `<a href="javascript:downloadDoc('${d.id}')">PDF</a> · <a href="#/cert/${d.id}">Certificate</a>` : ''}${st !== 'draft' ? ` · <a href="javascript:timeline('${d.id}')">Timeline</a>` : ''}</td></tr>`
     })
     setTimeout(() => { const sb = $('#sample'); if (sb) sb.onclick = async () => { sb.disabled = true; try { window.edsTrack && window.edsTrack('sample_doc', {}) } catch {} try { const r = await fetch('/samples/sample-agreement.pdf'); const b = await r.blob(); uploadFiles([new File([b], 'Sample Agreement.pdf', { type: 'application/pdf' })]) } catch { sb.disabled = false; toast('Couldn’t load the sample. Try again.') } } }, 0)
-    $('#dt').innerHTML = rows.length ? table(['Document', 'Status', 'Folder', 'Recipients', 'Signed', 'Created', 'Last activity', 'Actions'], rows) : '<div class="card"><h3>No documents yet</h3><p><a href="#/new">Upload a PDF or start from a blank page.</a></p><p>Want to see how it works first? Open a one-page practice document, add yourself as the signer, and sign it the way your clients will.</p><p><button class="p" id="sample">Try a sample document</button></p></div>'
+    $('#dt').innerHTML = rows.length ? table(['Document', 'Status', 'Folder', 'Recipients', 'Signed', 'Created', 'Last activity', 'Actions'], rows) : ds.length ? '<div class="card" id="nomatch"><h3>No documents match</h3><p>Try another search, or <a href="javascript:void 0" onclick="sessionStorage.qq=\'\';sessionStorage.qst=\'all\';dashboard()">clear filters</a>.</p></div>' : '<div class="card"><h3>No documents yet</h3><p><a href="#/new">Upload a PDF or start from a blank page.</a></p><p>Want to see how it works first? Open a one-page practice document, add yourself as the signer, and sign it the way your clients will.</p><p><button class="p" id="sample">Try a sample document</button></p></div>'
     afterRender()
   }
   $$('[data-f]').forEach(b => b.onclick = () => { sessionStorage.qpf = b.dataset.f; dashboard() })
@@ -531,7 +538,13 @@ function dashboard() {
     }
   }
   const resend = $('#resend'); if (resend) resend.onclick = async () => { const r = await api('/api/auth/resend', { method: 'POST' }); toast(r.ok ? 'Confirmation email sent' : (r.json?.message || 'Could not send')) }
-  $('#q').oninput = drawT; drawT()
+  $('#q').oninput = drawT
+  $('#csv').onclick = () => {
+    const blob = new Blob([docsToCsv(shown)], { type: 'text/csv' }); const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob); a.download = 'documents-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    toast('Exported ' + shown.length + ' document' + (shown.length === 1 ? '' : 's'))
+  }
+  drawT()
 }
 async function remind(id) {
   const r = await api('/api/documents/' + id + '/remind', { method: 'POST' })
