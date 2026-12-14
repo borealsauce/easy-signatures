@@ -13,7 +13,7 @@ import {
   bulkSend, checkPhone, commentAs, copyAsTemplate, createBlank, createLink, createUpload, finishDirectUpload, instantiateTemplate, startDirectUpload, UPLOAD_MAX_MB,
   startTwoFactor, enableTwoFactor, disableTwoFactor,
   declineSign, deleteDocument, deleteDocumentContent, documentEvidence, deviceFrom, fail, finishSign, grantCheckout, login,
-  ownerFile, publicStart, remind, remindSigner, apiDocumentStatus, voidDocument, duplicateDocument, extendExpiry, getEmbedOrigins, saveEmbedOrigins, embedOriginsForToken, scheduleDocument, cancelSchedule, sendScheduledNow, dispatchScheduled, ownerCertificate, signerCertificate, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
+  ownerFile, publicStart, remind, remindSigner, apiDocumentStatus, organizeDocument, voidDocument, duplicateDocument, extendExpiry, getEmbedOrigins, saveEmbedOrigins, embedOriginsForToken, scheduleDocument, cancelSchedule, sendScheduledNow, dispatchScheduled, ownerCertificate, signerCertificate, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
   saveDraft, saveSettings, saveFavorites, saveLogo, removeLogo, brandLogo, saveSignFields, sendDocument, setLinkActive, signSession,
   signerFile, signup, startPhone, stateFor, userFromAuth, verificationRecord,
   verifyEmailToken, resendByEmail, requestPasswordReset, resetPassword, logout, remindAll, setDocReminders, resendFromLink
@@ -637,6 +637,10 @@ export async function createApp(env = process.env) {
     const result = await sendDocument(ctx, req.user, req.params.id, req.device)
     if (!result.ok) return res.status(result.status || 400).json(result)
     res.json(result)
+  }))
+
+  app.patch('/api/documents/:id/organize', auth, asyncRoute(async (req, res) => {
+    res.json(await organizeDocument(ctx, req.user, req.params.id, req.body || {}))
   }))
 
   app.post('/api/documents/:id/duplicate', auth, asyncRoute(async (req, res) => {

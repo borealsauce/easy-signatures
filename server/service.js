@@ -2580,3 +2580,14 @@ export async function apiDocumentStatus(ctx, user, id) {
     }))
   }
 }
+
+// ---- Rename a document or move it to another folder (any status; content unchanged, so the audit trail is untouched) ----
+export async function organizeDocument(ctx, user, id, body = {}) {
+  const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
+  const name = body.name === undefined ? doc.name : String(body.name || '').replace(/\s+/g, ' ').trim().slice(0, 160)
+  const folder = body.folder === undefined ? doc.folder : String(body.folder || '').replace(/\s+/g, ' ').trim().slice(0, 40)
+  if (!name) throw fail(400, 'name', 'Enter a name.')
+  if (!folder) throw fail(400, 'folder', 'Choose a folder.')
+  await ctx.db.query(`update documents set name=$2, folder=$3, updated_at=now() where id=$1`, [id, name, folder])
+  return { ok: true, document: await getOwned(ctx, user, id) }
+}
