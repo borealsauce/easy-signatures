@@ -598,7 +598,7 @@ function dashboard() {
     afterRender()
   }
   const chosen = () => ds.filter(d => sel.has(d.id))
-  const bulkBar = () => `<div class="card row" id="bulkbar" role="region" aria-label="Selected documents" style="margin-bottom:10px;gap:8px;align-items:center"><b role="status">${sel.size} selected</b><button id="bmove">Move to folder…</button><button id="brem">Send reminders</button><button id="bzip">Download ZIP</button><button id="bvoid" class="danger">Void…</button><button id="bdel" class="danger">Delete drafts…</button><span class="sp"></span><button id="bclear">Clear selection</button></div>`
+  const bulkBar = () => `<div class="card row" id="bulkbar" role="region" aria-label="Selected documents" style="margin-bottom:10px;gap:8px;align-items:center"><b role="status">${sel.size} selected</b><button id="bmove">Move to folder…</button><button id="btag">Add tag…</button><button id="brem">Send reminders</button><button id="bzip">Download ZIP</button><button id="bvoid" class="danger">Void…</button><button id="bdel" class="danger">Delete drafts…</button><span class="sp"></span><button id="bclear">Clear selection</button></div>`
   const bindBulkBar = () => {
     if (!$('#bulkbar')) return
     $('#bclear').onclick = () => { sel.clear(); drawT() }
@@ -614,6 +614,25 @@ function dashboard() {
         for (const d of chosen()) { const r = await api('/api/documents/' + d.id + '/organize', { method: 'PATCH', body: { folder } }); if (r.ok) ok++ }
         if (!S.folders.includes(folder)) { S.folders.push(folder); await api('/api/settings', { method: 'PUT', body: { brand: S.brand, folders: S.folders } }) }
         closeModal(); sel.clear(); await hydrate(); toast(`Moved ${ok} document${ok === 1 ? '' : 's'} to ${folder}`); route()
+      }
+    }
+    $('#btag').onclick = () => {
+      const known = tagCounts(ds).map(x => x.tag)
+      modal(`<h3 id="mtitle">Add a tag to ${sel.size} document${sel.size === 1 ? '' : 's'}</h3><label class="f" for="btv">Tag</label><input id="btv" maxlength="30" list="btags" placeholder="e.g. urgent" style="width:100%"><datalist id="btags">${known.map(t => `<option value="${esc(t)}">`).join('')}</datalist><p class="note">Existing tags on each document are kept. Documents that already have this tag are left as they are.</p><div class="row" style="margin-top:12px"><button onclick="closeModal()">Cancel</button><span class="sp"></span><button class="p" id="btgo">Add tag</button></div>`)
+      $('#btv').focus()
+      $('#btgo').onclick = async () => {
+        const tag = $('#btv').value.replace(/\s+/g, ' ').trim().slice(0, 30)
+        if (!tag) return toast('Enter a tag')
+        $('#btgo').disabled = true
+        let ok = 0, full = 0
+        for (const d of chosen()) {
+          const have = d.tags || []
+          if (have.some(t => t.toLowerCase() === tag.toLowerCase())) { ok++; continue }
+          if (have.length >= 10) { full++; continue }
+          const r = await api('/api/documents/' + d.id + '/organize', { method: 'PATCH', body: { tags: [...have, tag] } })
+          if (r.ok) ok++
+        }
+        closeModal(); sel.clear(); await hydrate(); toast(`Tagged ${ok} document${ok === 1 ? '' : 's'} with #${tag}${full ? '; ' + full + ' already had 10 tags' : ''}`); route()
       }
     }
     $('#brem').onclick = async () => {
