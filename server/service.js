@@ -2553,6 +2553,46 @@ export async function remindSigner(ctx, user, id, signerId) {
   return { ok: true, reminded: 1, name: s.full_name }
 }
 
+// ---- Resend the completed PDF to one recipient ----
+export async function resendCompletedCopy(ctx, user, id, signerId) {
+  const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
+  if (doc.status !== 'completed') throw fail(409, 'status', 'Only completed documents have a sealed PDF to send.')
+  if (doc.content_deleted_at || !doc.final_path) throw fail(410, 'content_deleted', 'The signed file for this document has been deleted, so it can no longer be emailed.')
+  const signers = await loadSigners(ctx.db.query.bind(ctx.db), id)
+  const s = signers.find(x => x.id === signerId)
+  if (!s) throw fail(404, 'not_found', 'Recipient not found.')
+  if (!s.email) throw fail(400, 'no_email', (s.full_name || 'This recipient') + ' has no email address.')
+  if (!await allow(ctx.db, 'recopy1:' + s.id, { limit: 1, windowMs: 3600 * 1000 })) throw fail(429, 'sent_recently', 'You already sent ' + s.full_name + ' a copy in the last hour.')
+  if (!await allow(ctx.db, 'recopyD:' + id, { limit: 10, windowMs: 24 * 3600 * 1000 })) throw fail(429, 'limit', 'This document has reached its limit of 10 resent copies per day.')
+  const bytes = await ctx.storage.get(doc.final_path)
+  if (!bytes) throw fail(410, 'content_deleted', 'The signed file for this document is no longer available.')
+  const owner = (await ctx.db.query('select * from profiles where id=$1', [doc.owner_id])).rows[0]
+  const filename = (String(doc.name).replace(/[^\w\-]+/g, '_').slice(0, 80) || 'document') + '_signed.pdf'
+  const from = owner?.full_name || 'The sender'
+  let messageId
+  try {
+    messageId = await ctx.email.send({
+      to: s.email,
+      subject: 'Copy of completed: ' + doc.name,
+      replyTo: owner?.email || undefined,
+      text: from + ' sent you another copy of ' + doc.name + '. The sealed PDF is attached. Verify it at ' + ctx.config.appUrl + '/verify/' + id,
+      html: htmlEmail({
+        title: 'Your copy of the signed document',
+        intro: 'Hi ' + esc(s.full_name || '') + ', ' + esc(from) + ' sent you another copy of <b>' + esc(doc.name) + '</b>. The sealed PDF is attached. You can confirm the file fingerprint at the link below.',
+        button: 'Verify fingerprint',
+        href: ctx.config.appUrl + '/verify/' + id,
+        brand: brandOf(owner, ctx)
+      }),
+      attachments: [{ filename, content: Buffer.from(bytes).toString('base64') }]
+    }).then(sent => trackEmail(ctx, sent, { documentId: id, signerId: s.id, email: s.email, kind: 'completed' }))
+  } catch (err) {
+    await audit(ctx.db.query.bind(ctx.db), id, { type: 'Copy email failed', actor: 'System', email: s.email, meta: { error: String(err.message || err).slice(0, 180) } })
+    throw fail(502, 'email', 'The email could not be sent. Try again later.')
+  }
+  await audit(ctx.db.query.bind(ctx.db), id, { type: 'Completed copy resent to ' + (s.full_name || s.email), actor: user.full_name, email: s.email, signerId: s.id, meta: messageId ? { messageId, provider: 'Resend' } : null })
+  return { ok: true, name: s.full_name, email: s.email }
+}
+
 // ---- API: document status ----
 export async function apiDocumentStatus(ctx, user, id) {
   if (!/^[0-9a-f-]{36}$/i.test(String(id || ''))) throw fail(404, 'not_found', 'Document not found.')

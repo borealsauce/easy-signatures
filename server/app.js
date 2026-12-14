@@ -13,7 +13,7 @@ import {
   bulkSend, checkPhone, commentAs, copyAsTemplate, createBlank, createLink, createUpload, finishDirectUpload, instantiateTemplate, startDirectUpload, UPLOAD_MAX_MB,
   startTwoFactor, enableTwoFactor, disableTwoFactor,
   declineSign, deleteDocument, deleteDocumentContent, documentEvidence, deviceFrom, fail, finishSign, grantCheckout, login,
-  ownerFile, publicStart, remind, remindSigner, apiDocumentStatus, apiListDocuments, organizeDocument, voidDocument, duplicateDocument, extendExpiry, getEmbedOrigins, saveEmbedOrigins, embedOriginsForToken, scheduleDocument, cancelSchedule, sendScheduledNow, dispatchScheduled, ownerCertificate, signerCertificate, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
+  ownerFile, publicStart, remind, remindSigner, resendCompletedCopy, apiDocumentStatus, apiListDocuments, organizeDocument, voidDocument, duplicateDocument, extendExpiry, getEmbedOrigins, saveEmbedOrigins, embedOriginsForToken, scheduleDocument, cancelSchedule, sendScheduledNow, dispatchScheduled, ownerCertificate, signerCertificate, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
   saveDraft, saveSettings, saveFavorites, saveLogo, removeLogo, brandLogo, saveSignFields, sendDocument, setLinkActive, signSession,
   signerFile, signup, startPhone, stateFor, userFromAuth, verificationRecord,
   verifyEmailToken, resendByEmail, requestPasswordReset, resetPassword, logout, remindAll, setDocReminders, resendFromLink
@@ -714,6 +714,10 @@ export async function createApp(env = process.env) {
 
   app.post('/api/documents/:id/signers/:signerId/remind', auth, asyncRoute(async (req, res) => {
     res.json(await remindSigner(ctx, req.user, req.params.id, req.params.signerId))
+  }))
+
+  app.post('/api/documents/:id/signers/:signerId/resend-copy', auth, asyncRoute(async (req, res) => {
+    res.json(await resendCompletedCopy(ctx, req.user, req.params.id, req.params.signerId))
   }))
 
   app.patch('/api/documents/:id/signers/:signerId', auth, asyncRoute(async (req, res) => {

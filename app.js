@@ -723,6 +723,18 @@ async function downloadCert(id) {
   const blob = await res.blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob)
   a.download = (doc(id)?.name || 'document').replace(/[^\w\-]+/g, '_') + '_certificate.pdf'; a.click()
 }
+async function resendCopy(id, signerId) {
+  const d = doc(id); const s = d?.signers.find(x => x.id === signerId); if (!s) return
+  modal(`<h3 id="mtitle">Email the signed PDF again</h3><p>Send the sealed PDF of <b>${esc(d.name)}</b> to <b>${esc(s.name)}</b> (${esc(s.email)})?</p><div class="row" style="margin-top:12px"><button onclick="closeModal()">Cancel</button><span class="sp"></span><button class="p" id="rcgo">Send copy</button></div>`)
+  $('#rcgo').onclick = async () => {
+    $('#rcgo').disabled = true
+    const r = await api('/api/documents/' + id + '/signers/' + signerId + '/resend-copy', { method: 'POST' })
+    closeModal()
+    if (!r.ok) return toast(r.json?.message || 'Could not send the copy')
+    toast('Copy sent to ' + s.email); await hydrate(); route()
+  }
+}
+
 function auditCsv(id) {
   const d = doc(id); if (!d) return
   const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' }
@@ -1761,7 +1773,7 @@ async function cert(id) {
   <div class="cert" style="border-top-color:${esc(S.brand?.color || 'var(--brand)')}"><div class="row">${S.brand?.logoUrl ? `<img src="${esc(S.brand.logoUrl)}" alt="" style="height:36px;max-width:160px;object-fit:contain">` : logoMarkSvg({ size: 36 })}<h1 style="margin:0">Certificate of Completion</h1></div><p style="color:var(--mut)">${esc(S.brand?.company || 'Easy Digital Signatures')} electronic signature record. Compare the complete-file fingerprint at the public verify page.</p>
   <div class="grid3" style="grid-template-columns:1fr 1fr;margin:16px 0"><div><b>Document</b><br>${esc(d.name)}</div><div><b>Status</b><br><span class="pill s-${d.status}">${d.status}</span></div><div><b>Document ID</b><br><span class="mono">${d.id}</span></div><div><b>Completed</b><br>${fmt(d.completed)}</div></div>
   <p><b>Original SHA-256</b><br><span class="mono">${d.hashOrig || '—'}</span></p><p><b>Signed content SHA-256</b><br><span class="mono">${d.hashContent || '—'}</span></p><p><b>Complete file SHA-256</b><br><span class="mono">${d.hashFinal || '—'}</span></p>
-  <h3>Recipients</h3>${table(['Name', 'Email', 'Role', 'Status', 'Signed at', 'IP'], d.signers.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.email)}</td><td>${s.role}</td><td>${s.done ? (s.role === 'approver' ? 'Approved' : 'Signed') : s.declined ? 'Declined' + (s.declineReason ? ' — ' + esc(s.declineReason) : '') : s.role === 'cc' ? 'Copied' : 'Pending'}</td><td>${fmt(s.doneAt)}</td><td>${esc(s.signIp || s.viewIp || '—')}</td></tr>`))}
+  <h3>Recipients</h3>${table(['Name', 'Email', 'Role', 'Status', 'Signed at', 'IP', ...(d.status === 'completed' && !d.contentDeleted ? ['Copy'] : [])], d.signers.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.email)}</td><td>${s.role}</td><td>${s.done ? (s.role === 'approver' ? 'Approved' : 'Signed') : s.declined ? 'Declined' + (s.declineReason ? ' — ' + esc(s.declineReason) : '') : s.role === 'cc' ? 'Copied' : 'Pending'}</td><td>${fmt(s.doneAt)}</td><td>${esc(s.signIp || s.viewIp || '—')}</td>${d.status === 'completed' && !d.contentDeleted ? `<td>${s.email ? `<button onclick="resendCopy('${id}','${s.id}')" title="Email the sealed PDF to this recipient again">Email copy</button>` : ''}</td>` : ''}</tr>`))}
   ${(() => { const at = d.fields.filter(f => f.type === 'attachment' && f.att); return at.length ? '<h3>Attachments from signers</h3>' + table(['File', 'From', 'Size', 'SHA-256', ''], at.map(f => `<tr><td>${esc(f.att.name)}</td><td>${esc(d.signers.find(s => s.id === f.signer)?.name || '')}</td><td data-v="${f.att.size}">${Math.max(1, Math.round(f.att.size / 1024))} KB</td><td class="mono" title="${esc(f.att.sha256)}">${esc(f.att.sha256.slice(0, 16))}…</td><td>${d.contentDeleted ? '' : `<a href="javascript:void 0" data-att="${f.id}">Download</a>`}</td></tr>`)) : '' })()}
   <h3>Audit trail</h3><p><button onclick="auditCsv('${id}')">Download audit trail (CSV)</button></p>${table(['Time', 'Event', 'By', 'IP'], d.events.map(e => `<tr><td>${fmt(e.ts)}</td><td>${esc(e.t)}</td><td>${esc(e.who || '')}</td><td>${esc(e.ip || '')}</td></tr>`))}
   <h3>Evidence</h3><p class="note">Every audit event is hash-chained. Check the chain, or download the full record (JSON) to keep with your files or give to a lawyer. See <a href="/court-evidence" target="_blank" rel="noopener">court evidence and records requests</a>.</p>
@@ -2192,7 +2204,7 @@ function settings() {
   $('#portal').onclick = async () => { const r = await api('/api/billing/portal', { method: 'POST' }); if (r.json?.url) location.href = r.json.url; else toast(r.json?.message || 'Receipts appear after your first purchase.') }
 }
 
-Object.assign(window, { tplNudge, tplNudgeDismiss, __edsTest: { state: () => S, tplNudgeBanner }, closeModal, uploadFiles, fromTemplate, tplBuilder, saveTpl, editTpl, delTpl, remind, fixRecipient, timeline, downloadDoc, downloadCert, voidDoc, duplicateDoc, extendExpiry, auditCsv, remindOne, organizeDoc, cancelSchedule, sendNow, mkLink, buy, addSigner: () => {} })
+Object.assign(window, { tplNudge, tplNudgeDismiss, __edsTest: { state: () => S, tplNudgeBanner }, closeModal, uploadFiles, fromTemplate, tplBuilder, saveTpl, editTpl, delTpl, remind, fixRecipient, timeline, downloadDoc, downloadCert, voidDoc, duplicateDoc, extendExpiry, auditCsv, resendCopy, remindOne, organizeDoc, cancelSchedule, sendNow, mkLink, buy, addSigner: () => {} })
 
 function meterText() {
   const u = S.usage
