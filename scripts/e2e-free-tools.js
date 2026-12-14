@@ -33,6 +33,8 @@ try {
   await page.goto(base + '/merge-pdf', { waitUntil: 'networkidle0' })
   await (await page.$('.pt-file')).uploadFile(plainPath, png); await page.click('.pt-go'); await waitMsg(/Merged 3 pages/); ok('merge PDF: 2-page PDF + image → 3 pages')
 
+  await page.goto(base + '/jpg-to-pdf', { waitUntil: 'networkidle0' })
+  await (await page.$('.pt-file')).uploadFile(png); await page.click('.pt-go'); await waitMsg(/Merged 1 page/); ok('JPG to PDF: image → 1-page PDF')
   await page.goto(base + '/split-pdf', { waitUntil: 'networkidle0' })
   await (await page.$('.pt-file')).uploadFile(plainPath); await waitMsg(/2 pages/)
   await page.type('.pt-ranges', '2'); await page.click('.pt-go'); await waitMsg(/Downloaded 1 file/)

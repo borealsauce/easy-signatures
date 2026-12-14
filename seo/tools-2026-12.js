@@ -92,3 +92,14 @@ export const TOOL_PAGES_5 = [
     faqs: [['Is the rotation permanent?', 'Yes. The downloaded PDF opens with the new orientation in any viewer.'], ['Can I undo a delete?', 'Before you download, click Keep on that page. After downloading, your original file is unchanged.']]
   })
 ]
+
+TOOL_PAGES_5.push(tool({
+  path: '/jpg-to-pdf', name: 'JPG to PDF', crumb: 'JPG to PDF',
+  title: 'JPG to PDF Free: Turn Photos Into One PDF, No Upload',
+  description: 'Convert JPG and PNG photos to a PDF for free. Add several photos, put them in order, and download one PDF. Runs in your browser; nothing is uploaded.',
+  h1: 'Convert JPG to PDF, free',
+  lede: 'Turn photos of a signed page, receipts, or ID documents into one PDF, in the order you choose. Your photos stay on your device.',
+  ui: '<div class="pt" data-pdf-tool="merge"><div class="pt-drop"><label for="pt-file">Add JPG or PNG photos (or PDFs)</label><input id="pt-file" class="pt-file" type="file" multiple accept="image/jpeg,image/png,application/pdf,.pdf"></div><ul class="pt-list"></ul><button type="button" class="s-btn big pt-go" hidden>Make PDF and download</button></div>',
+  about: card('<h2>How to convert photos to PDF</h2><ol class="steps"><li>Add your photos. On a phone, you can pick them from your photo library.</li><li>Use the arrows to set the page order, or ✕ to remove one.</li><li>Download. Each photo becomes a letter-size page, scaled to fit with a margin.</li></ol><p>iPhone photos in HEIC format need to be JPG first: in iOS Settings → Camera → Formats, choose Most Compatible, or share the photo as JPG. When you send a document for signature, our app converts HEIC for you.</p>'),
+  faqs: [['How many photos can I add?', 'There’s no fixed limit; very large batches depend on your device’s memory.'], ['Does it reduce photo quality?', 'No. Photos are placed in the PDF at their original resolution, scaled to fit the page.']]
+}))

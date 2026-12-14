@@ -5,7 +5,7 @@ import { PRICING_BLOCK, HOW_IT_WORKS, LEGAL_NOTE } from './shared-blocks.js'
 const card = inner => '<section class="card"><div class="prose">' + inner + '</div></section>'
 const steps = items => '<ol class="steps">' + items.map(i => '<li>' + i + '</li>').join('') + '</ol>'
 
-function howPage({ path, title, description, crumb, h1, lede, body, faqs }) {
+export function howPage({ path, title, description, crumb, h1, lede, body, faqs }) {
   return {
     path, title, description, crumb, eyebrow: 'How-to guide', h1, lede,
     jsonld: [APP_LD, { '@context': 'https://schema.org', '@type': 'HowTo', name: h1, step: (body.steps || []).map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s.replace(/<[^>]+>/g, '') })) }],
@@ -123,3 +123,5 @@ export const HOWTO_PAGES_4 = [
     ]
   })
 ]
+
+export const SEND_STEPS_EXPORT = SEND_STEPS
