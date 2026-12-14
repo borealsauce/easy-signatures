@@ -114,7 +114,7 @@ export const CLUSTERS = [
   ['Compare', p => /alternative|best-free|^\/compare$|(docusign|dropbox-sign|adobe-sign|signnow)-vs-|docusign-pricing|e-signature-pricing|pay-per-document|cost-comparison|free-electronic-signature|sign-document-online-free/.test(p)],
   ['E-signature law', p => /laws-by-state|are-electronic-signatures-legal|notarization-vs|vs-digital-signature/.test(p)],
   ['Free tools', p => /^\/(free-templates|sign-pdf-online|fill-pdf-online|merge-pdf|make-pdf-signable|signature-generator|transparent-signature-png|esignature-cost-calculator|free-tools|split-pdf|rotate-pdf|jpg-to-pdf)$/.test(p)],
-  ['Real estate', p => !/equipment-rental/.test(p) && /real-estate|realtor|leases|rental|landlord/.test(p)],
+  ['Real estate', p => !/equipment-rental|storage-unit-rental/.test(p) && /real-estate|realtor|leases|rental|landlord/.test(p)],
   ['How-to guides', p => /^\/(sign-pdf-on-|sign-pdf-from-|blog\/how-|sign-contract-online|add-initials|multiple-signatures|sign-google-doc|sign-word|sign-pdf-without|get-document-signed|fill-and-sign|send-document)/.test(p)],
   ['Use cases', p => /e-signature-for-|-e-signature$|-enrollment-e-signature$|^\/(contractors|hr-onboarding|nda|bulk-send-documents-for-signature|e-signature-templates)$/.test(p)]
 ]
