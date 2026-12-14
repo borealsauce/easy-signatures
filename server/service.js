@@ -16,7 +16,7 @@ import { htmlEmail, isVoipLine } from './providers.js'
 import { appConfirmUrl } from './confirm-link.js'
 import { DISABLED_MESSAGE } from './admin.js'
 import { checkCode, consumePromo, normalizeCode, promoUsage, redeemCode } from './promo.js'
-import { fireWebhooks } from './webhooks.js'
+import { fireWebhooks, retryDueWebhooks, pruneDeliveries } from './webhooks.js'
 import { appendAudit, retainAuditRecord, loadChain, verifyChain } from './evidence.js'
 import { checkTotp, newTotpSecret, otpauthUrl, qrSvg, newRecoveryCodes, currentStep } from './totp.js'
 import { allow } from './ratelimit.js'
@@ -2023,7 +2023,9 @@ export async function runMaintenance(ctx) {
   }
   const nudged = await senderNudges(ctx)
   const welcomed = await welcomeCron(ctx)
-  return { expired: expired.rows.length, reminded, signers, nudged, warned, welcomed }
+  let webhooks = null
+  try { webhooks = await retryDueWebhooks(ctx); await pruneDeliveries(ctx) } catch (err) { await ctx.logError?.('cron.webhooks', String(err.message || err)) }
+  return { expired: expired.rows.length, reminded, signers, nudged, warned, welcomed, webhooks }
 }
 
 function ago(date) {

@@ -35,6 +35,7 @@ alter table funnel_events enable row level security;
 -- anon/authenticated still have no table grants, so these are defense in depth.
 alter table api_keys enable row level security;
 alter table webhooks enable row level security;
+alter table webhook_deliveries enable row level security;
 alter table teams enable row level security;
 alter table team_members enable row level security;
 alter table team_invites enable row level security;

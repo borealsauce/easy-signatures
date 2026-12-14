@@ -1,12 +1,20 @@
 import crypto from 'node:crypto'
 import { fail, instantiateTemplate, saveDraft, sendDocument } from './service.js'
 import { hashSecret, randomToken } from './crypto.js'
+import { allow } from './ratelimit.js'
+import { sendTestEvent, redeliver } from './webhooks.js'
 
 const KEY_PREFIX = 'eds_live_'
 const EVENTS = ['document.signed', 'document.declined', 'document.expired']
 
+function privateHost(url) {
+  let h = ''
+  try { h = new URL(url).hostname.replace(/^\[|\]$/g, '') } catch { return true }
+  return /^(localhost|0\.0\.0\.0|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|::1$|fc|fd|fe80)/i.test(h) || /\.(local|internal)$/i.test(h)
+}
+
 function validHookUrl(url, ctx) {
-  if (/^https:\/\//i.test(url)) return true
+  if (/^https:\/\//i.test(url)) return !(ctx.config.prod && privateHost(url))
   if (!ctx.config.prod && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/i.test(url)) return true
   return false
 }
@@ -153,3 +161,34 @@ export async function sendFromTemplate(ctx, user, body, device) {
 }
 
 export const WEBHOOK_EVENTS = EVENTS
+
+
+async function ownHook(ctx, user, id) {
+  const hook = (await ctx.db.query('select * from webhooks where id=$1 and user_id=$2', [id, user.id])).rows[0]
+  if (!hook) throw fail(404, 'not_found', 'Webhook not found.')
+  return hook
+}
+
+export async function testWebhook(ctx, user, id) {
+  const hook = await ownHook(ctx, user, id)
+  if (!await allow(ctx.db, 'whtest:' + user.id, { limit: 10, windowMs: 3600 * 1000 })) throw fail(429, 'rate_limited', 'Too many test events. Try again in an hour.')
+  const r = await sendTestEvent(ctx, hook)
+  return { ok: r.ok, status: r.status, error: r.error, deliveryId: r.id }
+}
+
+export async function listDeliveries(ctx, user, id) {
+  await ownHook(ctx, user, id)
+  const rows = (await ctx.db.query(
+    'select id, event, status, attempts, last_status, last_error, next_at, last_attempt_at, delivered_at, created_at from webhook_deliveries where webhook_id=$1 order by created_at desc limit 25', [id]
+  )).rows
+  return { deliveries: rows.map(r => ({ id: r.id, event: r.event, status: r.status, attempts: r.attempts, lastStatus: r.last_status, lastError: r.last_error, nextAt: r.next_at, lastAttempt: r.last_attempt_at, delivered: r.delivered_at, created: r.created_at })) }
+}
+
+export async function redeliverOne(ctx, user, deliveryId) {
+  const d = (await ctx.db.query('select d.* from webhook_deliveries d where d.id=$1 and d.user_id=$2', [deliveryId, user.id])).rows[0]
+  if (!d) throw fail(404, 'not_found', 'Delivery not found.')
+  if (!await allow(ctx.db, 'whredeliver:' + user.id, { limit: 20, windowMs: 3600 * 1000 })) throw fail(429, 'rate_limited', 'Too many redeliveries. Try again in an hour.')
+  const hook = await ownHook(ctx, user, d.webhook_id)
+  const r = await redeliver(ctx, hook, d)
+  return { ok: r.ok, status: r.status, error: r.error }
+}

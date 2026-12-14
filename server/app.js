@@ -34,7 +34,7 @@ import { dropboxImportUrl, fetchDropboxFile, safeImportName } from './cloud-impo
 import { streamHelp } from './help.js'
 import {
   userFromApiKey, listKeys, createKey, revokeKey,
-  listWebhooks, createWebhook, updateWebhook, deleteWebhook, sendFromTemplate
+  listWebhooks, createWebhook, updateWebhook, deleteWebhook, sendFromTemplate, testWebhook, listDeliveries, redeliverOne
 } from './developer.js'
 import { existsSync } from 'node:fs'
 import { verifySvix, forwardInbound } from './inbound.js'
@@ -451,6 +451,15 @@ export async function createApp(env = process.env) {
   }))
   app.patch('/api/developer/webhooks/:id', auth, asyncRoute(async (req, res) => {
     res.json(await updateWebhook(ctx, req.user, req.params.id, req.body || {}))
+  }))
+  app.post('/api/developer/webhooks/:id/test', auth, asyncRoute(async (req, res) => {
+    res.json(await testWebhook(ctx, req.user, req.params.id))
+  }))
+  app.get('/api/developer/webhooks/:id/deliveries', auth, asyncRoute(async (req, res) => {
+    res.json(await listDeliveries(ctx, req.user, req.params.id))
+  }))
+  app.post('/api/developer/deliveries/:id/redeliver', auth, asyncRoute(async (req, res) => {
+    res.json(await redeliverOne(ctx, req.user, req.params.id))
   }))
   app.delete('/api/developer/webhooks/:id', auth, asyncRoute(async (req, res) => {
     res.json(await deleteWebhook(ctx, req.user, req.params.id))

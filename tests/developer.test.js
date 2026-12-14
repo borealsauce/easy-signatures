@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import crypto from 'node:crypto'
 import { createApp } from '../server/app.js'
+import { verifySignature } from '../server/webhooks.js'
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
@@ -168,4 +169,87 @@ test('API key can send from a template; webhooks fire for signed and declined', 
   await api('/api/developer/keys/' + createdKey.json.id, { method: 'DELETE', token: owner.auth, ip: owner.ip, device: owner.device })
   const after = await api('/api/v1/templates', { token: key })
   assert.equal(after.status, 401, after.text)
+})
+
+
+test('webhooks: test event, v2 signature with timestamp, delivery log, automatic retry, redeliver, give up, private hosts blocked', { timeout: 60000 }, async t => {
+  await boot()
+  let failNext = 2
+  const received = []
+  const server = createServer((req, res) => {
+    let raw = ''
+    req.on('data', c => { raw += c })
+    req.on('end', () => {
+      received.push({ headers: req.headers, body: raw, json: JSON.parse(raw) })
+      if (failNext > 0) { failNext--; res.writeHead(500); return res.end('nope') }
+      res.writeHead(200); res.end('ok')
+    })
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(async () => { await new Promise(r => server.close(r)); await shutdown() })
+  const url = 'http://127.0.0.1:' + server.address().port + '/hook'
+  const owner = await verifiedUser({ email: 'hook-retry@example.com' })
+  const hook = await api('/api/developer/webhooks', { method: 'POST', token: owner.auth, ip: owner.ip, device: owner.device, body: { url } })
+  assert.equal(hook.status, 201, hook.text)
+  const secret = hook.json.secret
+  const opts = { token: owner.auth, ip: owner.ip, device: owner.device }
+
+  const test1 = await api('/api/developer/webhooks/' + hook.json.id + '/test', { method: 'POST', ...opts })
+  assert.equal(test1.status, 200, test1.text)
+  assert.equal(test1.json.ok, false)
+  assert.equal(test1.json.status, 500)
+  const got = received[0]
+  assert.equal(got.json.event, 'webhook.test')
+  assert.equal(got.headers['x-eds-delivery'], test1.json.deliveryId)
+  assert.ok(verifySignature(secret, got.body, got.headers['x-eds-signature-v2']), 'v2 signature verifies')
+  assert.equal(verifySignature(secret, got.body, got.headers['x-eds-signature-v2'], { now: Date.now() + 600000 }), false, 'old timestamps rejected')
+  assert.equal(verifySignature('whsec_wrong', got.body, got.headers['x-eds-signature-v2']), false)
+  assert.equal(got.headers['x-eds-signature'], 'sha256=' + crypto.createHmac('sha256', secret).update(got.body).digest('hex'), 'legacy header kept')
+
+  let list = await api('/api/developer/webhooks/' + hook.json.id + '/deliveries', opts)
+  assert.equal(list.json.deliveries[0].status, 'pending')
+  assert.ok(list.json.deliveries[0].nextAt, 'retry scheduled')
+
+  // Not due yet: maintenance leaves it alone.
+  await fetch(base + '/api/cron/reminders', { method: 'POST', headers: { authorization: 'Bearer dev-cron' } })
+  assert.equal(received.length, 1)
+  // Make it due; first retry fails (500), second succeeds.
+  await ctx.db.query("update webhook_deliveries set next_at = now() - interval '1 minute'")
+  await fetch(base + '/api/cron/reminders', { method: 'POST', headers: { authorization: 'Bearer dev-cron' } })
+  await ctx.db.query("update webhook_deliveries set next_at = now() - interval '1 minute' where status='pending'")
+  await fetch(base + '/api/cron/reminders', { method: 'POST', headers: { authorization: 'Bearer dev-cron' } })
+  list = await api('/api/developer/webhooks/' + hook.json.id + '/deliveries', opts)
+  assert.equal(list.json.deliveries[0].status, 'delivered', JSON.stringify(list.json))
+  assert.equal(list.json.deliveries[0].attempts, 3)
+  assert.equal(new Set(received.map(r => r.headers['x-eds-delivery'])).size, 1, 'same delivery id on every retry')
+
+  // Manual redeliver works; another account can't see or redeliver it.
+  const did = list.json.deliveries[0].id
+  const again = await api('/api/developer/deliveries/' + did + '/redeliver', { method: 'POST', ...opts })
+  assert.equal(again.json.ok, true)
+  const other = await verifiedUser({ email: 'hook-other@example.com' })
+  const o1 = await api('/api/developer/deliveries/' + did + '/redeliver', { method: 'POST', token: other.auth, ip: other.ip, device: other.device })
+  assert.equal(o1.status, 404)
+  const o2 = await api('/api/developer/webhooks/' + hook.json.id + '/deliveries', { token: other.auth, ip: other.ip, device: other.device })
+  assert.equal(o2.status, 404)
+
+  // Gives up after the last retry.
+  failNext = 99
+  const t2 = await api('/api/developer/webhooks/' + hook.json.id + '/test', { method: 'POST', ...opts })
+  await ctx.db.query("update webhook_deliveries set attempts=5, next_at = now() - interval '1 minute' where id=$1", [t2.json.deliveryId])
+  await fetch(base + '/api/cron/reminders', { method: 'POST', headers: { authorization: 'Bearer dev-cron' } })
+  const row = (await ctx.db.query('select status, next_at from webhook_deliveries where id=$1', [t2.json.deliveryId])).rows[0]
+  assert.equal(row.status, 'failed')
+  assert.equal(row.next_at, null)
+
+  // In production, https URLs that point at private or metadata addresses are refused.
+  ctx.config.prod = true
+  try {
+    for (const bad of ['https://169.254.169.254/latest', 'https://10.0.0.5/x', 'https://localhost/x', 'https://[::1]/x']) {
+      const r = await api('/api/developer/webhooks', { method: 'POST', ...opts, body: { url: bad } })
+      assert.equal(r.status, 400, bad)
+    }
+    const okUrl = await api('/api/developer/webhooks', { method: 'POST', ...opts, body: { url: 'https://hooks.example.com/eds' } })
+    assert.equal(okUrl.status, 201)
+  } finally { ctx.config.prod = false }
 })

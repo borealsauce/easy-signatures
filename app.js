@@ -1638,6 +1638,18 @@ function proposal() {
   }
   r()
 }
+async function webhookDeliveries(id) {
+  const r = await api('/api/developer/webhooks/' + id + '/deliveries')
+  if (!r.ok) return toast(r.json?.message || 'Could not load deliveries')
+  const rows = r.json.deliveries.map(d => `<tr><td class="mono">${esc(d.event)}</td><td data-v="${d.created}">${fmt(d.created)}</td><td><span class="pill ${d.status === 'delivered' ? 's-completed' : d.status === 'failed' ? 's-declined' : 's-sent'}">${esc(d.status)}</span></td><td>${d.attempts}</td><td>${d.lastStatus || '—'}${d.lastError ? ' · ' + esc(d.lastError) : ''}${d.nextAt ? '<div class="note">Next try ' + fmt(d.nextAt) + '</div>' : ''}</td><td>${d.status !== 'delivered' ? `<a href="javascript:void 0" data-rd="${d.id}">Redeliver</a>` : ''}</td></tr>`)
+  modal(`<h3>Recent deliveries</h3>${rows.length ? table(['Event', 'Created', 'Status', 'Attempts', 'Last result', ''], rows) : '<p class="note">No deliveries yet. Use Send test to try your endpoint.</p>'}<p><button onclick="closeModal()">Close</button></p>`)
+  document.querySelectorAll('[data-rd]').forEach(el => el.onclick = async () => {
+    el.textContent = 'Sending…'
+    const x = await api('/api/developer/deliveries/' + el.dataset.rd + '/redeliver', { method: 'POST' })
+    toast(!x.ok ? (x.json?.message || 'Could not redeliver') : x.json.ok ? 'Delivered (HTTP ' + x.json.status + ')' : 'Still failing: ' + (x.json.error || 'no response'))
+    webhookDeliveries(id)
+  })
+}
 async function developer() {
   const keysRes = await api('/api/developer/keys')
   const hooksRes = await api('/api/developer/webhooks')
@@ -1655,7 +1667,7 @@ async function developer() {
   </div>
   ${hookSecret ? `<div class="card" style="border-color:var(--acc)"><h3>Copy your webhook secret now</h3><p>Use it to verify the <span class="mono">X-EDS-Signature</span> header (sha256=...).</p><p class="mono" style="word-break:break-all">${esc(hookSecret)}</p></div>` : ''}
   <div class="card"><h3>Webhooks</h3><p class="note">We’ll POST JSON to your URL for <span class="mono">document.signed</span>, <span class="mono">document.declined</span>, and <span class="mono">document.expired</span>.</p>
-    ${hooks.length ? table(['URL', 'Events', 'Status', ''], hooks.map(h => `<tr><td>${esc(h.url)}</td><td>${esc((h.events || []).join(', '))}</td><td>${h.active ? (h.lastStatus ? h.lastStatus + (h.lastError ? ' · ' + esc(h.lastError) : '') : 'Waiting') : 'Off'}</td><td><a href="javascript:void 0" data-dh="${h.id}">Delete</a></td></tr>`)) : '<p class="note">No webhooks yet.</p>'}
+    ${hooks.length ? table(['URL', 'Events', 'Status', ''], hooks.map(h => `<tr><td>${esc(h.url)}</td><td>${esc((h.events || []).join(', '))}</td><td>${h.active ? (h.lastStatus ? h.lastStatus + (h.lastError ? ' · ' + esc(h.lastError) : '') : 'Waiting') : 'Off'}</td><td><a href="javascript:void 0" data-wt="${h.id}">Send test</a> · <a href="javascript:void 0" data-wd="${h.id}">Deliveries</a> · <a href="javascript:void 0" data-dh="${h.id}">Delete</a></td></tr>`)) : '<p class="note">No webhooks yet.</p>'}<p class="note">Failed deliveries are retried automatically for about 2 days (5 retries). Each request carries <span class="mono">X-EDS-Delivery</span> (use it to ignore duplicates), <span class="mono">X-EDS-Timestamp</span>, and <span class="mono">X-EDS-Signature-v2: t=TIMESTAMP,v1=HMAC</span>, where HMAC is SHA-256 of <span class="mono">TIMESTAMP.BODY</span> with your secret. Reject timestamps older than 5 minutes.</p>
     <label class="f" for="hurl">Endpoint URL</label><input id="hurl" placeholder="https://example.com/webhooks/eds" style="width:100%">
     <p style="margin-top:12px"><button class="p" id="hgo">Add webhook</button></p>
   </div>
@@ -1670,6 +1682,14 @@ async function developer() {
   </div>`
   const copy = $('#ckey')
   if (copy) copy.onclick = async () => { try { await navigator.clipboard.writeText(revealed); toast('Key copied') } catch { toast('Copy the key from the box above') } }
+  $$('[data-wt]').forEach(el => el.onclick = async () => {
+    el.textContent = 'Sending…'
+    const r = await api('/api/developer/webhooks/' + el.dataset.wt + '/test', { method: 'POST' })
+    el.textContent = 'Send test'
+    toast(!r.ok ? (r.json?.message || 'Could not send') : r.json.ok ? 'Test delivered (HTTP ' + r.json.status + ')' : 'Test failed: ' + (r.json.error || 'no response') + '. We’ll retry it.')
+    developer()
+  })
+  $$('[data-wd]').forEach(el => el.onclick = () => webhookDeliveries(el.dataset.wd))
   $('#kgo').onclick = async () => {
     const r = await api('/api/developer/keys', { method: 'POST', body: { name: $('#kname').value } })
     if (!r.ok) return toast(r.json?.message || 'Could not create the key')
