@@ -146,8 +146,12 @@ export async function createApp(env = process.env) {
   }))
 
   app.use(express.json({ limit: '8mb' }))
+  // The device cookie is only issued on API, auth and signing-link requests. Public HTML pages stay cookie-free
+  // so the CDN can cache them (a Set-Cookie response is never edge-cached).
+  const NO_COOKIE = { append() {} }
   app.use((req, res, next) => {
-    req.device = deviceFrom(req, res, config)
+    const p = req.path || ''
+    req.device = deviceFrom(req, p.startsWith('/api/') || p.startsWith('/auth/') || p.startsWith('/r/') || p.startsWith('/email/') ? res : NO_COOKIE, config)
     next()
   })
 
