@@ -8,6 +8,7 @@ import { mountHelp } from '/help.js'
 import { ACCEPT, MAX_MB, toPdfs } from '/shared/convert.js'
 import { pdfjs, pdfLib, warmPdfLibs } from '/shared/pdf-libs.js'
 import { STATUS_FILTERS, filterDocs, statusCounts, docsToCsv } from '/shared/doc-filter.js'
+import { makeZip } from '/shared/zip.js'
 
 const $ = (s, r = document) => r.querySelector(s)
 const $$ = (s, r = document) => [...r.querySelectorAll(s)]
@@ -521,7 +522,7 @@ function dashboard() {
   V.innerHTML = `${phoneBanner()}${creditBanner()}${tplNudgeBanner()}<div class="row"><h1 style="margin:0">Documents</h1><span class="sp"></span>${meter()}${ds.some(d => ['sent', 'waiting'].includes(d.status)) ? '<button id="rall" title="Email a reminder to everyone who hasn’t signed yet. Doesn’t use credits.">↻ Resend all unsigned</button>' : ''}<a class="btn" href="#/bulk">Bulk send</a><a class="btn p" href="#/new">+ New document</a><label class="btn">⬆ Upload<input type="file" accept="${ACCEPT}" multiple hidden onchange="uploadFiles(this.files)"></label></div>
   <div class="grid4" style="margin:18px 0">${[['Drafts', c('draft')], ['Awaiting signatures', c('sent') + c('waiting')], ['Completed', c('completed')], ['Avg. hours to complete', avg]].map(([l, v]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>
   <div class="card" style="margin-bottom:18px"><h3>Documents sent per month</h3><div class="bar" style="margin:16px 0 22px">${per.map((v, i) => `<div style="height:${v / mx * 100}%" title="${v}"><span>${months[i].toLocaleString('en', { month: 'short' })} · ${v}</span></div>`).join('') || '<p>No documents yet.</p>'}</div></div>
-  <div class="row" style="margin-bottom:10px">${S.folders.map(f => `<button class="${f === folder ? 'p' : ''}" data-f="${esc(f)}">📁 ${esc(f)}</button>`).join('')}<span class="sp"></span><input id="q" type="search" aria-label="Search documents" placeholder="Search by document, signer, or email" value="${esc(sessionStorage.qq || '')}"><button id="csv" title="Download the documents shown as a CSV file">Export CSV</button></div><div class="row" id="stf" role="group" aria-label="Filter by status" style="margin-bottom:10px;flex-wrap:wrap;gap:6px"></div><div id="dt"></div>`
+  <div class="row" style="margin-bottom:10px">${S.folders.map(f => `<button class="${f === folder ? 'p' : ''}" data-f="${esc(f)}">📁 ${esc(f)}</button>`).join('')}<span class="sp"></span><input id="q" type="search" aria-label="Search documents" placeholder="Search by document, signer, or email" value="${esc(sessionStorage.qq || '')}"><button id="csv" title="Download the documents shown as a CSV file">Export CSV</button><button id="zipdl" title="Download the completed documents shown as one ZIP file">Download ZIP</button></div><div class="row" id="stf" role="group" aria-label="Filter by status" style="margin-bottom:10px;flex-wrap:wrap;gap:6px"></div><div id="dt"></div>`
   const drawT = () => {
     const q = $('#q').value || ''; sessionStorage.qq = q
     const status = sessionStorage.qst || 'all'
@@ -565,6 +566,33 @@ function dashboard() {
     const blob = new Blob([docsToCsv(shown)], { type: 'text/csv' }); const a = document.createElement('a')
     a.href = URL.createObjectURL(blob); a.download = 'documents-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
     toast('Exported ' + shown.length + ' document' + (shown.length === 1 ? '' : 's'))
+  }
+  $('#zipdl').onclick = () => {
+    const done = shown.filter(d => d.status === 'completed' && !d.contentDeleted)
+    if (!done.length) return toast('No completed documents in this view')
+    const list = done.slice(0, 100)
+    modal(`<h3 id="mtitle">Download ZIP</h3><p>${list.length} completed document${list.length === 1 ? '' : 's'} from this view${done.length > 100 ? ' (the first 100; narrow the filter for the rest)' : ''}, in folders.</p><label class="row" style="font-size:14px"><input type="checkbox" id="zcert" checked> Also include each certificate of completion as its own PDF</label><p class="note" id="zprog" role="status" aria-live="polite"></p><div class="row" style="margin-top:12px"><button onclick="closeModal()">Cancel</button><span class="sp"></span><button class="p" id="zgo">Download</button></div>`)
+    $('#zgo').onclick = async () => {
+      $('#zgo').disabled = true
+      const withCert = $('#zcert').checked, files = [], failed = []
+      for (const [i, d] of list.entries()) {
+        $('#zprog').textContent = `Fetching ${i + 1} of ${list.length}…`
+        const base = (d.folder || 'Documents') + '/' + String(d.name || 'document').replace(/[\/]+/g, '_')
+        try {
+          const r = await fetch('/api/documents/' + d.id + '/download', { headers: authHeaders(false) })
+          if (!r.ok) throw new Error()
+          files.push({ name: base + '_signed.pdf', bytes: new Uint8Array(await r.arrayBuffer()), date: new Date(d.completed || Date.now()) })
+          if (withCert) {
+            const c = await fetch('/api/documents/' + d.id + '/certificate', { headers: authHeaders(false) })
+            if (c.ok) files.push({ name: base + '_certificate.pdf', bytes: new Uint8Array(await c.arrayBuffer()), date: new Date(d.completed || Date.now()) })
+          }
+        } catch { failed.push(d.name) }
+      }
+      if (!files.length) { $('#zgo').disabled = false; return toast('Could not download those documents') }
+      const blob = new Blob([makeZip(files)], { type: 'application/zip' }); const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob); a.download = 'signed-documents-' + new Date().toISOString().slice(0, 10) + '.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+      closeModal(); toast(`Downloaded ${list.length - failed.length} document${list.length - failed.length === 1 ? '' : 's'}${failed.length ? '; ' + failed.length + ' could not be fetched' : ''}`)
+    }
   }
   drawT()
 }
