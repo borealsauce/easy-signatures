@@ -2474,3 +2474,47 @@ export async function voidDocument(ctx, user, id, body = {}) {
   try { await fireWebhooks(ctx, doc.owner_id, 'document.voided', { documentId: id, name: doc.name, reason }) } catch {}
   return { ok: true, notified, document: await getOwned(ctx, user, id) }
 }
+
+
+// ---- Duplicate a document (or template) as a new draft, keeping recipients, fields, and settings ----
+export async function duplicateDocument(ctx, user, id) {
+  const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
+  if (doc.content_deleted_at || !doc.original_path) throw fail(410, 'deleted', 'This document’s files were deleted, so it can’t be duplicated.')
+  const signers = await loadSigners(ctx.db.query.bind(ctx.db), id)
+  const bytes = await ctx.storage.get(doc.original_path)
+  const idMap = new Map()
+  const nextSigners = signers.map(s => {
+    const nid = crypto.randomUUID()
+    idMap.set(s.id, nid)
+    return { id: nid, name: s.full_name, email: s.email || '', role: s.role, color: s.color }
+  })
+  const created = await storeNewDoc(ctx, user, { name: (doc.name + ' (copy)').slice(0, 160), template: !!doc.is_template, signers: nextSigners, bytes, folder: doc.folder })
+  const fields = decryptAllFields(asJson(doc.fields, []), ctx.config.jwtSecret).map(f => {
+    const c = { ...f, id: crypto.randomUUID(), signer: idMap.get(f.signer) || f.signer }
+    delete c.att
+    if (f.signer === ME_ID && f.type !== 'signature' && f.type !== 'initials' && f.type !== 'stamp') c.value = f.value ?? null
+    else c.value = null
+    return c
+  })
+  const fieldIds = new Map(asJson(doc.fields, []).map((f, i) => [f.id, fields[i]?.id]))
+  for (const f of fields) if (f.cond) f.cond = fieldIds.get(f.cond) || null
+  await ctx.db.query(`update documents set fields=$2::jsonb, ordered_sign=$3, expires_days=$4, remind_days=$5, message=$6, idv=$7, redirect_url=$8, replaces=$9 where id=$1`, [
+    created.id, JSON.stringify(fields), doc.ordered_sign, doc.expires_days, doc.remind_days, doc.message, doc.idv, doc.redirect_url || null, doc.is_template ? null : id
+  ])
+  await audit(ctx.db.query.bind(ctx.db), created.id, { type: 'Duplicated from “' + doc.name + '”', actor: user.full_name || 'You', email: user.email })
+  return getOwned(ctx, user, created.id)
+}
+
+// ---- Change the expiry of a document that is already out for signature ----
+export async function extendExpiry(ctx, user, id, days) {
+  const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
+  if (!['sent', 'waiting'].includes(doc.status)) throw fail(409, 'status', 'Only documents that are still out for signature have an expiry to change.')
+  const n = Math.round(Number(days))
+  if (!Number.isFinite(n) || n < 1 || n > 365) throw fail(400, 'days', 'Choose between 1 and 365 days.')
+  const end = new Date(doc.sent_at).getTime() + n * 864e5
+  if (end <= Date.now()) throw fail(400, 'days', 'That expiry is already in the past. Pick more days.')
+  await ctx.db.query(`update documents set expires_days=$2, updated_at=now() where id=$1`, [id, n])
+  const when = new Date(end).toISOString().slice(0, 10)
+  await audit(ctx.db.query.bind(ctx.db), id, { type: 'Expiry changed from ' + doc.expires_days + ' to ' + n + ' days after sending (expires ' + when + ' UTC)', actor: user.full_name, email: user.email })
+  return { ok: true, expiresDays: n, document: await getOwned(ctx, user, id) }
+}
