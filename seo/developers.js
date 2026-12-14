@@ -110,6 +110,7 @@ export const DEV_PAGES = [{
       ['<code>message</code>', 'No', 'Email message, up to 2,000 characters. Defaults to the template message.'],
       ['<code>expiresDays</code>', 'No', 'Days before the signing links close (1–365). Defaults to the template setting.'],
       ['<code>signers[].privateMessage</code>', 'No', 'A private note for that recipient only (up to 1,000 characters). It appears in their email and on their signing page. If omitted, the note saved on the template role is used.'],
+      ['<code>emailSubject</code>', 'No', 'Subject line for the signing invitation and reminder emails, up to 150 characters. You can use <code>{document}</code>, <code>{sender}</code> and <code>{recipient}</code>. Defaults to the subject saved on the template, or the standard subject if there is none.'],
       ['<code>redirectUrl</code>', 'No', 'An https:// page that remote signers are sent to 5 seconds after they finish. Defaults to the template setting.']
     ]) + '<p>A successful send returns <b>201</b>:</p>' + code(SEND_RES) + '<p><code>url</code> is the normal signing link (it is also emailed to the signer). <code>embedUrl</code> is the same link for an iframe, see <a href="#embed">embedded signing</a>. <code>accessCode</code> is set only when the template requires an emailed access code.</p>' + tbl(['Status', 'Meaning'], [
       ['401 <code>auth</code>', 'Missing, wrong, or revoked API key.'],
