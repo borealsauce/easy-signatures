@@ -20,7 +20,7 @@ export const INDUSTRY_PAGES_5 = [
   }),
   useCase({
     slug: 'e-signature-for-insurance-agents', crumb: 'Insurance agents',
-    title: 'E-Signatures for Insurance Agents: Applications, Forms, Acknowledgments',
+    title: 'E-Signatures for Insurance Agents: Forms and Acknowledgments',
     description: 'Send agency forms, coverage acknowledgments, broker-of-record letters, and agency agreements for e-signature. First document free, then $1 or less. No subscription.',
     h1: 'E-signatures for independent insurance agents',
     lede: 'Get agency forms and acknowledgments signed from your client’s phone, with an audit certificate for your file. No monthly plan to carry between busy seasons.',
@@ -32,7 +32,7 @@ export const INDUSTRY_PAGES_5 = [
   }),
   useCase({
     slug: 'e-signature-for-photographers', crumb: 'Photographers',
-    title: 'E-Signatures for Photographers: Contracts and Model Releases, $1 or Less',
+    title: 'E-Signatures for Photographers: Contracts and Model Releases',
     description: 'Send photography contracts, model releases, and second-shooter agreements for e-signature. Clients sign on their phone. First document free, then $1 or less.',
     h1: 'E-signatures for photographers and videographers',
     lede: 'Wedding and session contracts, model releases, and second-shooter agreements, signed from your client’s phone before the deposit is due.',

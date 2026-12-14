@@ -57,6 +57,32 @@ export const RE_TEMPLATES = [
     ['p', '_____  I was advised to consult an attorney, tax advisor, or other professional as needed.'],
     ['p', '_____  Other: ______________________________________________________________________'],
     ['sig', ['Buyer', 'Buyer', 'Agent']]
+  ] },
+  { file: 'lease-renewal-acknowledgment.pdf', title: 'Lease Renewal Acknowledgment', parts: [
+    ['p', 'Property address: ______________________________________________________________'],
+    ['p', 'Landlord / manager: __________________________   Tenant(s): __________________________'],
+    ['p', 'Original lease dated: ______________   Current term ends: ______________'],
+    ['h', 'Renewal terms'],
+    ['p', 'New term: from ______________ to ______________'],
+    ['p', 'Monthly rent for the new term: $____________   Due on day ____ of each month'],
+    ['p', 'Other changes (if none, write NONE): ______________________________________________'],
+    ['p', '_________________________________________________________________________________'],
+    ['p', 'All other terms of the original lease and its addenda stay the same. Rent changes and notice periods must follow the law where the property is located.'],
+    ['sig', ['Tenant', 'Tenant', 'Landlord / manager']]
+  ] },
+  { file: 'pet-addendum-shell.pdf', title: 'Pet Addendum (Shell)', parts: [
+    ['p', 'Property address: ______________________________________________________________'],
+    ['p', 'Landlord / manager: __________________________   Tenant(s): __________________________'],
+    ['p', 'This addendum is part of the lease dated ______________ for the property above.'],
+    ['h', 'Pet(s) allowed'],
+    ['p', 'Type / breed: ____________________   Name: ____________   Weight: ______   Age: ______'],
+    ['p', 'Type / breed: ____________________   Name: ____________   Weight: ______   Age: ______'],
+    ['h', 'Charges and rules'],
+    ['p', 'Pet deposit: $____________   Monthly pet rent: $____________ (check local limits; many places cap or ban these, and assistance animals are generally exempt)'],
+    ['p', 'Rules (leash, waste, noise, areas, vaccinations): ______________________________________'],
+    ['p', '_________________________________________________________________________________'],
+    ['p', 'Tenant is responsible for damage and nuisance caused by the pet(s) listed above. No other animals without written consent.'],
+    ['sig', ['Tenant', 'Tenant', 'Landlord / manager']]
   ] }
 ]
 

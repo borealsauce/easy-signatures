@@ -13,7 +13,7 @@ import { KEYWORD_PAGES } from './keyword-more.js'
 import { COMPARE_PAGES_4 } from './compare-2026-12.js'
 import { HOWTO_PAGES_4 } from './howto-2026-12.js'
 import { RE_PAGES } from './re-agents-2026-12.js'
-import { TOOL_PAGES_4 } from './tools-2026-12.js'
+import { TOOL_PAGES_4, TOOL_PAGES_5 } from './tools-2026-12.js'
 import { RE_TEMPLATE_LIST } from './re-template-list.js'
 import { HUB_PAGES, CLUSTERS } from './hubs-2026-12.js'
 import { INDUSTRY_PAGES_5 } from './industries-2026-12.js'
@@ -30,7 +30,7 @@ export const INDEXNOW_KEY = '9c0f7c0d74dd681b044655de2b7164e1'
 const HTML_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
 const ASSET_CACHE = 'public, max-age=86400, s-maxage=604800'
 
-export const SEO_PAGES = [...HUB_PAGES, SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES]
+export const SEO_PAGES = [...HUB_PAGES, SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES, ...TOOL_PAGES_5]
 
 const HOME = {
   path: '/',
@@ -141,6 +141,7 @@ export function registerSeo(app, { root, config }) {
   app.get('/legal/dpa', (req, res) => res.redirect(301, '/dpa'))
   app.get('/aup', (req, res) => res.redirect(301, '/acceptable-use'))
   for (const alias of ['/sign-pdf-free', '/sign-pdf-online-free', '/fill-and-sign-pdf-free', '/free-pdf-signer']) app.get(alias, (req, res) => res.redirect(301, '/sign-pdf-online'))
+  for (const [alias, to] of [['/extract-pdf-pages', '/split-pdf'], ['/rotate-pdf-pages', '/rotate-pdf'], ['/delete-pdf-pages', '/rotate-pdf']]) app.get(alias, (req, res) => res.redirect(301, to))
   for (const alias of ['/combine-pdf', '/merge-pdf-free']) app.get(alias, (req, res) => res.redirect(301, '/merge-pdf'))
   for (const alias of ['/fill-pdf', '/fill-pdf-free']) app.get(alias, (req, res) => res.redirect(301, '/fill-pdf-online'))
   for (const alias of ['/e-signature-cost-calculator', '/docusign-cost-calculator']) app.get(alias, (req, res) => res.redirect(301, '/esignature-cost-calculator'))

@@ -119,4 +119,62 @@
       } catch (err) { msg(String(err.message || err), true) }
     })
   }
+  // ---------- split / extract ----------
+  function parseRanges(t, max) {
+    var out = []
+    String(t || '').split(/[,;]+/).forEach(function (part) {
+      var m = part.trim().match(/^(\d+)\s*(?:-\s*(\d+|end))?$/i); if (!m) { if (part.trim()) throw new Error('Couldn’t read “' + part.trim() + '”. Use page numbers like 1-3, 5.'); return }
+      var a = +m[1], b = m[2] ? (/end/i.test(m[2]) ? max : +m[2]) : a
+      if (a < 1 || b > max || a > b) throw new Error('Pages ' + part.trim() + ' are outside 1–' + max + '.')
+      var r = []; for (var i = a; i <= b; i++) r.push(i - 1); out.push({ label: part.trim().replace(/\s+/g, ''), pages: r })
+    })
+    if (!out.length) throw new Error('Enter the pages to extract, like 1-3, 5.')
+    return out
+  }
+  if (mode === 'split' || mode === 'rotate') {
+    var src = null, sname = '', rot = [], del = []
+    var drawPages = function () {
+      $('.pt-pages').innerHTML = rot.map(function (r, i) { return '<li' + (del[i] ? ' class="del"' : '') + '><span>Page ' + (i + 1) + (r ? ' · rotated ' + r + '°' : '') + (del[i] ? ' · will be deleted' : '') + '</span><button type="button" data-rot="' + i + '" aria-label="Rotate page ' + (i + 1) + '">↻ 90°</button><button type="button" data-del="' + i + '" aria-label="' + (del[i] ? 'Keep' : 'Delete') + ' page ' + (i + 1) + '">' + (del[i] ? 'Keep' : '✕ Delete') + '</button></li>' }).join('')
+    }
+    $('.pt-file').addEventListener('change', async function (e) {
+      var f = e.target.files[0]; if (!f) return
+      sname = baseName(f.name); msg('Opening…'); track('pdf_tool_open', { tool: mode })
+      try {
+        var L = await lib(); src = await L.PDFDocument.load(await readBuf(f), { ignoreEncryption: true })
+        var n = src.getPageCount(); rot = []; del = []; for (var i = 0; i < n; i++) { rot.push(0); del.push(false) }
+        if (mode === 'rotate') drawPages()
+        $('.pt-go').hidden = false; msg(n + ' page' + (n === 1 ? '' : 's') + '. ' + (mode === 'split' ? 'Enter the pages to extract.' : 'Rotate or delete pages, then download.'))
+      } catch (err) { msg(String(err.message || err), true) }
+    })
+    if (mode === 'rotate') {
+      $('.pt-pages').addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return
+        if (b.dataset.rot != null) { var i = +b.dataset.rot; rot[i] = (rot[i] + 90) % 360 } else { var j = +b.dataset.del; del[j] = !del[j] }
+        drawPages()
+      })
+      $('.pt-all').addEventListener('click', function () { if (!src) return; rot = rot.map(function (r) { return (r + 90) % 360 }); drawPages() })
+    }
+    $('.pt-go').addEventListener('click', async function () {
+      if (!src) return
+      try {
+        var L = await lib(), n = src.getPageCount()
+        if (mode === 'split') {
+          var groups = parseRanges($('.pt-ranges').value, n), each = $('.pt-each').checked
+          var sets = each ? groups : [{ label: groups.map(function (g) { return g.label }).join('_'), pages: [].concat.apply([], groups.map(function (g) { return g.pages })) }]
+          for (var k = 0; k < sets.length; k++) {
+            var out = await L.PDFDocument.create(), ps = await out.copyPages(src, sets[k].pages); ps.forEach(function (p) { out.addPage(p) })
+            download(await out.save(), sname + '-pages-' + sets[k].label + '.pdf')
+            if (k < sets.length - 1) await new Promise(function (r) { setTimeout(r, 400) })
+          }
+          msg('Downloaded ' + sets.length + ' file' + (sets.length === 1 ? '' : 's') + '. Your file never left this device.')
+        } else {
+          var keep = []; for (var i = 0; i < n; i++) if (!del[i]) keep.push(i)
+          if (!keep.length) throw new Error('Keep at least one page.')
+          var o2 = await L.PDFDocument.create(), cp = await o2.copyPages(src, keep)
+          cp.forEach(function (p, x) { var r = rot[keep[x]]; if (r) p.setRotation(L.degrees((p.getRotation().angle + r) % 360)); o2.addPage(p) })
+          download(await o2.save(), sname + '-edited.pdf'); msg('Downloaded ' + keep.length + ' page' + (keep.length === 1 ? '' : 's') + '. Your file never left this device.')
+        }
+      } catch (err) { msg(String(err.message || err), true) }
+    })
+  }
 })()

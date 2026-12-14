@@ -26,7 +26,7 @@ function stateRE({ slug, state, title, description, lede, law, forms, deeds, faq
 export const STATE_RE_PAGES = [
   stateRE({
     slug: 'california-real-estate-e-signature', state: 'California',
-    title: 'California Real Estate E-Signatures: Civil Code §1633.7, Pay per Document',
+    title: 'California Real Estate E-Signatures: Civil Code §1633.7 Explained',
     description: 'Are e-signatures valid for California real estate? Yes, under California’s UETA (Civil Code §1633.7). What to upload, what still needs a notary, and pricing from 20¢.',
     lede: 'California’s Uniform Electronic Transactions Act lets buyers, sellers, and agents sign purchase agreements, disclosures, and addenda electronically. Deeds are a different story.',
     law: '<p>California adopted the Uniform Electronic Transactions Act at Civil Code §1633.1 and following. Section 1633.7 says a signature or contract may not be denied legal effect solely because it is electronic, and an electronic signature satisfies a law that requires a signature. The parties have to agree to do business electronically, which can be inferred from their conduct (§1633.5).</p><p>The federal ESIGN Act says the same for transactions in interstate commerce. Section 1633.3 lists what UETA doesn’t cover, such as wills and codicils.</p>',

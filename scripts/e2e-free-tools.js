@@ -33,6 +33,17 @@ try {
   await page.goto(base + '/merge-pdf', { waitUntil: 'networkidle0' })
   await (await page.$('.pt-file')).uploadFile(plainPath, png); await page.click('.pt-go'); await waitMsg(/Merged 3 pages/); ok('merge PDF: 2-page PDF + image → 3 pages')
 
+  await page.goto(base + '/split-pdf', { waitUntil: 'networkidle0' })
+  await (await page.$('.pt-file')).uploadFile(plainPath); await waitMsg(/2 pages/)
+  await page.type('.pt-ranges', '2'); await page.click('.pt-go'); await waitMsg(/Downloaded 1 file/)
+  await page.click('.pt-each'); await page.$eval('.pt-ranges', el => { el.value = '1, 2-end' }); await page.click('.pt-go'); await waitMsg(/Downloaded 2 files/)
+  await page.$eval('.pt-ranges', el => { el.value = '7' }); await page.click('.pt-go'); await waitMsg(/outside 1–2/); ok('split PDF: one range, one file per range, bad range rejected')
+  await page.goto(base + '/rotate-pdf', { waitUntil: 'networkidle0' })
+  await (await page.$('.pt-file')).uploadFile(plainPath); await waitMsg(/2 pages/)
+  await page.click('[data-rot="0"]'); await page.click('[data-del="1"]')
+  const rows = await page.$$eval('.pt-pages li', l => l.map(x => x.textContent))
+  if (!/rotated 90/.test(rows[0]) || !/deleted/.test(rows[1])) throw new Error('rotate rows: ' + rows)
+  await page.click('.pt-go'); await waitMsg(/Downloaded 1 page/); ok('rotate PDF: rotate page 1, delete page 2 → 1 page')
   await page.goto(base + '/make-pdf-signable', { waitUntil: 'networkidle0' })
   await (await page.$('.pt-file')).uploadFile(png); await page.click('.pt-go'); await waitMsg(/Done/); ok('make signable: image → PDF + signature page')
 

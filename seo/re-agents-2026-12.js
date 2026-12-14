@@ -62,7 +62,7 @@ export const RE_PAGES = [
   {
     path: '/real-estate-templates',
     title: 'Free Real Estate Templates to E-Sign: Disclosures, Addenda',
-    description: 'Free blank real estate templates: seller disclosure acknowledgment, listing agreement shell, offer addendum, buyer acknowledgment. Download a PDF or send for e-signature.',
+    description: 'Free blank real estate and rental templates: disclosure acknowledgment, listing shell, offer addendum, lease renewal, pet addendum. Download or send to e-sign.',
     eyebrow: 'Free templates', crumb: 'Real estate templates',
     h1: 'Free real estate templates you can e-sign',
     lede: 'General, blank shells for everyday agent paperwork. Download the PDF, fill it in, and send it for signature. These are not state association forms and not legal advice.',

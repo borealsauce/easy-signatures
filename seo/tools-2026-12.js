@@ -4,7 +4,7 @@ import { PRICING_BLOCK } from './shared-blocks.js'
 // Free in-browser PDF tools (2026-12-14) and the e-signature cost calculator.
 const CALC_CHECKED = 'December 14, 2026'
 const card = inner => '<section class="card"><div class="prose">' + inner + '</div></section>'
-const CSS = '<style>.pt{display:grid;gap:14px}.pt label{display:block;font-weight:600;font-size:14px}.pt input[type=text],.pt input[type=number],.pt select{display:block;width:100%;margin-top:6px;font:16px Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px}.pt .pt-check{display:flex;gap:8px;align-items:center;font-weight:500}.pt-fields{display:grid;gap:12px;max-height:480px;overflow:auto}.pt-drop{border:1.5px dashed #94A3B8;border-radius:12px;padding:22px;text-align:center;background:#F8FAFC}.pt-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}.pt-list li{display:flex;gap:6px;align-items:center;border:1px solid #E2E8F0;border-radius:8px;padding:6px 10px}.pt-list li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-list button{border:1px solid #CBD5E1;background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer}.pt-msg{font-size:14px;color:#0F766E;min-height:20px;margin:0}.pt-next{background:#F0FDFA;border:1px solid #99F6E4;border-radius:12px;padding:16px}.calc-presets{display:flex;gap:8px;flex-wrap:wrap}.calc-presets button{border:1px solid #CBD5E1;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font:500 14px Inter,system-ui,sans-serif}.calc-sum{font-size:17px}</style>'
+const CSS = '<style>.pt{display:grid;gap:14px}.pt label{display:block;font-weight:600;font-size:14px}.pt input[type=text],.pt input[type=number],.pt select{display:block;width:100%;margin-top:6px;font:16px Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px}.pt .pt-check{display:flex;gap:8px;align-items:center;font-weight:500}.pt-fields{display:grid;gap:12px;max-height:480px;overflow:auto}.pt-drop{border:1.5px dashed #94A3B8;border-radius:12px;padding:22px;text-align:center;background:#F8FAFC}.pt-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}.pt-list li{display:flex;gap:6px;align-items:center;border:1px solid #E2E8F0;border-radius:8px;padding:6px 10px}.pt-list li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-pages li.del span{text-decoration:line-through;color:#94A3B8}.pt-list button{border:1px solid #CBD5E1;background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer}.pt-msg{font-size:14px;color:#0F766E;min-height:20px;margin:0}.pt-next{background:#F0FDFA;border:1px solid #99F6E4;border-radius:12px;padding:16px}.calc-presets{display:flex;gap:8px;flex-wrap:wrap}.calc-presets button{border:1px solid #CBD5E1;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font:500 14px Inter,system-ui,sans-serif}.calc-sum{font-size:17px}</style>'
 const NEXT = '<div class="pt-next" hidden><b>Need someone else to sign it?</b> Upload this PDF, place signature fields, and email a secure link. Your first document is free, then $1, or 20¢ each in a 50-pack.<p style="margin:10px 0 0"><a class="s-btn" href="/#/signup" data-cta="tool-next">Send it for signature free</a></p></div>'
 const PRIV = '<p class="src">Runs entirely in your browser. Your files are never uploaded to our servers. No account, no watermark.</p>'
 const appLd = (path, name) => ({ '@context': 'https://schema.org', '@type': 'WebApplication', '@id': SITE + path + '#app', name, url: SITE + path, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web browser', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': SITE + '/#organization' } })
@@ -12,7 +12,7 @@ const tool = ({ path, name, title, description, h1, lede, crumb, ui, about, faqs
   path, title, description, h1, lede, crumb, eyebrow: 'Free tool', noHeroCta: true,
   head: CSS, scripts: '<script src="/pdf-tools.js" defer><\/script>',
   jsonld: [appLd(path, name), APP_LD],
-  body: [card(ui + '<p class="pt-msg" role="status"></p>' + NEXT + PRIV), about, card('<h2>When others need to sign</h2>' + PRICING_BLOCK + '<p>More free tools: <a href="/sign-pdf-online">sign PDF</a> · <a href="/fill-pdf-online">fill PDF</a> · <a href="/merge-pdf">merge PDF</a> · <a href="/make-pdf-signable">make a PDF signable</a> · <a href="/transparent-signature-png">signature PNG</a> · <a href="/esignature-cost-calculator">e-signature cost calculator</a>.</p>')].join('\n'),
+  body: [card(ui + '<p class="pt-msg" role="status"></p>' + NEXT + PRIV), about, card('<h2>When others need to sign</h2>' + PRICING_BLOCK + '<p>More free tools: <a href="/sign-pdf-online">sign PDF</a> · <a href="/fill-pdf-online">fill PDF</a> · <a href="/merge-pdf">merge PDF</a> · <a href="/split-pdf">split PDF</a> · <a href="/rotate-pdf">rotate PDF</a> · <a href="/make-pdf-signable">make a PDF signable</a> · <a href="/transparent-signature-png">signature PNG</a> · <a href="/esignature-cost-calculator">e-signature cost calculator</a>.</p>')].join('\n'),
   faqs: [...faqs, ['Is it really free?', 'Yes. The tool is free with no account and no watermark. We charge only when you send a document for other people to sign: first one free, then $1, or 20¢ each in a 50-pack.'], ['Are my files uploaded?', 'No. Everything happens in your browser with pdf-lib. Your files stay on your device.']]
 })
 
@@ -68,4 +68,27 @@ export const TOOL_PAGES_4 = [
       ['Do my signers pay anything?', 'No. Signers never pay and don’t need an account.']
     ]
   }
+]
+
+export const TOOL_PAGES_5 = [
+  tool({
+    path: '/split-pdf', name: 'Split PDF', crumb: 'Split PDF',
+    title: 'Split PDF Free: Extract Pages From a PDF, No Upload',
+    description: 'Split a PDF or extract pages for free. Type page ranges like 1-3, 5 and download one PDF or one file per range. Runs in your browser; nothing is uploaded.',
+    h1: 'Split a PDF or extract pages, free',
+    lede: 'Pull out the pages you need, like just the signature pages or one section of a contract. It runs in your browser, so the file stays on your device.',
+    ui: '<div class="pt" data-pdf-tool="split"><div class="pt-drop"><label for="pt-file">Choose a PDF</label><input id="pt-file" class="pt-file" type="file" accept="application/pdf,.pdf"></div><label>Pages to extract<input type="text" class="pt-ranges" placeholder="1-3, 5, 8-end" autocomplete="off"></label><label class="pt-check"><input type="checkbox" class="pt-each"> Save each range as its own PDF</label><button type="button" class="s-btn big pt-go" hidden>Extract and download</button></div>',
+    about: card('<h2>How to split a PDF</h2><ol class="steps"><li>Choose the PDF. The tool shows how many pages it has.</li><li>Type the pages you want: single pages, ranges, or “8-end”, separated by commas.</li><li>Download one PDF with those pages, or tick the box for one file per range.</li></ol><p>Need pages in a different order or rotated? Use <a href="/rotate-pdf">rotate and delete PDF pages</a> or <a href="/merge-pdf">merge PDF</a>.</p>'),
+    faqs: [['Can I split every page into its own file?', 'Yes. Type each page separated by commas, like 1, 2, 3, and tick “Save each range as its own PDF.” Your browser may ask once to allow several downloads.'], ['Does splitting keep form fields and links?', 'Page content is copied as is. Some interactive form fields may not carry over; flatten the form first with the fill PDF tool if that matters.']]
+  }),
+  tool({
+    path: '/rotate-pdf', name: 'Rotate and Delete PDF Pages', crumb: 'Rotate PDF',
+    title: 'Rotate PDF Pages Free: Rotate or Delete Pages, No Upload',
+    description: 'Rotate PDF pages 90° at a time, or delete pages you don’t need, and download the fixed PDF. Free, no account, no watermark, and nothing is uploaded.',
+    h1: 'Rotate or delete PDF pages, free',
+    lede: 'Fix sideways scans and remove blank or extra pages before you sign or send. It runs in your browser, so the file stays on your device.',
+    ui: '<div class="pt" data-pdf-tool="rotate"><div class="pt-drop"><label for="pt-file">Choose a PDF</label><input id="pt-file" class="pt-file" type="file" accept="application/pdf,.pdf"></div><p style="margin:0"><button type="button" class="pt-all" style="border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer">↻ Rotate all pages 90°</button></p><ul class="pt-list pt-pages"></ul><button type="button" class="s-btn big pt-go" hidden>Download PDF</button></div>',
+    about: card('<h2>How to rotate PDF pages</h2><ol class="steps"><li>Choose the PDF. Each page gets a row.</li><li>Click ↻ to turn a page 90° clockwise (click again for 180° or 270°), or ✕ to delete it. “Rotate all” turns every page.</li><li>Download the fixed PDF.</li></ol><p>To keep only some pages, you can also <a href="/split-pdf">extract pages</a>.</p>'),
+    faqs: [['Is the rotation permanent?', 'Yes. The downloaded PDF opens with the new orientation in any viewer.'], ['Can I undo a delete?', 'Before you download, click Keep on that page. After downloading, your original file is unchanged.']]
+  })
 ]
