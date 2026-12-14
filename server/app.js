@@ -13,7 +13,7 @@ import {
   bulkSend, checkPhone, commentAs, copyAsTemplate, createBlank, createLink, createUpload, finishDirectUpload, instantiateTemplate, startDirectUpload, UPLOAD_MAX_MB,
   startTwoFactor, enableTwoFactor, disableTwoFactor,
   declineSign, deleteDocument, deleteDocumentContent, documentEvidence, deviceFrom, fail, finishSign, grantCheckout, login,
-  ownerFile, publicStart, remind, scheduleDocument, cancelSchedule, sendScheduledNow, dispatchScheduled, ownerCertificate, signerCertificate, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
+  ownerFile, publicStart, remind, getEmbedOrigins, saveEmbedOrigins, embedOriginsForToken, scheduleDocument, cancelSchedule, sendScheduledNow, dispatchScheduled, ownerCertificate, signerCertificate, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
   saveDraft, saveSettings, saveFavorites, saveLogo, removeLogo, brandLogo, saveSignFields, sendDocument, setLinkActive, signSession,
   signerFile, signup, startPhone, stateFor, userFromAuth, verificationRecord,
   verifyEmailToken, resendByEmail, requestPasswordReset, resetPassword, logout, remindAll, setDocReminders, resendFromLink
@@ -36,7 +36,7 @@ import {
   userFromApiKey, listKeys, createKey, revokeKey,
   listWebhooks, createWebhook, updateWebhook, deleteWebhook, sendFromTemplate, testWebhook, listDeliveries, redeliverOne
 } from './developer.js'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { verifySvix, forwardInbound } from './inbound.js'
 import { recordDeliveryEvent, lookupByHash } from './evidence.js'
 import { recordEvent, cleanClientEvent, funnelReport, realVisitorsReport, ipHash } from './funnel.js'
@@ -460,6 +460,13 @@ export async function createApp(env = process.env) {
   app.delete('/api/developer/keys/:id', auth, asyncRoute(async (req, res) => {
     res.json(await revokeKey(ctx, req.user, req.params.id))
   }))
+  app.get('/api/developer/embed', auth, asyncRoute(async (req, res) => {
+    res.json(await getEmbedOrigins(ctx, req.user))
+  }))
+  app.put('/api/developer/embed', auth, asyncRoute(async (req, res) => {
+    res.json(await saveEmbedOrigins(ctx, req.user, req.body || {}))
+  }))
+
   app.get('/api/developer/webhooks', auth, asyncRoute(async (req, res) => {
     res.json(await listWebhooks(ctx, req.user))
   }))
@@ -939,6 +946,20 @@ export async function createApp(env = process.env) {
   }))
 
   registerSeo(app, { root, config })
+  // Embedded signing: the signing page, framable only by the sites the document owner listed.
+  let indexHtml = null
+  app.get('/embed/sign/:token', asyncRoute(async (req, res) => {
+    const origins = await embedOriginsForToken(ctx, String(req.params.token || ''))
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('X-Robots-Tag', 'noindex')
+    if (!origins) return res.status(404).type('html').send(notFoundPage({ path: '/embed/sign', h1: 'This signing link is not valid', lede: 'Ask the sender for a new link.', body: '' }))
+    if (origins.length) res.removeHeader('X-Frame-Options')
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self'" + (origins.length ? ' ' + origins.join(' ') : ''))
+    if (!indexHtml) indexHtml = readFileSync(join(root, 'index.html'), 'utf8')
+    const meta = '<meta name="eds-embed-origins" content="' + origins.join(' ').replace(/[^\w:/.\- ]/g, '') + '">'
+    res.type('html').send(indexHtml.replace('</head>', meta + '</head>'))
+  }))
+
   app.get('/', (req, res) => res.sendFile(join(root, 'index.html')))
   for (const page of ['/contact', '/signup', '/login', '/pricing', '/app']) {
     app.get(page, (req, res) => res.sendFile(join(root, 'index.html')))

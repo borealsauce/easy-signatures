@@ -1315,6 +1315,7 @@ export async function sendDocument(ctx, user, id, device, opts = {}) {
       email: s.email,
       role: s.role,
       url: `${ctx.config.appUrl}/#/sign/${s.token}`,
+      embedUrl: s.role === 'in-person' ? null : `${ctx.config.appUrl}/embed/sign/${s.token}`,
       accessCode: s.access || null
     }))
   }
@@ -2399,4 +2400,39 @@ export async function signerCertificate(ctx, token) {
   const signer = await signerByToken(ctx, token)
   if (!signer) throw fail(404, 'not_found', 'This signing link is not valid.')
   return certificateOf(ctx, await partyDoc(ctx, signer))
+}
+
+
+// ---- Embedded signing ----
+export function cleanOrigins(list, { prod = true } = {}) {
+  const arr = Array.isArray(list) ? list : String(list || '').split(/[\s,]+/)
+  const out = []
+  for (const raw of arr.map(x => String(x || '').trim()).filter(Boolean)) {
+    let u
+    try { u = new URL(raw) } catch { throw fail(400, 'origin', 'Not a valid site address: ' + raw.slice(0, 80)) }
+    const local = ['localhost', '127.0.0.1'].includes(u.hostname)
+    if (!(u.protocol === 'https:' || (u.protocol === 'http:' && local))) throw fail(400, 'origin', 'Use https:// addresses (http:// only for localhost): ' + raw.slice(0, 80))
+    if (!local && !u.hostname.includes('.')) throw fail(400, 'origin', 'Not a valid site address: ' + raw.slice(0, 80))
+    if (!out.includes(u.origin)) out.push(u.origin)
+  }
+  if (out.length > 5) throw fail(400, 'origin', 'Add up to 5 sites.')
+  return out
+}
+
+export async function getEmbedOrigins(ctx, user) {
+  const row = (await ctx.db.query('select embed_origins from profiles where id=$1', [user.id])).rows[0]
+  return { origins: asJson(row?.embed_origins, []) }
+}
+
+export async function saveEmbedOrigins(ctx, user, body = {}) {
+  const origins = cleanOrigins(body.origins)
+  await ctx.db.query('update profiles set embed_origins=$2::jsonb where id=$1', [user.id, JSON.stringify(origins)])
+  return { ok: true, origins }
+}
+
+export async function embedOriginsForToken(ctx, token) {
+  const signer = await signerByToken(ctx, token)
+  if (!signer) return null
+  const row = (await ctx.db.query('select p.embed_origins from documents d join profiles p on p.id = d.owner_id where d.id=$1', [signer.document_id])).rows[0]
+  return asJson(row?.embed_origins, [])
 }

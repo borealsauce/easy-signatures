@@ -171,3 +171,5 @@ label.f .note{display:inline;font-size:12px}
 
 .fld.fill:focus-visible,.fld.fill:focus{outline:3px solid #1d4ed8;outline-offset:2px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+body.embed header.top,body.embed .site-footer,body.embed .help-launcher{display:none}body.embed main{padding-top:12px}

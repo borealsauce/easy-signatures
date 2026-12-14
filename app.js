@@ -9,6 +9,18 @@ import { ACCEPT, MAX_MB, toPdfs } from '/shared/convert.js'
 import { pdfjs, pdfLib, warmPdfLibs } from '/shared/pdf-libs.js'
 import { STATUS_FILTERS, filterDocs, statusCounts, docsToCsv } from '/shared/doc-filter.js'
 import { makeZip } from '/shared/zip.js'
+// Embedded signing (/embed/sign/TOKEN inside a customer's iframe): no site chrome, events posted to the allowed parent sites.
+const EMBED = location.pathname.startsWith('/embed/sign/')
+if (EMBED) {
+  document.body.classList.add('embed')
+  const t = location.pathname.split('/')[3] || ''
+  if (!location.hash.startsWith('#/sign/')) history.replaceState(null, '', location.pathname + '#/sign/' + t)
+}
+function embedPost(type, data = {}) {
+  if (!EMBED || window.parent === window) return
+  const origins = (document.querySelector('meta[name="eds-embed-origins"]')?.content || '').split(' ').filter(Boolean)
+  for (const o of origins) { try { window.parent.postMessage({ source: 'easy-digital-signatures', type, ...data }, o) } catch {} }
+}
 
 const $ = (s, r = document) => r.querySelector(s)
 const $$ = (s, r = document) => [...r.querySelectorAll(s)]
@@ -1398,7 +1410,8 @@ async function signToken(token) {
   if (!token) return V.innerHTML = '<p>Missing signing link.</p>'
   const res = await fetch('/api/sign/' + token, { headers: { 'X-Device-Local': deviceLocal() } })
   const session = await res.json().catch(() => null)
-  if (!res.ok) return V.innerHTML = `<div class="card"><h2>${esc(session?.message || 'This link is not valid.')}</h2></div>`
+  if (!res.ok) { embedPost('eds.error', { message: session?.message || 'invalid' }); return V.innerHTML = `<div class="card"><h2>${esc(session?.message || 'This link is not valid.')}</h2></div>` }
+  embedPost('eds.loaded', { status: session.status })
   if (session.status === 'expired' || session.status === 'declined' || session.status === 'voided') {
     const why = session.me?.declineReason || session.document?.signers?.find(s => s.declined)?.declineReason
     return V.innerHTML = `<div class="card"><h2>This document is ${esc(session.status)}.</h2>${session.status === 'declined' && why ? `<p>${esc(why)}</p>` : ''}${handBack()}</div>`
@@ -1517,6 +1530,7 @@ async function signToken(token) {
       const j = await r.json()
       if (!r.ok) { $('#dgo').disabled = false; return toast(j.message || 'Could not decline') }
       closeModal()
+      embedPost('eds.declined', { documentId: session?.document?.id })
       V.innerHTML = `<div class="card"><h2>You declined this document.</h2><p>The sender has been emailed:</p><p class="note">${esc(j.reason || reason)}</p>${handBack()}</div>`
     }
     setTimeout(() => box.focus(), 0)
@@ -1544,7 +1558,8 @@ async function signToken(token) {
     if (!r.ok) return toast(j.message || 'Could not finish')
     if (j.status === 'completed') V.innerHTML = `<div class="card" style="text-align:center"><h2>Thanks, ${esc(s.name)}. Everyone has signed.</h2><p>A sealed PDF is on its way by email.</p><p><a class="btn p" href="/api/sign/${token}/download">Download the sealed PDF</a> <a class="btn" href="/api/sign/${token}/certificate">Certificate PDF</a></p>${signerCta(s, session)}${handBack('Hand the device back')}</div>`
     else V.innerHTML = `<div class="card" style="text-align:center"><h2>Thanks, ${esc(s.name)}.</h2><p>${s.role === 'in-person' ? 'Please hand this device back so the next person can sign, or so the sender can finish up.' : 'We’ll email the next recipient. You’ll get the sealed PDF when everyone is done.'}</p>${signerCta(s, session)}${handBack('Hand the device back')}</div>`
-    if (session.redirectUrl && s.role !== 'in-person' && /^https?:\/\//i.test(session.redirectUrl)) {
+    embedPost('eds.signed', { status: j.status, documentId: session.document?.id })
+    if (!EMBED && session.redirectUrl && s.role !== 'in-person' && /^https?:\/\//i.test(session.redirectUrl)) {
       let host = ''; try { host = new URL(session.redirectUrl).hostname } catch {}
       const box = V.querySelector('.card'); const go = () => location.assign(session.redirectUrl)
       if (box && host) { box.insertAdjacentHTML('beforeend', `<p class="note" role="status">Taking you to <b>${esc(host)}</b> in 5 seconds. <a href="${esc(session.redirectUrl)}" rel="noopener">Continue now</a></p>`); setTimeout(go, 5000) }
@@ -1802,6 +1817,7 @@ async function webhookDeliveries(id) {
 async function developer() {
   const keysRes = await api('/api/developer/keys')
   const hooksRes = await api('/api/developer/webhooks')
+  const embedOrigins = (await api('/api/developer/embed')).json?.origins || []
   const keys = keysRes.json?.keys || []
   const hooks = hooksRes.json?.webhooks || []
   const revealed = sessionStorage.getItem('eds_new_key')
@@ -1819,6 +1835,17 @@ async function developer() {
     ${hooks.length ? table(['URL', 'Events', 'Status', ''], hooks.map(h => `<tr><td>${esc(h.url)}</td><td>${esc((h.events || []).join(', '))}</td><td>${h.active ? (h.lastStatus ? h.lastStatus + (h.lastError ? ' · ' + esc(h.lastError) : '') : 'Waiting') : 'Off'}</td><td><a href="javascript:void 0" data-wt="${h.id}">Send test</a> · <a href="javascript:void 0" data-wd="${h.id}">Deliveries</a> · <a href="javascript:void 0" data-dh="${h.id}">Delete</a></td></tr>`)) : '<p class="note">No webhooks yet.</p>'}<p class="note">Failed deliveries are retried automatically for about 2 days (5 retries). Each request carries <span class="mono">X-EDS-Delivery</span> (use it to ignore duplicates), <span class="mono">X-EDS-Timestamp</span>, and <span class="mono">X-EDS-Signature-v2: t=TIMESTAMP,v1=HMAC</span>, where HMAC is SHA-256 of <span class="mono">TIMESTAMP.BODY</span> with your secret. Reject timestamps older than 5 minutes.</p>
     <label class="f" for="hurl">Endpoint URL</label><input id="hurl" placeholder="https://example.com/webhooks/eds" style="width:100%">
     <p style="margin-top:12px"><button class="p" id="hgo">Add webhook</button></p>
+  </div>
+  <div class="card"><h3>Embedded signing</h3><p class="note">Let signers sign inside your own website or app. Every signing link has an embed version (<span class="mono">embedUrl</span> in the API response). It only loads in a frame on the sites listed here.</p>
+    <label class="f" for="emo">Sites allowed to embed (one per line, up to 5)</label><textarea id="emo" rows="3" style="width:100%" placeholder="https://app.example.com">${esc(embedOrigins.join('\n'))}</textarea>
+    <p style="margin-top:8px"><button class="p" id="emgo">Save sites</button></p>
+    <pre style="white-space:pre-wrap;font-size:12px;background:#f8fafc;padding:12px;border-radius:8px">&lt;iframe src="EMBED_URL" style="width:100%;height:900px;border:0" title="Sign document"&gt;&lt;/iframe&gt;
+&lt;script&gt;
+window.addEventListener('message', e =&gt; {
+  if (e.origin !== 'https://easydigitalsignatures.com' || e.data?.source !== 'easy-digital-signatures') return
+  // e.data.type: 'eds.loaded' | 'eds.signed' (status 'waiting' or 'completed') | 'eds.declined' | 'eds.error'
+})
+&lt;/script&gt;</pre><p class="note">Signing events are also sent to your webhooks, so confirm completion on your server before you act on it.</p>
   </div>
   <div class="card"><h3>Send from a template</h3>
     <p class="note">POST <span class="mono">/api/v1/documents/send</span> with <span class="mono">Authorization: Bearer YOUR_KEY</span></p>
@@ -1851,6 +1878,11 @@ async function developer() {
     if (!r.ok) return toast(r.json?.message || 'Could not revoke')
     toast('Key revoked'); developer()
   })
+  $('#emgo').onclick = async () => {
+    const r = await api('/api/developer/embed', { method: 'PUT', body: { origins: $('#emo').value.split(/\s+/).filter(Boolean) } })
+    if (!r.ok) return toast(r.json?.message || 'Could not save')
+    $('#emo').value = r.json.origins.join('\n'); toast(r.json.origins.length ? 'Embedding allowed on ' + r.json.origins.length + ' site' + (r.json.origins.length === 1 ? '' : 's') : 'Embedding turned off')
+  }
   $('#hgo').onclick = async () => {
     const r = await api('/api/developer/webhooks', { method: 'POST', body: { url: $('#hurl').value } })
     if (!r.ok) return toast(r.json?.message || 'Could not add the webhook')

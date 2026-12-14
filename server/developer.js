@@ -145,6 +145,7 @@ export async function sendFromTemplate(ctx, user, body, device) {
     message: body.message != null ? String(body.message).slice(0, 2000) : created.message,
     idv: created.idv,
     folder: created.folder,
+    redirectUrl: body.redirectUrl,
     signers,
     fields: created.fields
   })
