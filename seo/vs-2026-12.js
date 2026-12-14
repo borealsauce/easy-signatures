@@ -5,7 +5,7 @@ import { PRICING_BLOCK, competitorTable, LEGAL_NOTE } from './shared-blocks.js'
 const card = inner => '<section class="card"><div class="prose">' + inner + '</div></section>'
 const wide = inner => '<section class="card">' + inner + '</section>'
 
-function vsPage({ slug, a, b, title, description, h1, lede, diffs, pickA, pickB, faqs }) {
+export function vsPage({ slug, a, b, title, description, h1, lede, diffs, pickA, pickB, faqs }) {
   return {
     path: '/' + slug, title, description, h1, lede, eyebrow: 'Compare', crumb: h1,
     breadcrumbs: [['Home', '/'], ['Compare', '/compare'], [h1, '/' + slug]],
