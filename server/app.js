@@ -531,6 +531,24 @@ export async function createApp(env = process.env) {
     pdf(res, await ownerCertificate(ctx, req.user, req.params.id), true)
   }))
 
+  app.post('/api/v1/documents/:id/void', apiAuth, asyncRoute(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    if (!/^[0-9a-f-]{36}$/i.test(String(req.params.id || ''))) return res.status(404).json({ error: 'not_found', message: 'Document not found.' })
+    const out = await voidDocument(ctx, req.user, req.params.id, req.body || {})
+    res.json({ ok: true, notified: out.notified, document: await apiDocumentStatus(ctx, req.user, req.params.id) })
+  }))
+
+  app.post('/api/v1/documents/:id/remind', apiAuth, asyncRoute(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    if (!/^[0-9a-f-]{36}$/i.test(String(req.params.id || ''))) return res.status(404).json({ error: 'not_found', message: 'Document not found.' })
+    const signerId = req.body?.signerId
+    if (signerId) {
+      if (!/^[0-9a-f-]{36}$/i.test(String(signerId))) throw fail(404, 'not_found', 'Recipient not found.')
+      return res.json(await remindSigner(ctx, req.user, req.params.id, String(signerId)))
+    }
+    res.json(await remind(ctx, req.user, req.params.id))
+  }))
+
   app.post('/api/v1/documents/send', apiAuth, asyncRoute(async (req, res) => {
     try {
       res.status(201).json(await sendFromTemplate(ctx, req.user, req.body || {}, req.device))

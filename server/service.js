@@ -2633,7 +2633,7 @@ export async function apiDocumentStatus(ctx, user, id) {
     verifyUrl: doc.status === 'completed' ? ctx.config.appUrl + '/verify/' + doc.id : null,
     sha256: doc.status === 'completed' ? { original: doc.original_sha256 || null, signedContent: doc.content_sha256 || null, completeFile: doc.final_sha256 || null } : null,
     signers: signers.map(s => ({
-      name: s.full_name, email: s.email, role: s.role, order: s.sort_index + 1,
+      id: s.id, name: s.full_name, email: s.email, role: s.role, order: s.sort_index + 1,
       status: s.role === 'cc' ? 'copied' : s.signed_at ? (s.role === 'approver' ? 'approved' : 'signed') : s.declined_at ? 'declined' : s.viewed_at ? 'viewed' : 'pending',
       viewedAt: iso(s.viewed_at), signedAt: iso(s.signed_at), declinedAt: iso(s.declined_at), declineReason: s.decline_reason || null
     }))
