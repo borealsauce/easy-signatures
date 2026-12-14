@@ -1674,6 +1674,8 @@ export async function completeDocument(ctx, id) {
     ])
     if (!paid.rows[0] && Number(ent.rows[0]?.credits || 0) === 0) ownerNote = `That was your free document. Your next ones are $1 each, or as little as 20¢ each in a 50-pack, with no subscription: <a href="${ctx.config.appUrl}/#/app">buy credits when you need them</a>.`
   } catch {}
+  const ownBrand = asJson(owner?.brand, {})
+  const signerNote = ownBrand.company || ownBrand.logo ? null : `Need to get your own documents signed? <a href="${ctx.config.appUrl}/?utm_source=completed_email&utm_medium=email#/signup">Try Easy Digital Signatures</a>. Your first document is free.`
   for (const [email, name] of recipients) {
     try {
       const sentId = await ctx.email.send({
@@ -1688,7 +1690,7 @@ That was your free document. Your next ones are $1 each, or as little as 20¢ ea
           button: 'Verify fingerprint',
           href: `${ctx.config.appUrl}/verify/${id}`,
           brand: brandOf(owner, ctx),
-          note: email === owner.email ? ownerNote : null
+          note: email === owner.email ? ownerNote : signerNote
         }),
         attachments: [{ filename, content: Buffer.from(sealed.bytes).toString('base64') }]
       }).then(sent => trackEmail(ctx, sent, { documentId: id, signerId: signers.find(x => x.email === email)?.id || null, email, kind: 'completed' }))

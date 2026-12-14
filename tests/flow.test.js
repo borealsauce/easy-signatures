@@ -192,7 +192,7 @@ test('end to end: free document, payment, and abuse checks', { timeout: 120000 }
   const completion = mailTo('ada@example.com', m => m.subject?.startsWith('Completed'))
   assert.ok(completion, 'owner receives the completed PDF email')
   assert.match(completion.text, /That was your free document/, 'owner with no purchases sees the next-credits note')
-  assert.doesNotMatch(mailTo('signer@example.com', m => m.subject?.startsWith('Completed')).text, /free document/, 'signers do not see it')
+  assert.doesNotMatch(mailTo('signer@example.com', m => m.subject?.startsWith('Completed')).text, /That was your free document/, 'signers do not see the owner note')
   assert.ok(mailTo('signer@example.com', m => m.subject?.startsWith('Completed')))
 
   const second = await draftFor(owner, 'Blair Chen')

@@ -16,6 +16,7 @@ export const FOOTER_GROUPS = [
     ['/bulk-send-documents-for-signature', 'Bulk send'],
     ['/e-signature-templates', 'Templates and signing links'],
     ['/free-tools', 'All free tools'],
+    ['/free-templates', 'Free templates'],
     ['/split-pdf', 'Split PDF'],
     ['/rotate-pdf', 'Rotate PDF'],
     ['/signature-generator', 'Free signature generator'],

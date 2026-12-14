@@ -1241,6 +1241,12 @@ async function resumeBuy() {
   try { const { kind, documentId } = JSON.parse(raw); await buy(kind, documentId) } catch { toast('Checkout could not start') }
 }
 
+// Signers who finish remotely see one small line about sending their own (hidden for white-labeled senders and in-person signing).
+function signerCta(s, session) {
+  if (s?.role === 'in-person' || session?.brand?.logoUrl) return ''
+  return '<p class="note" style="margin-top:18px">Need to get your own documents signed? <a href="/?utm_source=signer&utm_medium=app#/signup" data-cta="signer-cta" onclick="try{window.edsTrack&&window.edsTrack(\'cta_click\',{cta:\'signer-cta\'})}catch(e){}">Try Easy Digital Signatures</a>. Your first document is free.</p>'
+}
+
 function handBack(label = 'Hand the device back') {
   const id = sessionStorage.getItem('eds_handoff')
   if (!id) return ''
@@ -1365,8 +1371,8 @@ async function signToken(token) {
     const r = await fetch('/api/sign/' + token + '/finish', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Device-Local': deviceLocal() }, body: JSON.stringify({ consent: true, consentVersion: session.consentVersion, accessCode: $('#acode')?.value || '', name: s.name, fields: d.fields.filter(f => f.signer === s.id).map(f => ({ id: f.id, value: f.value })) }) })
     const j = await r.json()
     if (!r.ok) return toast(j.message || 'Could not finish')
-    if (j.status === 'completed') V.innerHTML = `<div class="card" style="text-align:center"><h2>Thanks, ${esc(s.name)}. Everyone has signed.</h2><p>A sealed PDF is on its way by email.</p><p><a class="btn p" href="/api/sign/${token}/download">Download the sealed PDF</a></p>${handBack('Hand the device back')}</div>`
-    else V.innerHTML = `<div class="card" style="text-align:center"><h2>Thanks, ${esc(s.name)}.</h2><p>${s.role === 'in-person' ? 'Please hand this device back so the next person can sign, or so the sender can finish up.' : 'We’ll email the next recipient. You’ll get the sealed PDF when everyone is done.'}</p>${handBack('Hand the device back')}</div>`
+    if (j.status === 'completed') V.innerHTML = `<div class="card" style="text-align:center"><h2>Thanks, ${esc(s.name)}. Everyone has signed.</h2><p>A sealed PDF is on its way by email.</p><p><a class="btn p" href="/api/sign/${token}/download">Download the sealed PDF</a></p>${signerCta(s, session)}${handBack('Hand the device back')}</div>`
+    else V.innerHTML = `<div class="card" style="text-align:center"><h2>Thanks, ${esc(s.name)}.</h2><p>${s.role === 'in-person' ? 'Please hand this device back so the next person can sign, or so the sender can finish up.' : 'We’ll email the next recipient. You’ll get the sealed PDF when everyone is done.'}</p>${signerCta(s, session)}${handBack('Hand the device back')}</div>`
   }
 }
 

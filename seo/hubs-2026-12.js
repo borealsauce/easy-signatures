@@ -1,6 +1,7 @@
 import { APP_LD, SITE, checklist } from './layout.js'
 import { PRICING_BLOCK } from './shared-blocks.js'
 import { GEN_TEMPLATE_LIST } from './gen-template-list.js'
+import { RE_TEMPLATE_LIST } from './re-template-list.js'
 
 // Hubs (2026-12-14): /compare lists every alternative page; /free-tools lists every free tool.
 // Vendor facts below were read on each vendor's public pricing page on the date in the "Checked" column.
@@ -71,7 +72,7 @@ export const HUB_PAGES = [
     jsonld: [APP_LD, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free PDF and signature tools', itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[1], url: SITE + t[0] })) }],
     body: [
       wide('<h2>Tools</h2>' + tbl(['Tool', 'What it does', 'Account needed'], [['Send for e-signature', 'Upload a PDF, place fields, email each signer a secure link. First document free, then $1.', '<a href="/#/signup" data-cta="tools-hub-signup">Free account</a>'], ...TOOLS.map(t => [a(t[0], t[1]), t[2], 'No'])])),
-      wide('<h2>Free templates</h2>' + tbl(['Template', 'What it covers', 'Download'], [['Real estate and rental templates', 'Disclosure acknowledgment, listing and addendum shells, lease renewal, pet addendum', a('/real-estate-templates', 'See all')], ...GEN_TEMPLATE_LIST.map(t => [t.title, t.blurb, '<a href="/templates/' + t.file + '" download data-cta="gen-template">PDF</a>'])])),
+      wide('<h2>Free templates</h2>' + tbl(['Template', 'What it covers', 'Download'], [['All templates', 'Every free template in one sortable list', a('/free-templates', 'See all')], ['Real estate and rental templates', 'Disclosure acknowledgment, listing and addendum shells, lease renewal, pet addendum', a('/real-estate-templates', 'See all')], ...GEN_TEMPLATE_LIST.map(t => [t.title, t.blurb, '<a href="/templates/' + t.file + '" download data-cta="gen-template">PDF</a>'])])),
       card('<h2>Why these are free</h2><p>They run in your browser with open-source PDF libraries, so they cost us almost nothing to offer. We charge only when you ask other people to sign: that needs secure links, email delivery, and an audit certificate.</p>' + checklist(['Nothing is uploaded to our servers.', 'No watermark on downloads.', 'Works on phones, tablets, Macs, PCs, and Chromebooks.'])),
       card('<h2>When others need to sign</h2>' + PRICING_BLOCK)
     ].join('\n'),
@@ -84,11 +85,32 @@ export const HUB_PAGES = [
   }
 ]
 
+export const TEMPLATES_HUB = {
+  path: '/free-templates', eyebrow: 'Free templates', crumb: 'Free templates',
+  title: 'Free Contract and Form Templates to E-Sign (PDF, No Sign-Up)',
+  description: 'Free blank PDF templates: change order, bill of sale, photo release, service agreement, handbook acknowledgment, lease renewal, pet addendum, and real estate shells.',
+  h1: 'Free templates you can download or e-sign',
+  lede: 'Blank, plain-English starting points. Download the PDF with no account, fill in the blanks, then sign it yourself or send it for signature.',
+  jsonld: [APP_LD, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free document templates', itemListElement: [...GEN_TEMPLATE_LIST, ...RE_TEMPLATE_LIST].map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.title, url: SITE + '/templates/' + t.file })) }],
+  body: [
+    wide('<h2>All templates</h2>' + tbl(['Template', 'Category', 'What it covers', 'Download'], [['Your own document', 'Any', 'Upload any PDF or Word file and place fields', '<a href="/#/signup" data-cta="templates-hub-signup">Send for signature</a>'], ...GEN_TEMPLATE_LIST.map(t => [t.title, ({ 'change-order-form.pdf': 'Contractors', 'employee-handbook-acknowledgment.pdf': 'HR', 'bill-of-sale.pdf': 'Sales', 'photo-release-form.pdf': 'Photography', 'simple-service-agreement.pdf': 'Small business' })[t.file] || 'General', t.blurb, '<a href="/templates/' + t.file + '" download data-cta="gen-template">PDF</a>']), ...RE_TEMPLATE_LIST.map(t => [t.title, /lease|pet/.test(t.file) ? 'Rentals' : 'Real estate', t.blurb, '<a href="/templates/' + t.file + '" download data-cta="re-template">PDF</a>'])])),
+    card('<h2>How to use a template</h2><ol class="steps"><li>Download the PDF and fill in the blanks, or upload it to Easy Digital Signatures and add text fields for the other party.</li><li>Place signature, initials, and date fields for each signer.</li><li>Send. Each signer gets a secure link and signs on any device; everyone gets the sealed PDF with an audit certificate.</li></ol><p>Signing it yourself only? Use the free <a href="/sign-pdf-online">PDF signer</a>. Need a fillable version? Try <a href="/fill-pdf-online">fill PDF online</a>.</p>'),
+    card('<h2>Before you rely on one</h2><p>These are general templates, not legal advice and not state or association forms. Rules vary by state and situation, so have a qualified professional review a template before you use it for something important.</p>'),
+    card('<h2>When others need to sign</h2>' + PRICING_BLOCK)
+  ].join('\n'),
+  faqs: [
+    ['Are the templates free?', 'Yes. Download any PDF with no account and no watermark.'],
+    ['Can I edit the templates?', 'Fill in the blanks by hand, with the free PDF signer, or by adding text fields when you send it for signature.'],
+    ['Are these state-approved forms?', 'No. They are general starting points. Some situations, like vehicle sales or real estate purchases, may require official state or association forms.'],
+    ['How much does it cost to send one for signature?', 'Your first document is free, then $1 each, 10 for $5, or 50 for $10.']
+  ]
+}
+
 // Related-pages clusters. Each page shows up to 6 others from its cluster.
 export const CLUSTERS = [
   ['Compare', p => /alternative|best-free|^\/compare$|docusign-vs|docusign-pricing|e-signature-pricing|pay-per-document|cost-comparison|free-electronic-signature|sign-document-online-free/.test(p)],
   ['E-signature law', p => /laws-by-state|are-electronic-signatures-legal|notarization-vs|vs-digital-signature/.test(p)],
-  ['Free tools', p => /^\/(sign-pdf-online|fill-pdf-online|merge-pdf|make-pdf-signable|signature-generator|transparent-signature-png|esignature-cost-calculator|free-tools|split-pdf|rotate-pdf)$/.test(p)],
+  ['Free tools', p => /^\/(free-templates|sign-pdf-online|fill-pdf-online|merge-pdf|make-pdf-signable|signature-generator|transparent-signature-png|esignature-cost-calculator|free-tools|split-pdf|rotate-pdf)$/.test(p)],
   ['Real estate', p => /real-estate|realtor|leases|rental|landlord/.test(p)],
   ['How-to guides', p => /^\/(sign-pdf-on-|blog\/how-|sign-contract-online|add-initials|multiple-signatures|sign-google-doc|sign-word|sign-pdf-without|get-document-signed|fill-and-sign|send-document)/.test(p)],
   ['Use cases', p => /e-signature-for-|-e-signature$|^\/(contractors|hr-onboarding|nda|bulk-send-documents-for-signature|e-signature-templates)$/.test(p)]
