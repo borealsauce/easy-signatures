@@ -110,6 +110,7 @@ function mapSigner(row, secret, reveal) {
     viewed: !!row.viewed_at,
     declined: !!row.declined_at,
     declineReason: row.decline_reason || null,
+    privateMessage: reveal ? (row.private_message || '') : undefined,
     token: reveal && row.token ? unseal(row.token, secret) : undefined,
     signIp: row.sign_ip || null,
     signUa: row.sign_ua || null,
@@ -185,7 +186,8 @@ function cleanSigners(list) {
     name: String(s.name || s.full_name || '').slice(0, 120),
     email: String(s.email || '').trim().toLowerCase().slice(0, 200),
     role: ROLES.includes(s.role) ? s.role : 'signer',
-    color: /^#[0-9a-fA-F]{6}$/.test(s.color || '') ? s.color : COLORS[i % COLORS.length]
+    color: /^#[0-9a-fA-F]{6}$/.test(s.color || '') ? s.color : COLORS[i % COLORS.length],
+    privateMessage: String(s.privateMessage || '').replace(/\r/g, '').trim().slice(0, 1000)
   }))
 }
 
@@ -237,9 +239,9 @@ async function insertSigners(q, documentId, signers) {
   for (let i = 0; i < signers.length; i++) {
     const s = signers[i]
     await q(
-      `insert into signers (id, document_id, full_name, email, role, color, sort_index)
-       values ($1,$2,$3,$4,$5,$6,$7)`,
-      [s.id, documentId, s.name, s.email, s.role, s.color, i]
+      `insert into signers (id, document_id, full_name, email, role, color, sort_index, private_message)
+       values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [s.id, documentId, s.name, s.email, s.role, s.color, i, s.privateMessage || null]
     )
   }
 }
@@ -1044,7 +1046,7 @@ export async function instantiateTemplate(ctx, user, templateId) {
   const template = await loadAccessibleTemplate(ctx.db.query.bind(ctx.db), user.id, templateId)
   const old = await loadSigners(ctx.db.query.bind(ctx.db), templateId)
   const bytes = await ctx.storage.get(template.original_path)
-  const next = cleanSigners(old.map(s => ({ name: s.full_name, email: '', role: s.role, color: s.color })))
+  const next = cleanSigners(old.map(s => ({ name: s.full_name, email: '', role: s.role, color: s.color, privateMessage: s.private_message })))
   const created = await storeNewDoc(ctx, user, {
     name: template.name,
     template: false,
@@ -1075,7 +1077,7 @@ export async function copyAsTemplate(ctx, user, id, name) {
   const nextSigners = kept.map(s => {
     const nid = crypto.randomUUID()
     idMap.set(s.id, nid)
-    return { id: nid, name: s.full_name, email: '', role: s.role, color: s.color }
+    return { id: nid, name: s.full_name, email: '', role: s.role, color: s.color, privateMessage: s.private_message }
   })
   const created = await storeNewDoc(ctx, user, {
     name: String(name || doc.name).slice(0, 160),
@@ -1182,12 +1184,12 @@ async function emailSigner(ctx, user, doc, signer, token, accessCode, { reminder
   const sent = await ctx.email.send({
     to: signer.email,
     subject: reminder ? `Reminder: “${doc.name}” is waiting for your ${signer.role === 'approver' ? 'review' : 'signature'}` : `${brandOf(user, ctx).company} sent you “${doc.name}” to ${signer.role === 'approver' ? 'review' : 'sign'}`,
-    text: `${hi}${reminder ? 'reminder: ' : ''}${user.full_name} asked you to ${signer.role === 'approver' ? 'review' : 'sign'} ${doc.name}. ${href}${accessCode ? ' Access code: ' + accessCode : ''}`,
+    text: `${hi}${reminder ? 'reminder: ' : ''}${user.full_name} asked you to ${signer.role === 'approver' ? 'review' : 'sign'} ${doc.name}.${signer.private_message ? ' Private note for you: ' + signer.private_message : ''} ${href}${accessCode ? ' Access code: ' + accessCode : ''}`,
     html: htmlEmail({
       title: reminder ? `Reminder: ${doc.name}` : doc.name,
       intro: reminder
-        ? `${esc(hi)}${esc(user.full_name)} is still waiting for your signature on <b>${esc(doc.name)}</b>. It only takes a minute.<br><br>${esc(doc.message || '')}`
-        : `${esc(hi)}${esc(user.full_name)} asked you to ${signer.role === 'approver' ? 'review and approve' : 'review and sign'} this document.<br><br>${esc(doc.message || '')}`,
+        ? `${esc(hi)}${esc(user.full_name)} is still waiting for your signature on <b>${esc(doc.name)}</b>. It only takes a minute.<br><br>${esc(doc.message || '')}` + (signer.private_message ? `<br><br><b>Private note for you:</b><br>${esc(signer.private_message).replace(/\n/g, '<br>')}` : '')
+        : `${esc(hi)}${esc(user.full_name)} asked you to ${signer.role === 'approver' ? 'review and approve' : 'review and sign'} this document.<br><br>${esc(doc.message || '')}` + (signer.private_message ? `<br><br><span style="display:block;border-left:3px solid #94a3b8;padding:6px 10px;background:#f8fafc"><b>Private note for you from ${esc(user.full_name)}:</b><br>${esc(signer.private_message).replace(/\n/g, '<br>')}</span>` : ''),
       button: signer.role === 'approver' ? 'Review document' : 'Review and sign',
       href,
       note,
@@ -1453,6 +1455,7 @@ export async function signSession(ctx, token, device, { markView }) {
     consentVersion: CONSENT_VERSION,
     accessCodeRequired: !!fresh.idv && !me.signed_at,
     redirectUrl: fresh.redirect_url || null,
+    privateMessage: me.private_message || '',
     me: mapSigner(me, ctx.config.jwtSecret, false),
     document: mapped,
     brand: brandOf(owner, ctx)
@@ -1792,8 +1795,8 @@ async function cloneFromTemplate(ctx, template, { name, email, fields: merge = n
     name: (template.name + ' — ' + name).slice(0, 160),
     template: false,
     signers: keep.map(s => s.id === variable.id
-      ? { id: idMap.get(s.id), name, email, role: s.role, color: s.color }
-      : { id: idMap.get(s.id), name: s.full_name, email: s.email, role: s.role, color: s.color }),
+      ? { id: idMap.get(s.id), name, email, role: s.role, color: s.color, privateMessage: s.private_message }
+      : { id: idMap.get(s.id), name: s.full_name, email: s.email, role: s.role, color: s.color, privateMessage: s.private_message }),
     bytes,
     folder: template.folder,
     teamId: template.team_id || null
@@ -2486,7 +2489,7 @@ export async function duplicateDocument(ctx, user, id) {
   const nextSigners = signers.map(s => {
     const nid = crypto.randomUUID()
     idMap.set(s.id, nid)
-    return { id: nid, name: s.full_name, email: s.email || '', role: s.role, color: s.color }
+    return { id: nid, name: s.full_name, email: s.email || '', role: s.role, color: s.color, privateMessage: s.private_message }
   })
   const created = await storeNewDoc(ctx, user, { name: (doc.name + ' (copy)').slice(0, 160), template: !!doc.is_template, signers: nextSigners, bytes, folder: doc.folder })
   const fields = decryptAllFields(asJson(doc.fields, []), ctx.config.jwtSecret).map(f => {
@@ -2517,4 +2520,63 @@ export async function extendExpiry(ctx, user, id, days) {
   const when = new Date(end).toISOString().slice(0, 10)
   await audit(ctx.db.query.bind(ctx.db), id, { type: 'Expiry changed from ' + doc.expires_days + ' to ' + n + ' days after sending (expires ' + when + ' UTC)', actor: user.full_name, email: user.email })
   return { ok: true, expiresDays: n, document: await getOwned(ctx, user, id) }
+}
+
+// ---- Remind one chosen signer ----
+export async function remindSigner(ctx, user, id, signerId) {
+  const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
+  if (!['sent', 'waiting'].includes(doc.status)) throw fail(409, 'status', 'This document is not waiting for signatures.')
+  const signers = await loadSigners(ctx.db.query.bind(ctx.db), id)
+  const s = signers.find(x => x.id === signerId)
+  if (!s) throw fail(404, 'not_found', 'Recipient not found.')
+  if (s.role === 'cc') throw fail(400, 'role', 'Copied recipients don’t sign, so there’s nothing to remind them about.')
+  if (s.signed_at) throw fail(409, 'done', s.full_name + ' has already ' + (s.role === 'approver' ? 'approved' : 'signed') + '.')
+  if (s.declined_at) throw fail(409, 'declined', s.full_name + ' declined this document.')
+  if (waitingFor(doc, signers, s)) throw fail(409, 'not_turn', 'It isn’t ' + s.full_name + '’s turn yet. They’ll get an email when it is.')
+  if (!s.email) throw fail(400, 'no_email', s.full_name + ' has no email address. Open their signing link and hand them the device instead.')
+  if (!s.token) throw fail(409, 'no_link', 'This recipient has no active signing link.')
+  if (!await allow(ctx.db, 'remind1:' + s.id, { limit: 1, windowMs: 24 * 3600 * 1000 })) throw fail(429, 'reminded_recently', 'You already reminded ' + s.full_name + ' in the last 24 hours.')
+  let access = null
+  if (doc.idv) {
+    access = String(Math.floor(100000 + Math.random() * 900000))
+    await ctx.db.query(`update signers set access_code_hash=$2 where id=$1`, [s.id, hashSecret(access, ctx.config.jwtSecret)])
+  }
+  const token = unseal(s.token, ctx.config.jwtSecret)
+  let messageId
+  try {
+    messageId = await emailSigner(ctx, user, doc, { ...s, name: s.full_name }, token, access, { reminder: true })
+  } catch (err) {
+    await audit(ctx.db.query.bind(ctx.db), id, { type: 'Email failed', actor: 'System', meta: { error: String(err.message || err).slice(0, 200), email: s.email } })
+    throw fail(502, 'email', 'The reminder email could not be sent. Try again later.')
+  }
+  await audit(ctx.db.query.bind(ctx.db), id, { type: 'Reminder sent to ' + s.full_name, actor: user.full_name, email: s.email, signerId: s.id, meta: messageId ? { messageId, provider: 'Resend' } : null })
+  return { ok: true, reminded: 1, name: s.full_name }
+}
+
+// ---- API: document status ----
+export async function apiDocumentStatus(ctx, user, id) {
+  if (!/^[0-9a-f-]{36}$/i.test(String(id || ''))) throw fail(404, 'not_found', 'Document not found.')
+  const doc = await ownDoc(ctx.db.query.bind(ctx.db), user.id, id)
+  if (doc.is_template) throw fail(404, 'not_found', 'Document not found.')
+  const signers = await loadSigners(ctx.db.query.bind(ctx.db), id)
+  const expiresAt = doc.sent_at ? new Date(new Date(doc.sent_at).getTime() + Number(doc.expires_days) * 864e5).toISOString() : null
+  return {
+    id: doc.id,
+    name: doc.name,
+    status: doc.status,
+    ordered: !!doc.ordered_sign,
+    created: iso(doc.created_at),
+    scheduledAt: iso(doc.scheduled_at),
+    sent: iso(doc.sent_at),
+    expiresAt,
+    completed: iso(doc.completed_at),
+    contentDeleted: !!doc.content_deleted_at,
+    verifyUrl: doc.status === 'completed' ? ctx.config.appUrl + '/verify/' + doc.id : null,
+    sha256: doc.status === 'completed' ? { original: doc.original_sha256 || null, signedContent: doc.content_sha256 || null, completeFile: doc.final_sha256 || null } : null,
+    signers: signers.map(s => ({
+      name: s.full_name, email: s.email, role: s.role, order: s.sort_index + 1,
+      status: s.role === 'cc' ? 'copied' : s.signed_at ? (s.role === 'approver' ? 'approved' : 'signed') : s.declined_at ? 'declined' : s.viewed_at ? 'viewed' : 'pending',
+      viewedAt: iso(s.viewed_at), signedAt: iso(s.signed_at), declinedAt: iso(s.declined_at), declineReason: s.decline_reason || null
+    }))
+  }
 }

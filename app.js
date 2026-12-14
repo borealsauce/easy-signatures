@@ -145,7 +145,7 @@ const doc = id => S.docs.find(d => d.id === id) || S.templates.find(d => d.id ==
 function payload(d) {
   return {
     name: d.name, folder: d.folder, ordered: !!d.ordered, expiresDays: d.expiresDays, remindDays: d.remindDays,
-    message: d.message, idv: !!d.idv, redirectUrl: d.redirectUrl || '', signers: d.signers.map(s => ({ id: s.id, name: s.name, email: s.email, role: s.role, color: s.color })),
+    message: d.message, idv: !!d.idv, redirectUrl: d.redirectUrl || '', signers: d.signers.map(s => ({ id: s.id, name: s.name, email: s.email, role: s.role, color: s.color, privateMessage: s.privateMessage || '' })),
     fields: d.fields
   }
 }
@@ -614,7 +614,11 @@ async function remind(id) {
   toast(r.ok ? (r.json.reminded ? `Signing link resent to ${r.json.reminded} signer${r.json.reminded === 1 ? '' : 's'}` : 'No one is waiting to sign') : (r.json?.message || 'Could not resend'))
   if (r.ok) { await hydrate(); route() }
 }
-function timeline(id) { const d = doc(id); modal(`<h3>${esc(d.name)}</h3><div class="tl">${d.events.map(e => `<div><b>${esc(e.t)}</b><br><small>${fmt(e.ts)} · ${esc(e.who || '')}${e.ip ? ' · ' + esc(e.ip) : ''}</small></div>`).join('') || '<p>No activity yet.</p>'}</div><p><button onclick="closeModal()">Close</button></p>`) }
+function timeline(id) {
+  const d = doc(id)
+  const pend = ['sent', 'waiting'].includes(d.status) ? d.signers.filter(x => x.role !== 'cc' && !x.done && !x.declined) : []
+  const remindRows = pend.length ? `<h4>Recipients still to sign</h4>` + pend.map(x => `<p style="font-size:13px;margin:4px 0"><b>${esc(x.name)}</b> ${esc(x.email || '')} · ${x.email ? `<a href="javascript:remindOne('${d.id}','${x.id}')">Send reminder</a>` : '<span class="note">no email</span>'}</p>`).join('') : ''
+  modal(`<h3>${esc(d.name)}</h3>` + remindRows + `<div class="tl"><div class="tl">${d.events.map(e => `<div><b>${esc(e.t)}</b><br><small>${fmt(e.ts)} · ${esc(e.who || '')}${e.ip ? ' · ' + esc(e.ip) : ''}</small></div>`).join('') || '<p>No activity yet.</p>'}</div><p><button onclick="closeModal()">Close</button></p>`) }
 function fixRecipient(id) {
   const d = doc(id); if (!d) return
   const open = d.signers.filter(s => !s.done && !s.declined)
@@ -691,6 +695,11 @@ function auditCsv(id) {
   const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' })
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob)
   a.download = String(d.name || 'document').replace(/[^\w\-]+/g, '_') + '_audit_trail.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+async function remindOne(id, signerId) {
+  const r = await api('/api/documents/' + id + '/signers/' + signerId + '/remind', { method: 'POST' })
+  toast(r.ok ? 'Reminder sent to ' + r.json.name : (r.json?.message || 'Could not send the reminder'))
+  if (r.ok) { await hydrate(); closeModal() }
 }
 async function duplicateDoc(id) {
   const r = await api('/api/documents/' + id + '/duplicate', { method: 'POST' })
@@ -1215,12 +1224,13 @@ async function editor(id) {
   ${locked && d.signers.some(s => s.token) ? `<h4>Signing links</h4>${d.signers.filter(s => s.token).map(s => `<p style="font-size:12px"><b>${esc(s.name)}</b> ${s.role === 'in-person' ? '<span class="note">(in person)</span>' : ''}<br><a href="#/${s.role === 'in-person' ? 'inperson/' + d.id : 'sign/' + s.token}">${s.role === 'in-person' ? 'Hand this device' : 'Open link'}</a></p>`).join('')}` : ''}</div></div>`
   window.addSigner = () => { d.signers.push({ id: uid(), name: 'Signer ' + (d.signers.length + 1), email: '', role: 'signer', color: COLORS[d.signers.length % 6], done: false }); save(); drawS() }
   const drawS = () => {
-    $('#sg').innerHTML = d.signers.map((s, i) => `<div style="border:1px solid ${s.id === cur ? s.color : 'var(--line)'};border-radius:8px;padding:6px;margin-bottom:6px" data-s="${s.id}"><div class="signer"><span class="rav sm" style="background:${s.color}">${esc(s.name.trim() ? initialsOf(s.name) : '?')}</span><b style="font-size:12px">${d.ordered ? i + 1 + '.' : ''}</b><input value="${esc(s.name)}" data-k="name" placeholder="${d.tpl ? 'Role name' : 'Full name'}" ${locked ? 'disabled' : ''}>${i > 0 && !locked ? `<span style="cursor:pointer" data-up="${i}">↑</span><span style="cursor:pointer" data-del="${i}">✕</span>` : ''}</div><div class="signer"><input value="${esc(s.email || '')}" data-k="email" placeholder="${s.role === 'in-person' ? 'Email optional' : 'email@example.com'}" ${locked ? 'disabled' : ''}><div class="role-dd"><button type="button" class="role-dd-btn" data-k="role" data-role="${s.role}" ${locked ? 'disabled' : ''} aria-haspopup="listbox" aria-expanded="false" title="${esc((ROLE_LABELS.find(o => o.value === s.role) || ROLE_OPTIONS[0]).hint)}">${esc(roleLabel(s.role))}<span class="caret">▾</span></button></div></div>${s.role === 'in-person' ? '<p class="note">No email needed — you’ll hand them this device after you send.</p>' : s.role === 'approver' ? '<p class="note">Approves or declines with a reason. No signature fields needed.</p>' : s.role === 'cc' ? '<p class="note">Gets a copy of the finished document. They don’t sign.</p>' : ''}${d.tpl || s.role === 'cc' || s.role === 'approver' ? '' : `<div class="asig"><img data-ps="sig" src="${s.name.trim() ? typedSig(s.name) : ''}"><img data-ps="ini" src="${s.name.trim() ? typedSig(initialsOf(s.name)) : ''}"><small data-ps="txt">${s.name.trim() ? initialsOf(s.name) : ''}</small></div>`}</div>`).join('')
+    $('#sg').innerHTML = d.signers.map((s, i) => `<div style="border:1px solid ${s.id === cur ? s.color : 'var(--line)'};border-radius:8px;padding:6px;margin-bottom:6px" data-s="${s.id}"><div class="signer"><span class="rav sm" style="background:${s.color}">${esc(s.name.trim() ? initialsOf(s.name) : '?')}</span><b style="font-size:12px">${d.ordered ? i + 1 + '.' : ''}</b><input value="${esc(s.name)}" data-k="name" placeholder="${d.tpl ? 'Role name' : 'Full name'}" ${locked ? 'disabled' : ''}>${i > 0 && !locked ? `<span style="cursor:pointer" data-up="${i}">↑</span><span style="cursor:pointer" data-del="${i}">✕</span>` : ''}</div><div class="signer"><input value="${esc(s.email || '')}" data-k="email" placeholder="${s.role === 'in-person' ? 'Email optional' : 'email@example.com'}" ${locked ? 'disabled' : ''}><div class="role-dd"><button type="button" class="role-dd-btn" data-k="role" data-role="${s.role}" ${locked ? 'disabled' : ''} aria-haspopup="listbox" aria-expanded="false" title="${esc((ROLE_LABELS.find(o => o.value === s.role) || ROLE_OPTIONS[0]).hint)}">${esc(roleLabel(s.role))}<span class="caret">▾</span></button></div></div>${s.role === 'in-person' ? '<p class="note">No email needed — you’ll hand them this device after you send.</p>' : s.role === 'approver' ? '<p class="note">Approves or declines with a reason. No signature fields needed.</p>' : s.role === 'cc' ? '<p class="note">Gets a copy of the finished document. They don’t sign.</p>' : ''}${!locked && !d.tpl && s.role !== 'cc' && s.role !== 'in-person' ? `<details class="pm" ${s.privateMessage ? 'open' : ''}><summary style="font-size:12px;cursor:pointer">Private note${s.privateMessage ? '' : ' (optional)'}</summary><textarea data-k="privateMessage" rows="2" maxlength="1000" aria-label="Private note for ${esc(s.name || 'this recipient')}, only they see it" placeholder="Only ${esc(s.name || 'this recipient')} sees this, in their email and on their signing page" style="width:100%;font-size:12px">${esc(s.privateMessage || '')}</textarea></details>` : ''}${d.tpl || s.role === 'cc' || s.role === 'approver' ? '' : `<div class="asig"><img data-ps="sig" src="${s.name.trim() ? typedSig(s.name) : ''}"><img data-ps="ini" src="${s.name.trim() ? typedSig(initialsOf(s.name)) : ''}"><small data-ps="txt">${s.name.trim() ? initialsOf(s.name) : ''}</small></div>`}</div>`).join('')
     $$('[data-s]').forEach(el => {
       el.onclick = e => { if (e.target.closest('input,select,button,.role-dd')) return; cur = el.dataset.s; drawS(); if (typeof drawPanel === 'function') drawPanel() }
       const nm = $('[data-k=name]', el)
       if (nm) nm.oninput = () => { const v = nm.value.trim(), a = $('[data-ps=sig]', el); if (!a) return; a.src = v ? typedSig(v) : ''; $('[data-ps=ini]', el).src = v ? typedSig(initialsOf(v)) : ''; $('[data-ps=txt]', el).textContent = v ? initialsOf(v) : '' }
       $$('input[data-k]', el).forEach(inp => inp.onchange = () => { const s = sigOf(d, el.dataset.s); s[inp.dataset.k] = inp.value; save(); drawF() })
+      $$('textarea[data-k]', el).forEach(inp => inp.onchange = () => { const s = sigOf(d, el.dataset.s); s[inp.dataset.k] = inp.value.trim().slice(0, 1000); save() })
       const roleBtn = $('[data-k=role]', el)
       if (roleBtn && !roleBtn.disabled) roleBtn.onclick = e => {
         e.preventDefault(); e.stopPropagation()
@@ -1513,7 +1523,7 @@ async function signToken(token) {
   const approver = s.role === 'approver'
   const brand = session.brand || {}
   V.innerHTML = `<div class="signbar" style="border-top:4px solid ${esc(brand.color || 'var(--brand2)')}">${brand.logoUrl ? `<img src="${esc(brand.logoUrl)}" alt="" style="height:28px;max-width:140px;object-fit:contain">` : ''}<b>${esc(brand.company ? brand.company + ' · ' : '')}${esc(d.name)}</b><span>· ${esc(s.name)}${s.role === 'in-person' ? ' · signing in person' : ''}</span><span class="sp"></span><span id="prog" aria-live="polite"></span>${approver ? '' : '<button id="nx" style="background:var(--acc)">Next field</button>'}<button id="fin" class="p" style="background:var(--brand)">${approver ? 'Approve' : 'Finish'}</button><button id="dec" style="background:#fee2e2">Decline</button>${approver || s.role === 'in-person' ? '' : '<button id="rea" title="Not the right person? Send it to someone else">Assign to someone else</button>'}<button id="cm">Comments (${d.comments.length})</button></div>
-  <div class="card" id="consent" style="margin-bottom:12px">${session.accessCodeRequired ? `<label class="f" for="acode">Access code from your email</label><input id="acode" maxlength="6" style="max-width:160px;letter-spacing:3px">` : ''}<label class="row"><input type="checkbox" id="ok"> <span>${esc(session.consentText).replace('Terms of Use', '<a href="/terms" target="_blank" rel="noopener">Terms of Use</a>')} <small class="note">(consent version ${esc(session.consentVersion || '')})</small></span></label><p class="note" style="margin:8px 0 0">When you click ${approver ? 'Approve' : 'Finish'}, your ${approver ? 'approval' : 'signature'}, name, email, IP address, browser, and the time are recorded in the document’s audit trail.</p></div><div class="pages" id="pages"></div>`
+  ${session.privateMessage && !s.done ? `<div class="card pnote" role="note" style="margin-bottom:12px;border-left:4px solid ${esc(brand.color || 'var(--brand2)')}"><b>Private note for you from ${esc(brand.company || 'the sender')}</b><p style="white-space:pre-wrap;margin:6px 0 0">${esc(session.privateMessage)}</p></div>` : ''}<div class="card" id="consent" style="margin-bottom:12px">${session.accessCodeRequired ? `<label class="f" for="acode">Access code from your email</label><input id="acode" maxlength="6" style="max-width:160px;letter-spacing:3px">` : ''}<label class="row"><input type="checkbox" id="ok"> <span>${esc(session.consentText).replace('Terms of Use', '<a href="/terms" target="_blank" rel="noopener">Terms of Use</a>')} <small class="note">(consent version ${esc(session.consentVersion || '')})</small></span></label><p class="note" style="margin:8px 0 0">When you click ${approver ? 'Approve' : 'Finish'}, your ${approver ? 'approval' : 'signature'}, name, email, IP address, browser, and the time are recorded in the document’s audit trail.</p></div><div class="pages" id="pages"></div>`
   await renderPages($('#pages'), d)
   const mine = () => d.fields.filter(f => f.signer === s.id && visible(d.fields, f) && f.type !== 'formula')
   let refocusId = null
@@ -2135,7 +2145,7 @@ function settings() {
   $('#portal').onclick = async () => { const r = await api('/api/billing/portal', { method: 'POST' }); if (r.json?.url) location.href = r.json.url; else toast(r.json?.message || 'Receipts appear after your first purchase.') }
 }
 
-Object.assign(window, { tplNudge, tplNudgeDismiss, __edsTest: { state: () => S, tplNudgeBanner }, closeModal, uploadFiles, fromTemplate, tplBuilder, saveTpl, editTpl, delTpl, remind, fixRecipient, timeline, downloadDoc, downloadCert, voidDoc, duplicateDoc, extendExpiry, auditCsv, cancelSchedule, sendNow, mkLink, buy, addSigner: () => {} })
+Object.assign(window, { tplNudge, tplNudgeDismiss, __edsTest: { state: () => S, tplNudgeBanner }, closeModal, uploadFiles, fromTemplate, tplBuilder, saveTpl, editTpl, delTpl, remind, fixRecipient, timeline, downloadDoc, downloadCert, voidDoc, duplicateDoc, extendExpiry, auditCsv, remindOne, cancelSchedule, sendNow, mkLink, buy, addSigner: () => {} })
 
 function meterText() {
   const u = S.usage

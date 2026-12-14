@@ -13,7 +13,7 @@ import {
   bulkSend, checkPhone, commentAs, copyAsTemplate, createBlank, createLink, createUpload, finishDirectUpload, instantiateTemplate, startDirectUpload, UPLOAD_MAX_MB,
   startTwoFactor, enableTwoFactor, disableTwoFactor,
   declineSign, deleteDocument, deleteDocumentContent, documentEvidence, deviceFrom, fail, finishSign, grantCheckout, login,
-  ownerFile, publicStart, remind, voidDocument, duplicateDocument, extendExpiry, getEmbedOrigins, saveEmbedOrigins, embedOriginsForToken, scheduleDocument, cancelSchedule, sendScheduledNow, dispatchScheduled, ownerCertificate, signerCertificate, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
+  ownerFile, publicStart, remind, remindSigner, apiDocumentStatus, voidDocument, duplicateDocument, extendExpiry, getEmbedOrigins, saveEmbedOrigins, embedOriginsForToken, scheduleDocument, cancelSchedule, sendScheduledNow, dispatchScheduled, ownerCertificate, signerCertificate, correctSigner, reassignSigner, uploadSignerAttachment, ownerAttachment, resendVerification, runMaintenance,
   saveDraft, saveSettings, saveFavorites, saveLogo, removeLogo, brandLogo, saveSignFields, sendDocument, setLinkActive, signSession,
   signerFile, signup, startPhone, stateFor, userFromAuth, verificationRecord,
   verifyEmailToken, resendByEmail, requestPasswordReset, resetPassword, logout, remindAll, setDocReminders, resendFromLink
@@ -509,6 +509,11 @@ export async function createApp(env = process.env) {
     const state = await stateFor(ctx, req.user, req.device)
     res.json({ templates: state.templates.map(t => ({ id: t.id, name: t.name, roles: t.signers.map(s => ({ id: s.id, name: s.name, role: s.role })), fields: (t.fields || []).length })) })
   }))
+  app.get('/api/v1/documents/:id', apiAuth, asyncRoute(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    res.json(await apiDocumentStatus(ctx, req.user, req.params.id))
+  }))
+
   app.post('/api/v1/documents/send', apiAuth, asyncRoute(async (req, res) => {
     try {
       res.status(201).json(await sendFromTemplate(ctx, req.user, req.body || {}, req.device))
@@ -696,6 +701,10 @@ export async function createApp(env = process.env) {
 
   app.post('/api/documents/:id/remind', auth, asyncRoute(async (req, res) => {
     res.json(await remind(ctx, req.user, req.params.id))
+  }))
+
+  app.post('/api/documents/:id/signers/:signerId/remind', auth, asyncRoute(async (req, res) => {
+    res.json(await remindSigner(ctx, req.user, req.params.id, req.params.signerId))
   }))
 
   app.patch('/api/documents/:id/signers/:signerId', auth, asyncRoute(async (req, res) => {
