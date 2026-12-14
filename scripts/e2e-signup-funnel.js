@@ -51,6 +51,9 @@ try {
   const sampleOk = await page.evaluate(async () => { const r = await fetch('/samples/sample-agreement.pdf'); const b = new Uint8Array(await r.arrayBuffer()); return r.ok && String.fromCharCode(...b.slice(0, 5)) === '%PDF-' })
   if (!sampleOk) throw new Error('sample PDF missing')
   step('empty dashboard offers a sample document (PDF loads)')
+  const tn = await page.evaluate(() => { const T = window.__edsTest, S = T.state(), tplNudgeBanner = T.tplNudgeBanner; const d = S.docs, t = S.templates; localStorage.removeItem('tplNudge'); S.docs = [{ id: 'x1', status: 'completed', name: 'Lease <b>A</b>' }]; S.templates = []; const a = tplNudgeBanner(); localStorage.tplNudge = '1'; const b = tplNudgeBanner(); localStorage.removeItem('tplNudge'); S.docs = d; S.templates = t; return [a, b] })
+  if (!/Save as template/.test(tn[0]) || /<b>A<\/b>/.test(tn[0]) || tn[1] !== '') throw new Error('template nudge wrong: ' + JSON.stringify(tn))
+  step('template nudge shows after a completed document, escapes the name, and can be dismissed')
   const sent = await page.evaluate(async () => {
     const h = { 'Content-Type': 'application/json', 'X-Device-Local': localStorage.getItem('eds_device'), Authorization: 'Bearer ' + localStorage.getItem('eds_token') }
     const d = await (await fetch('/api/documents/blank', { method: 'POST', headers: h, body: JSON.stringify({ name: 'Smoke doc', pages: 1 }) })).json()

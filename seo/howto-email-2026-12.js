@@ -36,3 +36,36 @@ export const EMAIL_HOWTO_PAGES = [
     faqs: [['Can Outlook sign PDFs?', 'Outlook has email signatures, not PDF signatures. Save the PDF, sign it with a free tool, and attach the signed copy.'], ['Does this work in the Outlook phone app?', 'Yes. Save the attachment to Files, open the free signer in your phone’s browser, sign, and attach the result to your reply.']]
   })
 ]
+
+
+const driveSteps = ['Open the PDF in Google Drive, click the three-dot menu, and choose Download. (On a phone, tap the three dots, then Open in or Download.)', 'Open the <a href="/sign-pdf-online">free PDF signer</a> and choose the downloaded file. It stays on your device.', 'Draw or type your signature, tap where it goes, and add the date and initials if needed.', 'Download the signed PDF.', 'Upload the signed copy back to Drive, or email it to whoever asked for it.']
+const textSteps = ['Open the text message and tap the PDF. On an iPhone, tap the share icon and choose Save to Files; on Android, tap Download or the three-dot menu.', 'Open the <a href="/sign-pdf-online">free PDF signer</a> in your phone’s browser and choose the saved file.', 'Draw your signature with your finger, tap where it goes, and add the date.', 'Download the signed PDF, then attach it to a reply message or email it back.']
+
+export const MORE_HOWTO_PAGES = [
+  howPage({
+    path: '/sign-pdf-from-google-drive',
+    title: 'How to Sign a PDF From Google Drive, Free (No Account)',
+    description: 'Got a PDF in Google Drive to sign? Download it, sign it free in your browser, and upload the signed copy back. Works on phones and computers. No account.',
+    crumb: 'Sign a PDF from Google Drive', h1: 'How to sign a PDF stored in Google Drive',
+    lede: 'Drive can preview a PDF but can’t sign it. Download it, sign it free in your browser, and put the signed copy back in Drive.',
+    body: { steps: driveSteps, cards: [
+      card('<h2>Steps</h2>' + steps(driveSteps)),
+      card('<h2>Need someone else to sign a Drive file?</h2><p>Download it from Drive and upload it to Easy Digital Signatures. Each signer gets a secure link; you get a sealed PDF with an audit certificate.</p>' + steps(SEND_STEPS)),
+      card('<h2>Tips</h2>' + checklist(['A Google Doc needs to be downloaded as PDF first: File → Download → PDF Document. Or see <a href="/sign-google-doc">how to sign a Google Doc</a>.', 'Shared “view only” files can still be downloaded unless the owner turned downloads off.']))
+    ] },
+    faqs: [['Can I sign directly inside Google Drive?', 'Not on its own. Download the file, sign it with a free tool, and upload the result.'], ['Is my file uploaded to your servers?', 'Not with the free signer. It runs in your browser.']]
+  }),
+  howPage({
+    path: '/sign-pdf-from-text-message',
+    title: 'How to Sign a PDF You Got by Text Message, Free',
+    description: 'A PDF came in a text? Save it to your phone, sign it free in your browser with your finger, and send it back. iPhone and Android steps. No account.',
+    crumb: 'Sign a PDF from a text', h1: 'How to sign a PDF someone texted you',
+    lede: 'Save the PDF from the message, sign it with your finger in your phone’s browser, and send the signed copy back. No app and no account.',
+    body: { steps: textSteps, cards: [
+      card('<h2>Steps</h2>' + steps(textSteps)),
+      card('<h2>Want to send documents for signature instead?</h2><p>Instead of texting a PDF back and forth, send each signer a secure link by email and get a sealed PDF when everyone is done.</p>' + steps(SEND_STEPS)),
+      card('<h2>More phone guides</h2><p><a href="/sign-pdf-on-iphone">Sign a PDF on iPhone</a> · <a href="/sign-pdf-on-android">Sign a PDF on Android</a></p>')
+    ] },
+    faqs: [['Can I sign inside the Messages app?', 'On some iPhones you can mark up a PDF in Messages. For a clean signature field and date, the free signer in your browser is easier.'], ['How do I send the signed PDF back by text?', 'Download it, then attach it from Files or Downloads in a new message.']]
+  })
+]

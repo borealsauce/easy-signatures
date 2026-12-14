@@ -81,6 +81,8 @@ export const FOOTER_GROUPS = [
     ['/sign-pdf-without-adobe', 'Sign a PDF without Adobe'],
     ['/sign-pdf-from-gmail', 'Sign a PDF from Gmail'],
     ['/sign-pdf-from-outlook', 'Sign a PDF from Outlook'],
+    ['/sign-pdf-from-google-drive', 'Sign a PDF from Google Drive'],
+    ['/sign-pdf-from-text-message', 'Sign a PDF from a text'],
     ['/blog/how-to-sign-a-pdf', 'How to sign a PDF'],
     ['/blog/how-to-electronically-sign-a-document', 'How to e-sign a document'],
     ['/blog/how-to-sign-a-pdf-on-iphone-or-android', 'Sign a PDF on your phone'],

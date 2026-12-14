@@ -495,7 +495,7 @@ function dashboard() {
   const mx = Math.max(...per, 1)
   const comp = ds.filter(d => d.completed && d.sent)
   const avg = comp.length ? (comp.reduce((a, d) => a + (new Date(d.completed) - new Date(d.sent)), 0) / comp.length / 36e5).toFixed(1) : '—'
-  V.innerHTML = `${phoneBanner()}${creditBanner()}<div class="row"><h1 style="margin:0">Documents</h1><span class="sp"></span>${meter()}${ds.some(d => ['sent', 'waiting'].includes(d.status)) ? '<button id="rall" title="Email a reminder to everyone who hasn’t signed yet. Doesn’t use credits.">↻ Resend all unsigned</button>' : ''}<a class="btn" href="#/bulk">Bulk send</a><a class="btn p" href="#/new">+ New document</a><label class="btn">⬆ Upload<input type="file" accept="${ACCEPT}" multiple hidden onchange="uploadFiles(this.files)"></label></div>
+  V.innerHTML = `${phoneBanner()}${creditBanner()}${tplNudgeBanner()}<div class="row"><h1 style="margin:0">Documents</h1><span class="sp"></span>${meter()}${ds.some(d => ['sent', 'waiting'].includes(d.status)) ? '<button id="rall" title="Email a reminder to everyone who hasn’t signed yet. Doesn’t use credits.">↻ Resend all unsigned</button>' : ''}<a class="btn" href="#/bulk">Bulk send</a><a class="btn p" href="#/new">+ New document</a><label class="btn">⬆ Upload<input type="file" accept="${ACCEPT}" multiple hidden onchange="uploadFiles(this.files)"></label></div>
   <div class="grid4" style="margin:18px 0">${[['Drafts', c('draft')], ['Awaiting signatures', c('sent') + c('waiting')], ['Completed', c('completed')], ['Avg. hours to complete', avg]].map(([l, v]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>
   <div class="card" style="margin-bottom:18px"><h3>Documents sent per month</h3><div class="bar" style="margin:16px 0 22px">${per.map((v, i) => `<div style="height:${v / mx * 100}%" title="${v}"><span>${months[i].toLocaleString('en', { month: 'short' })} · ${v}</span></div>`).join('') || '<p>No documents yet.</p>'}</div></div>
   <div class="row" style="margin-bottom:10px">${S.folders.map(f => `<button class="${f === folder ? 'p' : ''}" data-f="${esc(f)}">📁 ${esc(f)}</button>`).join('')}<span class="sp"></span><input id="q" placeholder="Search documents…"></div><div id="dt"></div>`
@@ -838,6 +838,15 @@ async function saveTpl(id) {
   const res = await api('/api/documents/' + id + '/template', { method: 'POST', body: { name } })
   if (!res.ok) return toast(res.json?.message || 'Could not save the template')
   toast('Template saved')
+  return true
+}
+function tplNudgeDismiss() { localStorage.tplNudge = '1'; dashboard() }
+async function tplNudge(id) { if (await saveTpl(id)) { localStorage.tplNudge = '1'; dashboard() } }
+function tplNudgeBanner() {
+  if (localStorage.tplNudge || S.templates.length) return ''
+  const d = (S.docs || []).filter(x => x.status === 'completed')[0]
+  if (!d) return ''
+  return '<div class="banner nudge"><b>Sending something like “' + esc(d.name) + '” again?</b> Save it as a template: fields stay in place, so the next one takes a few clicks. <button class="p" data-cta="tpl-nudge" onclick="tplNudge(\'' + d.id + '\')">Save as template</button> <button onclick="tplNudgeDismiss()">Not now</button></div>'
 }
 function tplBuilder() {
   modal(`<h3>Create a template</h3><p style="font-size:13px;color:var(--mut)">Build a reusable document from scratch. Nothing prebuilt.</p>
@@ -1812,7 +1821,7 @@ function settings() {
   $('#portal').onclick = async () => { const r = await api('/api/billing/portal', { method: 'POST' }); if (r.json?.url) location.href = r.json.url; else toast(r.json?.message || 'Receipts appear after your first purchase.') }
 }
 
-Object.assign(window, { closeModal, uploadFiles, fromTemplate, tplBuilder, saveTpl, editTpl, delTpl, remind, timeline, downloadDoc, mkLink, buy, addSigner: () => {} })
+Object.assign(window, { tplNudge, tplNudgeDismiss, __edsTest: { state: () => S, tplNudgeBanner }, closeModal, uploadFiles, fromTemplate, tplBuilder, saveTpl, editTpl, delTpl, remind, timeline, downloadDoc, mkLink, buy, addSigner: () => {} })
 
 function meterText() {
   const u = S.usage

@@ -82,6 +82,18 @@ export function marketingHtml({ loggedIn, smsEnabled = true }) {
       <p style="margin:14px 0 0;font-size:13px;color:#475569;text-align:center">By purchasing, you agree to our <a href="/terms" style="color:#0F766E;text-decoration:underline">Terms</a>. Credits are non-refundable once used.</p>
     </div>
   </section>
+  <section class="costs" id="costs">
+    <div class="wrap">
+      <h2>What a year costs</h2>
+      <p class="lede">Estimated from list prices read on each vendor’s pricing page on December 14, 2026. Pay per document vs the cheapest DocuSign plan that covers the volume.</p>
+      <div class="cost-grid">
+        <div class="cost"><span class="n">12 documents a year</span><b>$6</b><span class="vs">vs $132 on DocuSign Personal</span></div>
+        <div class="cost"><span class="n">60 documents a year</span><b>$15</b><span class="vs">vs $132 on DocuSign Personal</span></div>
+        <div class="cost"><span class="n">200 documents a year</span><b>$40</b><span class="vs">vs $720 on DocuSign Standard (2 users)</span></div>
+      </div>
+      <p class="cost-link"><a href="/esignature-cost-calculator" data-cta="home-calc">Try the cost calculator</a> · <a href="/compare" data-cta="home-compare">Compare all e-signature tools</a></p>
+    </div>
+  </section>
   <section class="workspace">
     <div class="wrap">
       <h2>What you actually use</h2>
