@@ -271,7 +271,7 @@ function meter() {
   if (u.credits) bits.push(`${u.credits} credit${u.credits === 1 ? '' : 's'}`)
   if (u.teamCredits) bits.push(`${u.teamCredits} team credit${u.teamCredits === 1 ? '' : 's'}`)
   if (u.freeAvailable) bits.push('1 free document')
-  if (!bits.length) bits.push('Buy documents')
+  if (!bits.length) return `<a class="meter out" href="#/pricing" data-cta="meter-buy">0 documents left · Buy from 20¢</a>`
   return `<a class="meter" href="#/pricing">${bits.join(' · ')}</a>`
 }
 function nav() {
@@ -473,6 +473,18 @@ function phoneBanner() {
   return ''
 }
 
+function outOfDocs(u = S.usage) { return !!u && !!u.emailVerified && !u.freeAvailable && !u.credits && !u.promoCredits && !u.teamCredits }
+function packButtons(extra = '') {
+  return `<div class="packs"><button onclick="buy('doc1'${extra})" data-cta="pack-1"><b>1 document</b><span>$1</span></button><button onclick="buy('doc10'${extra})" data-cta="pack-10"><b>10 documents</b><span>$5 · 50¢ each</span></button><button class="p best" onclick="buy('doc50'${extra})" data-cta="pack-50"><em>Best value</em><b>50 documents</b><span>$10 · 20¢ each</span></button></div>`
+}
+function creditBanner() {
+  const u = S.usage
+  if (!u || !S.me || !u.emailVerified) return ''
+  if (outOfDocs(u)) return `<div class="banner nudge"><b>You’ve used your free document.</b> Keep sending for as little as 20¢ a document. No subscription, and credits don’t reset each month.${packButtons()}<p class="note">Secure checkout by Stripe. Apple Pay and Google Pay work where your device supports them.</p></div>`
+  if (u.freeAvailable && !(S.docs || []).some(d => d.sent || d.status !== 'draft')) return `<div class="banner nudge"><b>Your first document is free.</b> Upload a PDF, place the fields, and send it. No card needed. <a class="btn p" href="#/new" data-cta="dash-free-send">Send your free document →</a></div>`
+  return ''
+}
+
 function dashboard() {
   let folder = sessionStorage.qpf || 'All'
   const ds = S.docs
@@ -482,7 +494,7 @@ function dashboard() {
   const mx = Math.max(...per, 1)
   const comp = ds.filter(d => d.completed && d.sent)
   const avg = comp.length ? (comp.reduce((a, d) => a + (new Date(d.completed) - new Date(d.sent)), 0) / comp.length / 36e5).toFixed(1) : '—'
-  V.innerHTML = `${phoneBanner()}<div class="row"><h1 style="margin:0">Documents</h1><span class="sp"></span>${meter()}${ds.some(d => ['sent', 'waiting'].includes(d.status)) ? '<button id="rall" title="Email a reminder to everyone who hasn’t signed yet. Doesn’t use credits.">↻ Resend all unsigned</button>' : ''}<a class="btn" href="#/bulk">Bulk send</a><a class="btn p" href="#/new">+ New document</a><label class="btn">⬆ Upload<input type="file" accept="${ACCEPT}" multiple hidden onchange="uploadFiles(this.files)"></label></div>
+  V.innerHTML = `${phoneBanner()}${creditBanner()}<div class="row"><h1 style="margin:0">Documents</h1><span class="sp"></span>${meter()}${ds.some(d => ['sent', 'waiting'].includes(d.status)) ? '<button id="rall" title="Email a reminder to everyone who hasn’t signed yet. Doesn’t use credits.">↻ Resend all unsigned</button>' : ''}<a class="btn" href="#/bulk">Bulk send</a><a class="btn p" href="#/new">+ New document</a><label class="btn">⬆ Upload<input type="file" accept="${ACCEPT}" multiple hidden onchange="uploadFiles(this.files)"></label></div>
   <div class="grid4" style="margin:18px 0">${[['Drafts', c('draft')], ['Awaiting signatures', c('sent') + c('waiting')], ['Completed', c('completed')], ['Avg. hours to complete', avg]].map(([l, v]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>
   <div class="card" style="margin-bottom:18px"><h3>Documents sent per month</h3><div class="bar" style="margin:16px 0 22px">${per.map((v, i) => `<div style="height:${v / mx * 100}%" title="${v}"><span>${months[i].toLocaleString('en', { month: 'short' })} · ${v}</span></div>`).join('') || '<p>No documents yet.</p>'}</div></div>
   <div class="row" style="margin-bottom:10px">${S.folders.map(f => `<button class="${f === folder ? 'p' : ''}" data-f="${esc(f)}">📁 ${esc(f)}</button>`).join('')}<span class="sp"></span><input id="q" placeholder="Search documents…"></div><div id="dt"></div>`
@@ -1196,14 +1208,16 @@ async function editor(id) {
       location.hash = '#/inperson/' + d.id
       return
     }
-    modal(`<h3>Sent</h3><p>Each recipient with an email address got a secure link. You can also open a link here.</p>${links.map(l => `<div class="card" style="margin:8px 0"><b>${esc(l.name)}</b> ${l.email ? `&lt;${esc(l.email)}&gt;` : '(no email — open the link on this device)'}<br><a class="btn p" style="margin-top:8px" href="${l.url.replace(/^https?:\/\/[^/]+/, '')}">Open signing link</a></div>`).join('')}<button onclick="closeModal();location.hash='#/app'">Back to dashboard</button>`)
+    modal(`<h3>Sent</h3><p>Each recipient with an email address got a secure link. You can also open a link here.</p>${outOfDocs() ? `<div class="banner nudge" style="margin:10px 0"><b>That was your free document.</b> Your next send is $1, or 20¢ each in a 50-pack. <a href="#/pricing" onclick="closeModal()" data-cta="sent-nudge">See packs →</a></div>` : ''}${links.map(l => `<div class="card" style="margin:8px 0"><b>${esc(l.name)}</b> ${l.email ? `&lt;${esc(l.email)}&gt;` : '(no email — open the link on this device)'}<br><a class="btn p" style="margin-top:8px" href="${l.url.replace(/^https?:\/\/[^/]+/, '')}">Open signing link</a></div>`).join('')}<button onclick="closeModal();location.hash='#/app'">Back to dashboard</button>`)
   }
 }
 
 function payModal(id, info) {
   const extra = id ? `,'${id}'` : ''
-  modal(`<h3>This send needs a credit</h3><p>${esc(info?.message || 'Buy a pack, then send.')}</p>
-  <div class="row" style="margin-top:10px"><button class="p" onclick="buy('doc1'${extra})">1 document · $1</button><button onclick="buy('doc10'${extra})">10 documents · $5</button><button onclick="buy('doc50'${extra})">50 documents · $10</button></div>
+  const usedFree = S.usage && !S.usage.freeAvailable
+  modal(`<h3>${usedFree ? 'Your free document is used. Send this one from 20¢' : 'This send needs a credit'}</h3><p>${esc(info?.message || 'Pick a pack. Then send your document.')}</p>
+  ${packButtons(extra)}
+  <p class="note">One credit covers one document, however many people sign it. No subscription, and unused credits don’t reset each month.</p>
   <p class="note">Have a promo code? <a href="#/settings" onclick="closeModal()">Enter it in Settings</a>.</p>
   <p class="note">Apple Pay and Google Pay show on the secure checkout page when your device supports them. The free-document checks never block a paid send.</p>
   <p class="note">By purchasing, you agree to our <a href="/terms" target="_blank" rel="noopener">Terms</a>. Credits are non-refundable once used.</p>`)

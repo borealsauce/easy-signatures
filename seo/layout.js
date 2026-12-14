@@ -143,6 +143,7 @@ ${p.body}
 ${p.faqs?.length ? `<section class="s-faq" aria-labelledby="faq"><h2 id="faq">Frequently asked questions</h2>${p.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${a}</div></details>`).join('')}</section>` : ''}
 ${p.noBottomCta ? '' : `<section class="s-band"><h2>Send your first document free</h2><p>Upload a PDF, place the fields, and email a signing link. After your free document it’s $1 each, 10 for $5, or 50 for $10.</p><a class="s-btn big" href="/#/signup" data-cta="band">Create a free account</a></section>`}
 </main>
+${p.noHeroCta ? '' : `<div class="s-sticky" role="complementary" aria-label="Get started"><span>First document free · then from 20¢</span><a class="s-btn" href="/#/signup" data-cta="sticky">Start free</a></div>`}
 ${siteFooterHtml()}
 ${p.scripts || ''}
 </body></html>`

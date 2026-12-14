@@ -157,3 +157,12 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:40px}
 .tap{display:inline-block;padding:5px 0;min-height:24px}
 .free-note,.card .free-note,.auth .free-note{background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:10px 12px;color:#134E4A;font-size:14px}
 label.f .note{display:inline;font-size:12px}
+
+.meter.out{background:#fff7ed;color:#9a3412}
+.banner.nudge{background:#f0fdfa;border-color:#5eead4}
+.banner.nudge .btn.p{margin-left:6px}
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.packs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;min-height:64px;position:relative}
+.packs button span{font-size:13px;opacity:.85;font-weight:500}
+.packs button em{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#0f766e;color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+@media (max-width:520px){.packs{grid-template-columns:1fr}}

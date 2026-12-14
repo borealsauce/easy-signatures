@@ -111,6 +111,7 @@ export function marketingHtml({ loggedIn, smsEnabled = true }) {
   </section>
   ${homeFaqHtml()}
   ${siteFooterHtml()}
+  ${loggedIn ? '' : `<div class="h-sticky" role="complementary" aria-label="Get started"><span>First document free · then from 20¢</span><a class="btn btn-teal" href="${start}" data-cta="home-sticky">Start free</a></div>`}
   </div>`
 }
 
