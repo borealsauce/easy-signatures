@@ -589,7 +589,7 @@ function dashboard() {
     afterRender()
   }
   const chosen = () => ds.filter(d => sel.has(d.id))
-  const bulkBar = () => `<div class="card row" id="bulkbar" role="region" aria-label="Selected documents" style="margin-bottom:10px;gap:8px;align-items:center"><b role="status">${sel.size} selected</b><button id="bmove">Move to folder…</button><button id="bzip">Download ZIP</button><span class="sp"></span><button id="bclear">Clear selection</button></div>`
+  const bulkBar = () => `<div class="card row" id="bulkbar" role="region" aria-label="Selected documents" style="margin-bottom:10px;gap:8px;align-items:center"><b role="status">${sel.size} selected</b><button id="bmove">Move to folder…</button><button id="bzip">Download ZIP</button><button id="bdel" class="danger">Delete drafts…</button><span class="sp"></span><button id="bclear">Clear selection</button></div>`
   const bindBulkBar = () => {
     if (!$('#bulkbar')) return
     $('#bclear').onclick = () => { sel.clear(); drawT() }
@@ -605,6 +605,18 @@ function dashboard() {
         for (const d of chosen()) { const r = await api('/api/documents/' + d.id + '/organize', { method: 'PATCH', body: { folder } }); if (r.ok) ok++ }
         if (!S.folders.includes(folder)) { S.folders.push(folder); await api('/api/settings', { method: 'PUT', body: { brand: S.brand, folders: S.folders } }) }
         closeModal(); sel.clear(); await hydrate(); toast(`Moved ${ok} document${ok === 1 ? '' : 's'} to ${folder}`); route()
+      }
+    }
+    $('#bdel').onclick = () => {
+      const drafts = chosen().filter(d => d.status === 'draft')
+      if (!drafts.length) return toast('Only drafts can be deleted. Sent documents stay in your account for the audit trail.')
+      const skipped = sel.size - drafts.length
+      modal(`<h3 id="mtitle">Delete ${drafts.length} draft${drafts.length === 1 ? '' : 's'}?</h3><p>Drafts that were never sent are removed for good.${skipped ? ' ' + skipped + ' selected document' + (skipped === 1 ? ' is' : 's are') + ' not a draft and will be kept.' : ''} This can’t be undone.</p><div class="row" style="margin-top:12px"><button onclick="closeModal()">Cancel</button><span class="sp"></span><button class="p danger" id="bdgo">Delete</button></div>`)
+      $('#bdgo').onclick = async () => {
+        $('#bdgo').disabled = true
+        let ok = 0
+        for (const d of drafts) { const r = await api('/api/documents/' + d.id, { method: 'DELETE' }); if (r.ok) ok++ }
+        closeModal(); sel.clear(); await hydrate(); toast(`Deleted ${ok} draft${ok === 1 ? '' : 's'}`); route()
       }
     }
     $('#bzip').onclick = () => {
