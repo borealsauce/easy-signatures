@@ -56,7 +56,7 @@ export const PRICING_BLOCK = `<div class="price-row">
 <div class="price"><b>$1</b><span>1 document</span></div>
 <div class="price"><b>$5</b><span>10 documents · 50¢ each</span></div>
 <div class="price best"><b>$10</b><span>50 documents · 20¢ each</span></div>
-</div><p class="src">One credit covers one document you send, however many signers it has. Buy a pack once and use the credits whenever you send. Pay with card, Apple Pay, or Google Pay through Stripe Checkout.</p>`
+</div><p class="src">One credit covers one document you send, however many signers it has. Buy a pack once and use the credits whenever you send. Pay with card, Apple Pay, or Google Pay through Stripe Checkout. <a href="/esignature-cost-calculator">See what you’d save with the cost calculator</a>.</p>`
 
 export const HOW_IT_WORKS = `<ol class="steps">
 <li><b>Upload a PDF</b> or start from a blank page or a saved template.</li>

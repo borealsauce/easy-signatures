@@ -1,0 +1,52 @@
+// E2E check of the free PDF tools and the cost calculator in headless Chrome against a local server.
+// Usage: node scripts/e2e-free-tools.js [baseUrl]
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import puppeteer from 'puppeteer-core'
+import { PDFDocument } from 'pdf-lib'
+import { createApp } from '../server/app.js'
+
+const dir = mkdtempSync(join(tmpdir(), 'eds-tools-'))
+let base = process.argv[2], server
+if (!base) {
+  const ctx = await createApp({ NODE_ENV: 'test', APP_URL: 'http://127.0.0.1:4194', JWT_SECRET: 't', DATA_DIR: dir, DEV_MAILBOX: '1' })
+  server = await new Promise(r => { const s = ctx.app.listen(4194, '127.0.0.1', () => r(s)) }); base = 'http://127.0.0.1:4194'
+}
+const form = await PDFDocument.create(); const pg = form.addPage([612, 792]); const f = form.getForm()
+f.createTextField('client.name').addToPage(pg, { x: 50, y: 700 }); f.createCheckBox('agree').addToPage(pg, { x: 50, y: 650 })
+const formPath = join(dir, 'form.pdf'); writeFileSync(formPath, await form.save())
+const plain = await PDFDocument.create(); plain.addPage(); plain.addPage(); const plainPath = join(dir, 'plain.pdf'); writeFileSync(plainPath, await plain.save())
+const png = join(dir, 'x.png'); writeFileSync(png, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'))
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] })
+const ok = s => console.log('✓', s)
+try {
+  const page = await browser.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e)))
+  const cdp = await page.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir })
+  const waitMsg = async re => { try { await page.waitForFunction(r => new RegExp(r).test(document.querySelector('.pt-msg')?.textContent || ''), { timeout: 30000 }, re.source) } catch (e) { throw new Error('waiting for ' + re + ', message: ' + await page.$eval('.pt-msg', m => m.textContent).catch(() => 'none') + ' errors: ' + errs.join(' / ')) } }
+
+  await page.goto(base + '/fill-pdf-online', { waitUntil: 'networkidle0' })
+  await (await page.$('.pt-file')).uploadFile(formPath); await waitMsg(/2 fields found/)
+  await page.type('.pt-fields input[type=text]', 'Jordan Hale'); await page.click('.pt-go'); await waitMsg(/Downloaded/)
+  if (!await page.$eval('.pt-next', e => !e.hidden)) throw new Error('fill: next-step nudge hidden'); ok('fill PDF: fields found, filled, downloaded, nudge shown')
+
+  await page.goto(base + '/merge-pdf', { waitUntil: 'networkidle0' })
+  await (await page.$('.pt-file')).uploadFile(plainPath, png); await page.click('.pt-go'); await waitMsg(/Merged 3 pages/); ok('merge PDF: 2-page PDF + image → 3 pages')
+
+  await page.goto(base + '/make-pdf-signable', { waitUntil: 'networkidle0' })
+  await (await page.$('.pt-file')).uploadFile(png); await page.click('.pt-go'); await waitMsg(/Done/); ok('make signable: image → PDF + signature page')
+
+  await page.goto(base + '/esignature-cost-calculator', { waitUntil: 'networkidle0' })
+  await page.click('[data-n="10"]')
+  const calc = await page.$$eval('#calc-out tbody tr', rs => rs.map(r => [...r.cells].map(c => c.textContent)))
+  if (calc.length !== 5 || !/\$30/.test(calc[0][2])) throw new Error('calculator rows: ' + JSON.stringify(calc))
+  await page.click('#calc-out thead th:nth-child(3)'); await page.click('#calc-out thead th:nth-child(3)')
+  const top = await page.$eval('#calc-out tbody tr td', td => td.textContent)
+  ok('calculator: 10/month → EDS ' + calc[0][2] + '; sorted by cost desc, top = ' + top)
+  await page.goto(base + '/real-estate-agents', { waitUntil: 'networkidle0' })
+  const tpl = await page.$$eval('a[href^="/templates/"]', as => as.map(a => a.getAttribute('href')))
+  for (const h of tpl) { const r = await fetch(base + h); if (r.status !== 200 || !/pdf/.test(r.headers.get('content-type'))) throw new Error('template ' + h + ' ' + r.status) }
+  ok('agents page: ' + tpl.length + ' template PDFs download')
+  if (errs.length) throw new Error('page errors: ' + errs.join(' | '))
+  console.log('ALL FREE TOOL CHECKS PASSED')
+} finally { await browser.close(); server?.close() }

@@ -424,6 +424,12 @@ alter table funnel_excluded_ips enable row level security;
 
 -- Row-level security on the developer and team tables (the server role owns them and bypasses RLS).
 alter table api_keys enable row level security;
+
+-- Welcome email series (2026-12-14). Only accounts created after it shipped are enrolled.
+alter table profiles add column if not exists welcome_enrolled_at timestamptz;
+alter table profiles add column if not exists welcome_step integer not null default 0;
+alter table profiles add column if not exists welcome_last_at timestamptz;
+alter table profiles add column if not exists welcome_unsub_at timestamptz;
 alter table webhooks enable row level security;
 alter table teams enable row level security;
 alter table team_members enable row level security;

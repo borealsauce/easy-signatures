@@ -65,6 +65,23 @@
     }
     try { window.va('event', { name, data: flat }) } catch {}
     window.dataLayer.push({ event: name, ...flat, gclid: touch.gclid })
+    adsConversion(name, data)
+  }
+
+  // Google Ads: only when the server set window.EDS_ADS (GOOGLE_ADS_ID in Vercel). Otherwise nothing loads.
+  let adsLoaded = false
+  function adsConversion(name, data) {
+    const cfg = window.EDS_ADS
+    if (!cfg || !cfg.id || !cfg[name]) return
+    if (!adsLoaded) {
+      adsLoaded = true
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments) }
+      const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(cfg.id); document.head.appendChild(s)
+      window.gtag('js', new Date()); window.gtag('config', cfg.id)
+    }
+    const ev = { send_to: cfg.id + '/' + cfg[name] }
+    if (name === 'purchase') { ev.value = data.value || 0; ev.currency = 'USD'; ev.transaction_id = data.transaction_id || '' }
+    window.gtag('event', 'conversion', ev)
   }
 
   const realFetch = window.fetch

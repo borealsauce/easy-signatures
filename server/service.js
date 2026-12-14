@@ -1,3 +1,4 @@
+import { welcomeCron } from './welcome.js'
 import crypto from 'node:crypto'
 import { FIELD_TYPES, ROLES, visible, validate, ME_ID, isSensitive, looksMasked, normalizeSensitive, INPUT_TYPES, US_STATES } from '../shared/fields.js'
 import { encryptValue, decryptValue, isEncrypted, storeSensitive, revealFields, decryptAllFields } from './sensitive.js'
@@ -243,8 +244,8 @@ async function insertSigners(q, documentId, signers) {
 export async function createProfile(ctx, { id, email, name, passwordHash, ip }) {
   const canon = canonicalEmail(email)
   await ctx.db.query(
-    `insert into profiles (id, email, canonical_email, full_name, password_hash, created_ip)
-     values ($1,$2,$3,$4,$5,$6)`,
+    `insert into profiles (id, email, canonical_email, full_name, password_hash, created_ip, welcome_enrolled_at)
+     values ($1,$2,$3,$4,$5,$6, now())`,
     [id, email, canon, name, passwordHash, ip || null]
   )
   await ctx.db.query(`insert into entitlements (user_id) values ($1)`, [id])
@@ -2007,7 +2008,8 @@ export async function runMaintenance(ctx) {
     } catch (err) { await ctx.logError?.('cron.reminder', err.message) }
   }
   const nudged = await senderNudges(ctx)
-  return { expired: expired.rows.length, reminded, signers, nudged, warned }
+  const welcomed = await welcomeCron(ctx)
+  return { expired: expired.rows.length, reminded, signers, nudged, warned, welcomed }
 }
 
 function ago(date) {

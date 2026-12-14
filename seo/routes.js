@@ -12,6 +12,9 @@ import { COMPARE_PAGES } from './compare-more.js'
 import { KEYWORD_PAGES } from './keyword-more.js'
 import { COMPARE_PAGES_4 } from './compare-2026-12.js'
 import { HOWTO_PAGES_4 } from './howto-2026-12.js'
+import { RE_PAGES } from './re-agents-2026-12.js'
+import { TOOL_PAGES_4 } from './tools-2026-12.js'
+import { RE_TEMPLATE_LIST } from './re-template-list.js'
 import { SIGNATURE_PNG_PAGE } from './signature-png-page.js'
 import { PRIVACY, TERMS } from './legal.js'
 import { LEGAL_PAGES } from './legal-more.js'
@@ -24,7 +27,7 @@ export const INDEXNOW_KEY = '9c0f7c0d74dd681b044655de2b7164e1'
 const HTML_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
 const ASSET_CACHE = 'public, max-age=86400, s-maxage=604800'
 
-export const SEO_PAGES = [SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES]
+export const SEO_PAGES = [SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES]
 
 const HOME = {
   path: '/',
@@ -77,7 +80,11 @@ const ASSETS = {
   '/analytics.js': ['../analytics.js', 'text/javascript; charset=utf-8'],
   '/signature-generator.js': ['../signature-generator.js', 'text/javascript; charset=utf-8'],
   '/sign-pdf.js': ['../sign-pdf.js', 'text/javascript; charset=utf-8'],
-  '/signature-png.js': ['../signature-png.js', 'text/javascript; charset=utf-8']
+  '/signature-png.js': ['../signature-png.js', 'text/javascript; charset=utf-8'],
+  '/pdf-tools.js': ['../pdf-tools.js', 'text/javascript; charset=utf-8'],
+  '/cost-calculator.js': ['../cost-calculator.js', 'text/javascript; charset=utf-8'],
+  '/table-sort.js': ['../table-sort.js', 'text/javascript; charset=utf-8'],
+  ...Object.fromEntries(RE_TEMPLATE_LIST.map(t => ['/templates/' + t.file, ['templates/' + t.file, 'application/pdf']]))
 }
 
 // Inject SEO head tags (and optionally the prerendered homepage) into the SPA's index.html.
@@ -119,6 +126,10 @@ export function registerSeo(app, { root, config }) {
   app.get('/legal/dpa', (req, res) => res.redirect(301, '/dpa'))
   app.get('/aup', (req, res) => res.redirect(301, '/acceptable-use'))
   for (const alias of ['/sign-pdf-free', '/sign-pdf-online-free', '/fill-and-sign-pdf-free', '/free-pdf-signer']) app.get(alias, (req, res) => res.redirect(301, '/sign-pdf-online'))
+  for (const alias of ['/combine-pdf', '/merge-pdf-free']) app.get(alias, (req, res) => res.redirect(301, '/merge-pdf'))
+  for (const alias of ['/fill-pdf', '/fill-pdf-free']) app.get(alias, (req, res) => res.redirect(301, '/fill-pdf-online'))
+  for (const alias of ['/e-signature-cost-calculator', '/docusign-cost-calculator']) app.get(alias, (req, res) => res.redirect(301, '/esignature-cost-calculator'))
+  app.get('/realtors', (req, res) => res.redirect(301, '/real-estate-agents'))
   for (const alias of ['/hellosign-alternative', '/hello-sign-alternative']) app.get(alias, (req, res) => res.redirect(301, '/dropbox-sign-alternative'))
   for (const alias of ['/signature-png', '/create-signature-png', '/signature-png-maker']) app.get(alias, (req, res) => res.redirect(301, '/transparent-signature-png'))
   for (const [path, s] of Object.entries(SHELLS)) {

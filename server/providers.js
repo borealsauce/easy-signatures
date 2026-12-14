@@ -20,7 +20,7 @@ function remember(config, mailbox, entry) {
 export function createEmail(config, mailbox) {
   return {
     mode: config.emailMode,
-    async send({ to, subject, html, text, attachments, replyTo }) {
+    async send({ to, subject, html, text, attachments, replyTo, headers }) {
       if (!to) return null
       remember(config, mailbox, { type: 'email', to, subject, replyTo: replyTo || '', text: text || html?.replace(/<[^>]+>/g, ' ').slice(0, 500), url: (html || '').match(/https?:\/\/[^\s"<]+(?:#\/sign\/|\/auth\/|\/verify\/|\/r\/|#\/app|#\/reset\/|#\/team-invite\/)[^\s"<]*/)?.[0] || (html || '').match(/https?:\/\/[^\s"<]+/)?.[0] || '' })
       if (config.emailMode !== 'resend') return { id: null }
@@ -32,6 +32,7 @@ export function createEmail(config, mailbox) {
         text
       }
       if (replyTo) body.reply_to = replyTo
+      if (headers && Object.keys(headers).length) body.headers = headers
       if (attachments?.length) body.attachments = attachments
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',

@@ -20,6 +20,14 @@ export function verificationMeta() {
   return v ? `<meta name="google-site-verification" content="${esc(v)}">` : ''
 }
 
+// Google Ads conversion hooks: off unless GOOGLE_ADS_ID (AW-...) is set in Vercel. Labels are optional per event.
+export function adsConfig() {
+  const id = String(process.env.GOOGLE_ADS_ID || '')
+  if (!/^AW-\d{6,}$/.test(id)) return ''
+  const label = v => String(v || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40)
+  return '<script>window.EDS_ADS=' + JSON.stringify({ id, signup: label(process.env.GOOGLE_ADS_SIGNUP_LABEL), purchase: label(process.env.GOOGLE_ADS_PURCHASE_LABEL) }) + '</script>'
+}
+
 export const ORG_LD = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -106,7 +114,7 @@ ${verificationMeta()}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 ${jsonld.map(ld).join('\n')}
-<script defer src="/analytics.js"></script>`
+<script defer src="/analytics.js"></script>${adsConfig()}`
 }
 
 const CHECK = `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#CCFBF1"/><path d="M6 10.4l2.6 2.5L14 7.6" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
@@ -145,7 +153,7 @@ ${p.noBottomCta ? '' : `<section class="s-band"><h2>Send your first document fre
 </main>
 ${p.noHeroCta ? '' : `<div class="s-sticky" role="complementary" aria-label="Get started"><span>First document free · then from 20¢</span><a class="s-btn" href="/#/signup" data-cta="sticky">Start free</a></div>`}
 ${siteFooterHtml()}
-${p.scripts || ''}
+${p.scripts || ''}<script defer src="/table-sort.js"></script>
 </body></html>`
 }
 

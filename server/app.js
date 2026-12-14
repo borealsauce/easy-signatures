@@ -1,3 +1,4 @@
+import { welcomeNow, unsubscribe as welcomeUnsubscribe } from './welcome.js'
 import express from 'express'
 import { createHash } from 'node:crypto'
 import { clientIp } from './crypto.js'
@@ -252,9 +253,18 @@ export async function createApp(env = process.env) {
     }
   }))
 
+  async function welcomeByEmail(email) {
+    if (!email) return
+    try { const u = (await db.query('select * from profiles where email=$1', [String(email).toLowerCase()])).rows[0]; if (u) await welcomeNow(ctx, u) } catch { /* never block confirmation */ }
+  }
+  const unsubPage = ok => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unsubscribe</title><body style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:60px auto;padding:0 16px;color:#14213d"><h1 style="font-size:22px">${ok ? 'You’re unsubscribed' : 'That link didn’t work'}</h1><p style="color:#64748b">${ok ? 'You won’t get any more tips or offers from us. Account and signing emails (like signed copies) still arrive.' : 'The unsubscribe link is invalid or expired. Reply to any of our emails and we’ll take you off the list.'}</p><p><a href="/" style="color:#0f766e">Back to Easy Digital Signatures</a></p></body>`
+  app.get('/email/unsubscribe', asyncRoute(async (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.type('html').send(unsubPage((await welcomeUnsubscribe(ctx, req.query.t)).ok)) }))
+  app.post('/email/unsubscribe', asyncRoute(async (req, res) => { const ok = (await welcomeUnsubscribe(ctx, req.query.t)).ok; res.status(ok ? 200 : 400).json({ ok }) }))
+
   app.get('/auth/verify', asyncRoute(async (req, res) => {
     const result = await verifyEmailToken(ctx, req.query.token)
     if (result.ok) {
+      await welcomeByEmail(result.email)
       const q = new URLSearchParams({ verified: '1' })
       if (result.email) q.set('email', result.email)
       res.redirect('/auth/confirmed?' + q.toString())
@@ -266,6 +276,7 @@ export async function createApp(env = process.env) {
   app.get('/auth/confirm', asyncRoute(async (req, res) => {
     const result = await confirmEmailLink(ctx, { tokenHash: req.query.token_hash, type: req.query.type })
     if (result.ok) {
+      await welcomeByEmail(result.email)
       const q = new URLSearchParams({ verified: '1' })
       if (result.email) q.set('email', result.email)
       res.redirect('/auth/confirmed?' + q.toString())
@@ -281,6 +292,7 @@ export async function createApp(env = process.env) {
   })
 
   app.get('/api/me', auth, asyncRoute(async (req, res) => {
+    if (req.user.welcome_enrolled_at && !req.user.welcome_step && req.user.email_verified_at) welcomeNow(ctx, req.user).catch(() => {})
     const state = await stateFor(ctx, req.user, req.device)
     res.json({ me: { ...state.me, isAdmin: isAdmin(config, req.user), internal: internalEmails(config).includes(String(req.user.email || '').toLowerCase()) }, usage: state.usage })
   }))
