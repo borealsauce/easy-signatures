@@ -96,6 +96,7 @@ const ASSETS = {
   '/pdf-tools.js': ['../pdf-tools.js', 'text/javascript; charset=utf-8'],
   '/cost-calculator.js': ['../cost-calculator.js', 'text/javascript; charset=utf-8'],
   '/table-sort.js': ['../table-sort.js', 'text/javascript; charset=utf-8'],
+  '/samples/sample-agreement.pdf': ['samples/sample-agreement.pdf', 'application/pdf'],
   ...Object.fromEntries(RE_TEMPLATE_LIST.map(t => ['/templates/' + t.file, ['templates/' + t.file, 'application/pdf']]))
 }
 

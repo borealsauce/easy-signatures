@@ -30,6 +30,7 @@ try {
   await page.click('[data-cta="home-hero"]')
   await page.waitForSelector('#sf #nm', { timeout: 10000 })
   step('hero CTA opened the signup form')
+  if ((await page.$$eval('ul.trust li', l => l.length)) !== 3) throw new Error('signup trust list missing')
   const email = 'funnel-smoke@example.com'
   await page.type('#nm', 'Funnel Smoke'); await page.type('#em', email); await page.type('#pw', 'correct-horse-9')
   await page.click('#tos'); await page.click('#go')
@@ -45,6 +46,11 @@ try {
     await page.waitForFunction(() => localStorage.getItem('eds_token'), { timeout: 10000 })
   }
   step('logged in')
+  await page.goto(base + '/#/app', { waitUntil: 'networkidle0' })
+  await page.waitForSelector('#sample', { timeout: 10000 })
+  const sampleOk = await page.evaluate(async () => { const r = await fetch('/samples/sample-agreement.pdf'); const b = new Uint8Array(await r.arrayBuffer()); return r.ok && String.fromCharCode(...b.slice(0, 5)) === '%PDF-' })
+  if (!sampleOk) throw new Error('sample PDF missing')
+  step('empty dashboard offers a sample document (PDF loads)')
   const sent = await page.evaluate(async () => {
     const h = { 'Content-Type': 'application/json', 'X-Device-Local': localStorage.getItem('eds_device'), Authorization: 'Bearer ' + localStorage.getItem('eds_token') }
     const d = await (await fetch('/api/documents/blank', { method: 'POST', headers: h, body: JSON.stringify({ name: 'Smoke doc', pages: 1 }) })).json()
