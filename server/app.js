@@ -13,7 +13,7 @@ import {
   bulkSend, checkPhone, commentAs, copyAsTemplate, createBlank, createLink, createUpload, finishDirectUpload, instantiateTemplate, startDirectUpload, UPLOAD_MAX_MB,
   startTwoFactor, enableTwoFactor, disableTwoFactor,
   declineSign, deleteDocument, deleteDocumentContent, documentEvidence, deviceFrom, fail, finishSign, grantCheckout, login,
-  ownerFile, publicStart, remind, resendVerification, runMaintenance,
+  ownerFile, publicStart, remind, correctSigner, resendVerification, runMaintenance,
   saveDraft, saveSettings, saveFavorites, saveLogo, removeLogo, brandLogo, saveSignFields, sendDocument, setLinkActive, signSession,
   signerFile, signup, startPhone, stateFor, userFromAuth, verificationRecord,
   verifyEmailToken, resendByEmail, requestPasswordReset, resetPassword, logout, remindAll, setDocReminders, resendFromLink
@@ -622,6 +622,10 @@ export async function createApp(env = process.env) {
 
   app.post('/api/documents/:id/remind', auth, asyncRoute(async (req, res) => {
     res.json(await remind(ctx, req.user, req.params.id))
+  }))
+
+  app.patch('/api/documents/:id/signers/:signerId', auth, asyncRoute(async (req, res) => {
+    res.json(await correctSigner(ctx, req.user, req.params.id, req.params.signerId, req.body || {}, deviceFrom(req, res, ctx.config)))
   }))
 
   app.post('/api/documents/:id/comment', auth, asyncRoute(async (req, res) => {

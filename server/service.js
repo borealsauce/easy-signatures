@@ -2142,3 +2142,49 @@ export async function documentEvidence(ctx, user, id) {
     events: chain.map(r => ({ seq: r.seq, at: iso(r.created_at), type: r.event_type, actor: r.actor, email: r.email, ip: r.ip, userAgent: r.user_agent, meta: r.meta ?? null, prevHash: r.prev_hash, hash: r.event_hash, payload: r.payload }))
   }
 }
+
+
+// Fix a recipient's name or email after sending (typo in the address, wrong person). The old link stops working.
+export async function correctSigner(ctx, user, id, signerId, body = {}, device = {}) {
+  const q = ctx.db.query.bind(ctx.db)
+  const doc = await ownDoc(q, user.id, id)
+  if (!['sent', 'waiting'].includes(doc.status)) throw fail(409, 'status', 'Only documents that are still waiting for signatures can be corrected.')
+  const signers = await loadSigners(q, id)
+  const s = signers.find(x => x.id === signerId)
+  if (!s) throw fail(404, 'not_found', 'Recipient not found.')
+  if (s.signed_at || s.declined_at) throw fail(409, 'signed', 'This person has already signed or declined, so they can’t be changed.')
+  const name = String(body.name ?? s.full_name ?? '').trim().slice(0, 120)
+  const email = String(body.email ?? s.email ?? '').trim().toLowerCase().slice(0, 200)
+  if (!name) throw fail(400, 'name', 'Enter a name.')
+  if (s.role !== 'in-person' && !emailOk(email)) throw fail(400, 'email', 'Enter a valid email address.')
+  if (name === s.full_name && email === (s.email || '')) throw fail(400, 'unchanged', 'Nothing changed.')
+  if (s.role !== 'cc' && email && signers.some(x => x.id !== s.id && x.role !== 'cc' && (x.email || '').toLowerCase() === email)) throw fail(409, 'duplicate', 'That person is already a recipient on this document.')
+  if (!await allow(ctx.db, 'correct:' + id, { limit: 5, windowMs: 24 * 3600 * 1000 })) throw fail(429, 'rate_limited', 'This document has been corrected 5 times today. Try again tomorrow, or void it and send a new one.')
+  let token = null, access = null
+  if (s.role !== 'cc') {
+    token = randomToken(32)
+    access = doc.idv ? String(Math.floor(100000 + Math.random() * 900000)) : null
+    await q('update signers set full_name=$2, email=$3, token=$4, token_hash=$5, access_code_hash=$6, viewed_at=null, view_ip=null where id=$1',
+      [s.id, name, email, seal(token, ctx.config.jwtSecret), sha256(token), access ? hashSecret(access, ctx.config.jwtSecret) : null])
+  } else {
+    await q('update signers set full_name=$2, email=$3 where id=$1', [s.id, name, email])
+  }
+  const changes = []
+  if (name !== s.full_name) changes.push('name ' + (s.full_name || '(blank)') + ' → ' + name)
+  if (email !== (s.email || '')) changes.push('email ' + (s.email || '(blank)') + ' → ' + email)
+  await audit(q, id, { type: 'Recipient corrected: ' + changes.join(', ') + (token ? '. Previous signing link disabled.' : ''), actor: user.full_name, email: user.email, ip: device.ip, ua: device.ua, signerId: s.id })
+  // Email the new address now if it is this person's turn.
+  const pending = signers.filter(x => x.role !== 'cc' && !x.signed_at && !x.declined_at)
+  const theirTurn = !doc.ordered_sign || pending[0]?.id === s.id
+  let emailed = false
+  if (token && theirTurn && s.role !== 'in-person' && email) {
+    try {
+      const messageId = await emailSigner(ctx, user, doc, { ...s, full_name: name, name, email }, token, access)
+      emailed = true
+      await audit(q, id, { type: 'Email sent to ' + name, actor: 'System', email, signerId: s.id, meta: messageId ? { messageId, provider: 'Resend' } : null })
+    } catch (err) {
+      await audit(q, id, { type: 'Email failed', actor: 'System', email, signerId: s.id, meta: { error: String(err.message || err).slice(0, 200), email } })
+    }
+  }
+  return { ok: true, emailed, document: await getOwned(ctx, user, id), link: token ? { url: ctx.config.appUrl + '/#/sign/' + token, accessCode: access } : null }
+}

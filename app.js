@@ -515,7 +515,7 @@ function dashboard() {
       const expNote = exp && ['sent', 'waiting'].includes(st) ? `<div class="note">Expires ${fmt(exp)}</div>` : (st === 'expired' && exp ? `<div class="note">Expired ${fmt(exp)}</div>` : '')
       const declinedBy = d.signers.find(s => s.declined)
       const decNote = st === 'declined' && declinedBy ? `<div class="note">${esc(declinedBy.name)} declined${declinedBy.declineReason ? ': ' + esc(declinedBy.declineReason) : ''}</div>` : ''
-      return `<tr><td><a href="#/${st === 'draft' ? 'edit' : st === 'completed' ? 'cert' : 'edit'}/${d.id}">${esc(d.name)}</a></td><td data-v="${st}"><span class="pill s-${st}">${st[0].toUpperCase() + st.slice(1)}</span>${expNote}${decNote}</td><td>${esc(d.folder)}</td><td>${sg.map(s => esc(s.name)).join(', ')}</td><td data-v="${n / Math.max(1, sg.length)}">${n}/${sg.length}</td><td data-v="${d.created}">${fmt(d.created)}</td><td data-v="${d.events.at(-1)?.ts || ''}">${fmt(d.events.at(-1)?.ts)}</td><td>${st === 'draft' ? `<a href="#/edit/${d.id}">Edit</a>` : ''}${['sent', 'waiting'].includes(st) && next?.token ? `<a href="#/${next.role === 'in-person' ? 'inperson/' + d.id : 'sign/' + next.token}">${next.role === 'in-person' ? 'Sign in person' : 'Signing link'}</a> · ${recentlyReminded(d) ? `<span class="note" title="You can resend once every 24 hours">Reminded ${fmt(d.lastReminded)}</span>` : `<a href="javascript:remind('${d.id}')">Resend</a>${d.lastReminded ? ` <span class="note">(last ${fmt(d.lastReminded)})</span>` : ''}`}` : ''}${st === 'completed' ? `<a href="javascript:downloadDoc('${d.id}')">PDF</a> · <a href="#/cert/${d.id}">Certificate</a>` : ''}${st !== 'draft' ? ` · <a href="javascript:timeline('${d.id}')">Timeline</a>` : ''}</td></tr>`
+      return `<tr><td><a href="#/${st === 'draft' ? 'edit' : st === 'completed' ? 'cert' : 'edit'}/${d.id}">${esc(d.name)}</a></td><td data-v="${st}"><span class="pill s-${st}">${st[0].toUpperCase() + st.slice(1)}</span>${expNote}${decNote}</td><td>${esc(d.folder)}</td><td>${sg.map(s => esc(s.name)).join(', ')}</td><td data-v="${n / Math.max(1, sg.length)}">${n}/${sg.length}</td><td data-v="${d.created}">${fmt(d.created)}</td><td data-v="${d.events.at(-1)?.ts || ''}">${fmt(d.events.at(-1)?.ts)}</td><td>${st === 'draft' ? `<a href="#/edit/${d.id}">Edit</a>` : ''}${['sent', 'waiting'].includes(st) && next?.token ? `<a href="#/${next.role === 'in-person' ? 'inperson/' + d.id : 'sign/' + next.token}">${next.role === 'in-person' ? 'Sign in person' : 'Signing link'}</a> · ${recentlyReminded(d) ? `<span class="note" title="You can resend once every 24 hours">Reminded ${fmt(d.lastReminded)}</span>` : `<a href="javascript:remind('${d.id}')">Resend</a>${d.lastReminded ? ` <span class="note">(last ${fmt(d.lastReminded)})</span>` : ''}`}` : ''}${st === 'completed' ? `<a href="javascript:downloadDoc('${d.id}')">PDF</a> · <a href="#/cert/${d.id}">Certificate</a>` : ''}${['sent', 'waiting'].includes(st) ? ` · <a href="javascript:fixRecipient('${d.id}')" title="Fix a typo in a name or email; the old link stops working">Edit recipient</a>` : ''}${st !== 'draft' ? ` · <a href="javascript:timeline('${d.id}')">Timeline</a>` : ''}</td></tr>`
     })
     setTimeout(() => { const sb = $('#sample'); if (sb) sb.onclick = async () => { sb.disabled = true; try { window.edsTrack && window.edsTrack('sample_doc', {}) } catch {} try { const r = await fetch('/samples/sample-agreement.pdf'); const b = await r.blob(); uploadFiles([new File([b], 'Sample Agreement.pdf', { type: 'application/pdf' })]) } catch { sb.disabled = false; toast('Couldn’t load the sample. Try again.') } } }, 0)
     $('#dt').innerHTML = rows.length ? table(['Document', 'Status', 'Folder', 'Recipients', 'Signed', 'Created', 'Last activity', 'Actions'], rows) : ds.length ? '<div class="card" id="nomatch"><h3>No documents match</h3><p>Try another search, or <a href="javascript:void 0" onclick="sessionStorage.qq=\'\';sessionStorage.qst=\'all\';dashboard()">clear filters</a>.</p></div>' : '<div class="card"><h3>No documents yet</h3><p><a href="#/new">Upload a PDF or start from a blank page.</a></p><p>Want to see how it works first? Open a one-page practice document, add yourself as the signer, and sign it the way your clients will.</p><p><button class="p" id="sample">Try a sample document</button></p></div>'
@@ -552,6 +552,21 @@ async function remind(id) {
   if (r.ok) { await hydrate(); route() }
 }
 function timeline(id) { const d = doc(id); modal(`<h3>${esc(d.name)}</h3><div class="tl">${d.events.map(e => `<div><b>${esc(e.t)}</b><br><small>${fmt(e.ts)} · ${esc(e.who || '')}${e.ip ? ' · ' + esc(e.ip) : ''}</small></div>`).join('') || '<p>No activity yet.</p>'}</div><p><button onclick="closeModal()">Close</button></p>`) }
+function fixRecipient(id) {
+  const d = doc(id); if (!d) return
+  const open = d.signers.filter(s => !s.done && !s.declined)
+  if (!open.length) return toast('Everyone has already signed')
+  modal(`<h3>Edit a recipient</h3><p class="note">Fix a typo or send to the right person. The new address gets a fresh signing link, and the old link stops working. This is logged in the audit trail and doesn’t use a credit.</p>${open.map(s => `<form class="fixr" data-sid="${s.id}" style="border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0"><label class="f" for="fn-${s.id}">Name</label><input id="fn-${s.id}" name="n" value="${esc(s.name || '')}" maxlength="120" style="width:100%" autocomplete="off"><label class="f" for="fe-${s.id}">Email</label><input id="fe-${s.id}" name="e" type="email" value="${esc(s.email || '')}" maxlength="200" style="width:100%" autocomplete="off"><div class="row" style="margin-top:8px"><button class="p" type="submit">Save${s.role === 'cc' ? '' : ' and resend'}</button><span class="note" role="status" aria-live="polite"></span></div></form>`).join('')}<button onclick="closeModal()">Close</button>`)
+  document.querySelectorAll('.fixr').forEach(f => f.onsubmit = async e => {
+    e.preventDefault()
+    const b = f.querySelector('button'), msg = f.querySelector('[role=status]'); b.disabled = true; msg.textContent = 'Saving…'
+    const r = await api('/api/documents/' + id + '/signers/' + f.dataset.sid, { method: 'PATCH', body: { name: f.querySelector('[name=n]').value, email: f.querySelector('[name=e]').value } })
+    b.disabled = false
+    if (!r.ok) { msg.textContent = r.json?.message || 'Could not save'; return }
+    msg.textContent = r.json.emailed ? 'Saved. New link sent.' : 'Saved. They’ll get the link when it’s their turn.'
+    await hydrate(); if (!location.hash || location.hash === '#/' || location.hash.startsWith('#/app')) dashboard()
+  })
+}
 async function downloadDoc(id) {
   const res = await fetch('/api/documents/' + id + '/download', { headers: authHeaders(false) })
   if (!res.ok) return toast('The sealed PDF is not ready yet')
@@ -1834,7 +1849,7 @@ function settings() {
   $('#portal').onclick = async () => { const r = await api('/api/billing/portal', { method: 'POST' }); if (r.json?.url) location.href = r.json.url; else toast(r.json?.message || 'Receipts appear after your first purchase.') }
 }
 
-Object.assign(window, { tplNudge, tplNudgeDismiss, __edsTest: { state: () => S, tplNudgeBanner }, closeModal, uploadFiles, fromTemplate, tplBuilder, saveTpl, editTpl, delTpl, remind, timeline, downloadDoc, mkLink, buy, addSigner: () => {} })
+Object.assign(window, { tplNudge, tplNudgeDismiss, __edsTest: { state: () => S, tplNudgeBanner }, closeModal, uploadFiles, fromTemplate, tplBuilder, saveTpl, editTpl, delTpl, remind, fixRecipient, timeline, downloadDoc, mkLink, buy, addSigner: () => {} })
 
 function meterText() {
   const u = S.usage
