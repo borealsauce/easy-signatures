@@ -24,6 +24,7 @@ export const FOOTER_GROUPS = [
   ]],
   ['Compare', [
     ['/compare', 'All comparisons'],
+    ['/docusign-vs-dropbox-sign', 'DocuSign vs Dropbox Sign'],
     ['/best-free-e-signature-software', 'Best free e-signature software'],
     ['/free-docusign-alternative', 'Free DocuSign alternatives'],
     ['/signnow-alternative', 'SignNow alternative'],

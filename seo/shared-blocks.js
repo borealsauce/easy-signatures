@@ -22,8 +22,8 @@ export const COMPETITORS = {
     ['Standard', '$25/user/month on monthly billing, or $17.50/user/month billed yearly', 'Teams of 2 or more']
   ] },
   adobe: { name: 'Adobe Acrobat (includes Acrobat Sign e-signatures)', rows: [
-    ['Acrobat Standard', 'Starting at US$12.99/month', 'Fill, sign, and request e-signatures'],
-    ['Acrobat Pro', 'Starting at US$19.99/month', 'Adds templates, bulk send, web forms, branding']
+    ['Acrobat Standard', 'US$14.99/month (annual plan, billed monthly)', 'Fill, sign, and request e-signatures'],
+    ['Acrobat Pro', 'US$19.99/month (annual plan, billed monthly)', 'Adds templates, bulk send, web forms, branding']
   ] },
   pandadoc: { name: 'PandaDoc', rows: [
     ['Free', '$0', '5 documents per month'],
