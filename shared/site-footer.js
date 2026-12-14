@@ -15,6 +15,7 @@ export const FOOTER_GROUPS = [
     ['/pay-per-document-e-signature', 'Pay per document'],
     ['/bulk-send-documents-for-signature', 'Bulk send'],
     ['/e-signature-templates', 'Templates and signing links'],
+    ['/developers', 'API, webhooks, and embedding'],
     ['/free-tools', 'All free tools'],
     ['/free-templates', 'Free templates'],
     ['/jpg-to-pdf', 'JPG to PDF'],

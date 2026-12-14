@@ -38,6 +38,7 @@ import {
 } from './developer.js'
 import { existsSync, readFileSync } from 'node:fs'
 import { verifySvix, forwardInbound } from './inbound.js'
+import { retryDueWebhooks } from './webhooks.js'
 import { recordDeliveryEvent, lookupByHash } from './evidence.js'
 import { recordEvent, cleanClientEvent, funnelReport, realVisitorsReport, ipHash } from './funnel.js'
 import { SEO_PAGES, registerSeo } from '../seo/routes.js'
@@ -425,7 +426,7 @@ export async function createApp(env = process.env) {
   const maybeDispatch = async () => {
     if (Date.now() - lastDispatch < 60e3) return null
     lastDispatch = Date.now()
-    try { return await dispatchScheduled(ctx) } catch (err) { await ctx.logError?.('scheduled.dispatch', String(err.message || err)); return null }
+    try { await retryDueWebhooks(ctx).catch(() => {}); return await dispatchScheduled(ctx) } catch (err) { await ctx.logError?.('scheduled.dispatch', String(err.message || err)); return null }
   }
   const dispatchRoute = asyncRoute(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')

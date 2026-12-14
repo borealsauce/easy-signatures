@@ -31,7 +31,7 @@ if (sent.status !== 200) throw new Error('send failed ' + JSON.stringify(sent.js
 const signHash = '#/sign/' + sent.json.links[0].url.split('/sign/')[1]
 
 const PAGES = [
-  ['home', '/'], ['pricing section', '/#pricing'], ['free PDF signer', '/sign-pdf-online'], ['compare', '/compare'],
+  ['home', '/'], ['pricing section', '/#pricing'], ['free PDF signer', '/sign-pdf-online'], ['compare', '/compare'], ['developer docs', '/developers'],
   ['login', '/#/login'], ['signup', '/#/signup'], ['signing page', '/' + signHash], ['dashboard', '/#/app', true], ['bulk send', '/#/bulk', true]
 ]
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] })

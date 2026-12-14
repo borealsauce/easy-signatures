@@ -1,0 +1,115 @@
+// Public developer docs: REST API, webhooks, embedded signing, and no-code (Make / Zapier) setups. Facts match server/developer.js and server/webhooks.js.
+const card = (id, inner) => '<section class="card" id="' + id + '"><div class="prose">' + inner + '</div></section>'
+const code = s => '<pre tabindex="0" style="white-space:pre-wrap;overflow-x:auto;font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px"><code>' + s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code></pre>'
+const tbl = (head, rows) => '<div class="tbl-wrap"><table><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'
+
+const NODE_VERIFY = `import crypto from 'node:crypto'
+
+// rawBody: the exact request body string; header: req.headers['x-eds-signature-v2']
+export function verifyEds(secret, rawBody, header, toleranceSec = 300) {
+  const m = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(header || '')
+  if (!m) return false
+  if (Math.abs(Date.now() / 1000 - Number(m[1])) > toleranceSec) return false // replay guard
+  const want = crypto.createHmac('sha256', secret).update(m[1] + '.' + rawBody).digest('hex')
+  return crypto.timingSafeEqual(Buffer.from(want), Buffer.from(m[2]))
+}`
+
+const PY_VERIFY = `import hmac, hashlib, re, time
+
+def verify_eds(secret: str, raw_body: bytes, header: str, tolerance: int = 300) -> bool:
+    m = re.fullmatch(r"t=(\d+),v1=([0-9a-f]{64})", header or "")
+    if not m or abs(time.time() - int(m.group(1))) > tolerance:
+        return False
+    signed = m.group(1).encode() + b"." + raw_body
+    want = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(want, m.group(2))`
+
+const SEND_REQ = `curl -X POST https://easydigitalsignatures.com/api/v1/documents/send \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "templateId": "YOUR_TEMPLATE_ID",
+    "name": "Acme NDA - Alex Client",
+    "signers": [{ "role": "Client", "name": "Alex Client", "email": "alex@example.com" }],
+    "message": "Please review and sign.",
+    "expiresDays": 14,
+    "redirectUrl": "https://example.com/thanks"
+  }'`
+
+const SEND_RES = `{
+  "ok": true,
+  "id": "9b2f…",
+  "name": "Acme NDA - Alex Client",
+  "status": "sent",
+  "billingSource": "credit",
+  "links": [{
+    "name": "Alex Client",
+    "email": "alex@example.com",
+    "role": "signer",
+    "url": "https://easydigitalsignatures.com/#/sign/…",
+    "embedUrl": "https://easydigitalsignatures.com/embed/sign/…",
+    "accessCode": null
+  }]
+}`
+
+const HOOK_BODY = `{
+  "event": "document.signed",
+  "created": "2026-12-14T21:04:11.512Z",
+  "data": {
+    "documentId": "9b2f…",
+    "name": "Acme NDA - Alex Client",
+    "completed": "2026-12-14T21:04:10.987Z",
+    "verifyUrl": "https://easydigitalsignatures.com/verify/9b2f…"
+  }
+}`
+
+const EMBED = `<iframe src="EMBED_URL" style="width:100%;height:900px;border:0" title="Sign document"></iframe>
+<script>
+window.addEventListener('message', e => {
+  if (e.origin !== 'https://easydigitalsignatures.com') return
+  if (e.data?.source !== 'easy-digital-signatures') return
+  // e.data.type: 'eds.loaded' | 'eds.signed' | 'eds.declined' | 'eds.error'
+  // eds.signed also has e.data.status: 'waiting' (others still to sign) or 'completed'
+})
+<\/script>`
+
+export const DEV_PAGES = [{
+  path: '/developers',
+  title: 'E-Signature API, Webhooks and Embedded Signing | Easy Digital Signatures',
+  description: 'Developer docs for Easy Digital Signatures: send documents from a template with a REST API, get signed webhooks with retries, embed signing in your app, and connect Make or Zapier.',
+  crumb: 'Developers', h1: 'API, webhooks, and embedded signing',
+  lede: 'Send a template for signature with one API call, get a signed webhook when it is done, and let people sign inside your own app. No API plan to buy: each send uses one document from your balance, the same as sending from the dashboard.',
+  ctaHref: '/#/signup', cta: 'Get an API key',
+  body: [
+    card('start', '<h2>Get started</h2><ol><li>Create a free account and build a template: upload a PDF, place the fields, and name each signer role (for example "Client").</li><li>Open <a href="/#/developer">Developer</a> in the app and create an API key. It is shown once, so store it in a secret manager.</li><li>Call <code>GET /api/v1/templates</code> to get the template ID and role names, then <code>POST /api/v1/documents/send</code>.</li></ol><p>Every request uses <code>Authorization: Bearer YOUR_API_KEY</code> over HTTPS. Responses are JSON. Errors look like <code>{"error": "code", "message": "Readable text"}</code>.</p>'),
+    card('templates', '<h2>List templates</h2><p><code>GET /api/v1/templates</code> returns <code>{"templates": [{"id", "name", "roles": [{"id", "name", "role"}], "fields"}]}</code>. <code>roles[].name</code> is the role name you match in the send call, and <code>fields</code> is the number of fields on the template.</p>'),
+    card('send', '<h2>Send a document from a template</h2>' + code(SEND_REQ) + tbl(['Field', 'Required', 'Notes'], [
+      ['<code>templateId</code>', 'Yes', 'From <code>GET /api/v1/templates</code>.'],
+      ['<code>signers</code>', 'Yes', 'One object per role: <code>role</code>, <code>name</code>, <code>email</code>. Matched to template roles by role name (not case-sensitive), or by position if no role name matches.'],
+      ['<code>name</code>', 'No', 'Document name shown to signers. Defaults to the template name.'],
+      ['<code>message</code>', 'No', 'Email message, up to 2,000 characters. Defaults to the template message.'],
+      ['<code>expiresDays</code>', 'No', 'Days before the signing links close (1–365). Defaults to the template setting.'],
+      ['<code>redirectUrl</code>', 'No', 'An https:// page that remote signers are sent to 5 seconds after they finish. Defaults to the template setting.']
+    ]) + '<p>A successful send returns <b>201</b>:</p>' + code(SEND_RES) + '<p><code>url</code> is the normal signing link (it is also emailed to the signer). <code>embedUrl</code> is the same link for an iframe, see <a href="#embed">embedded signing</a>. <code>accessCode</code> is set only when the template requires an emailed access code.</p>' + tbl(['Status', 'Meaning'], [
+      ['401 <code>auth</code>', 'Missing, wrong, or revoked API key.'],
+      ['403 <code>email_unverified</code>', 'Confirm the account email before sending.'],
+      ['400', 'Bad input, for example a missing <code>templateId</code>, an invalid email, or a template that is not ready to send.'],
+      ['402 <code>payment_required</code>', 'No documents left. Buy a pack in the app (1 for $1, 10 for $5, 50 for $10), then retry.']
+    ])),
+    card('webhooks', '<h2>Webhooks</h2><p>Add an endpoint on the <a href="/#/developer">Developer</a> page. We POST JSON when a document is <code>document.signed</code> (everyone finished), <code>document.declined</code>, or <code>document.expired</code>. The <b>Send test</b> button sends a <code>webhook.test</code> event.</p>' + code(HOOK_BODY) + tbl(['Event', '<code>data</code> fields'], [
+      ['<code>document.signed</code>', '<code>documentId</code>, <code>name</code>, <code>completed</code>, <code>verifyUrl</code>'],
+      ['<code>document.declined</code>', '<code>documentId</code>, <code>name</code>, <code>reason</code>, <code>signer</code> (<code>name</code>, <code>email</code>)'],
+      ['<code>document.expired</code>', '<code>documentId</code>, <code>name</code>, <code>waiting</code> (names of people who had not signed)'],
+      ['<code>webhook.test</code>', '<code>message</code>, <code>webhookId</code>']
+    ]) + '<h3>Headers</h3><ul><li><code>X-EDS-Event</code>: the event name.</li><li><code>X-EDS-Delivery</code>: a unique delivery ID. Retries reuse it, so use it to skip duplicates.</li><li><code>X-EDS-Timestamp</code>: Unix seconds when this attempt was signed.</li><li><code>X-EDS-Signature-V2</code>: <code>t=TIMESTAMP,v1=HEX</code>, where HEX is the HMAC-SHA256 of <code>TIMESTAMP + "." + raw body</code> using your webhook secret.</li><li><code>X-EDS-Signature</code>: older format, <code>sha256=</code> HMAC of the body only. Prefer V2, which also protects against replays.</li></ul><h3>Verify the signature</h3><p>Use the raw request body, before any JSON parsing.</p>' + code(NODE_VERIFY) + code(PY_VERIFY) + '<h3>Delivery and retries</h3><ul><li>Return any 2xx within 5 seconds. Do slow work after you respond.</li><li>Anything else (an error status, a timeout, or a redirect, which we don’t follow) is retried, up to 6 attempts in all, waiting at least 5 minutes, 30 minutes, 2 hours, 12 hours, and 24 hours between attempts. Retries run with our background jobs, so one can arrive later than that minimum.</li><li>The Developer page lists each delivery with its status code, attempts, and next retry, and has a <b>Redeliver</b> button.</li><li>Endpoints must use https://. Private and internal network addresses are refused.</li></ul>'),
+    card('embed', '<h2>Embedded signing</h2><p>Let people sign inside your website or app instead of opening an email link. On the Developer page, list up to 5 sites (origins such as <code>https://app.example.com</code>) that may embed your signing pages. Then put the <code>embedUrl</code> from the send response in an iframe:</p>' + code(EMBED) + '<ul><li>The embedded page has no Easy Digital Signatures header or menu, only the document and the signing controls.</li><li>The page sends a <code>Content-Security-Policy: frame-ancestors</code> header that names only your listed sites, so browsers refuse to show it in a frame anywhere else. With no sites listed, embedding is off.</li><li>Events are posted only to your listed sites. They tell your page what happened, but treat the <code>document.signed</code> webhook (or the API) as the source of truth before you act on a signature.</li><li>The signer still sees the electronic-signature consent and the same audit trail and certificate are recorded.</li></ul>'),
+    card('nocode', '<h2>No-code: Make and Zapier</h2><p>We don’t have our own app in the Make or Zapier directories yet. Both tools can use the webhooks and API above.</p><h3>Make</h3><ol><li>In a new scenario, add the <b>Webhooks</b> app’s <b>Custom webhook</b> trigger and copy its URL.</li><li>Paste that URL as a webhook endpoint on our Developer page and press <b>Send test</b> so Make learns the data structure.</li><li>Add the next steps, for example a row in Google Sheets with <code>data.name</code> and <code>data.completed</code>.</li><li>To send documents from Make, use the <b>HTTP</b> app’s <b>Make a request</b> module: POST to <code>/api/v1/documents/send</code> with the Authorization header and the JSON body above.</li></ol><h3>Zapier</h3><ol><li>Use <b>Webhooks by Zapier</b> with the <b>Catch Hook</b> trigger and paste its URL as a webhook endpoint here. Zapier lists Webhooks by Zapier as a premium app, which needs a paid Zapier plan.</li><li>For sending, use a Webhooks by Zapier <b>POST</b> action with the same URL, header, and body as the API example.</li></ol><p>Zapier and Make catch-hook URLs can’t check our signature header, so keep those URLs private, and check <code>data.documentId</code> with your records before you act.</p>'),
+    card('more', '<h2>Other things you can automate without code</h2><ul><li><b>Bulk send</b>: one template to many people from a CSV, with extra columns filling the sender’s fields. See <a href="/#/bulk">Bulk send</a> in the app.</li><li><b>Public signing links</b>: a reusable link for a template that anyone can open and sign, for example on your website.</li><li><b>Automatic reminders</b>, <b>expiry</b>, and the <b>after-signing page</b> are template settings, so API sends inherit them. <b>Scheduled sending</b> (pick a date and time) is available in the app.</li><li><b>Proof</b>: every completed document has a certificate of completion and a SHA-256 fingerprint that anyone can check at <a href="/verify">/verify</a>.</li></ul>')
+  ].join('\n'),
+  faqs: [
+    ['Do I need a paid API plan?', 'No. The API is included. Each document you send through it uses one document from your balance, the same as the dashboard: your first is free, then $1 each, 10 for $5, or 50 for $10.'],
+    ['Is there a sandbox?', 'Not a separate one. Send to your own email addresses while you build. Every document you send uses one from your balance.'],
+    ['Can I create a document from a PDF through the API?', 'Not yet. The API sends from templates, which hold the PDF and field positions. Build the template once in the app, then send it as often as you like.'],
+    ['How do I know a webhook really came from you?', 'Check the X-EDS-Signature-V2 header with your webhook secret as shown above, and reject timestamps older than 5 minutes.']
+  ]
+}].map(p => ({ ...p, body: p.body }))

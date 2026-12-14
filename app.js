@@ -1824,7 +1824,7 @@ async function developer() {
   const hookSecret = sessionStorage.getItem('eds_new_hook')
   if (revealed) sessionStorage.removeItem('eds_new_key')
   if (hookSecret) sessionStorage.removeItem('eds_new_hook')
-  V.innerHTML = `<h1>Developer</h1><p style="color:var(--mut)">Send documents from a template with an API key, and get notified when a document is signed, declined, or expired.</p>
+  V.innerHTML = `<h1>Developer</h1><p style="color:var(--mut)">Send documents from a template with an API key, and get notified when a document is signed, declined, or expired. <a href="/developers" target="_blank" rel="noopener">Read the full API docs</a>.</p>
   ${revealed ? `<div class="card" style="border-color:var(--acc)"><h3>Copy your API key now</h3><p>This is the only time it will be shown.</p><p class="mono" style="word-break:break-all">${esc(revealed)}</p><button id="ckey">Copy key</button></div>` : ''}
   <div class="card"><h3>API keys</h3>
     ${keys.length ? table(['Name', 'Key', 'Last used', ''], keys.map(k => `<tr><td>${esc(k.name)}</td><td class="mono">${esc(k.prefix)}</td><td>${fmt(k.lastUsed)}</td><td><a href="javascript:void 0" data-rk="${k.id}">Revoke</a></td></tr>`)) : '<p class="note">No keys yet.</p>'}
