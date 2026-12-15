@@ -101,6 +101,16 @@ async function stampFields(pd, fields) {
   return { font, bold }
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+// ISO timestamps become readable UTC, e.g. 'Dec 14, 2026 23:41:05 UTC'. Anything else is left as it is.
+export function utcText(v) {
+  if (!v) return ''
+  const d = new Date(v)
+  if (Number.isNaN(d.getTime())) return String(v)
+  const p = n => String(n).padStart(2, '0')
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} UTC`
+}
+
 function cursor(pd, font, bold) {
   let page = pd.addPage([612, 792])
   page.drawRectangle({ x: 0, y: 772, width: 612, height: 20, color: TEAL })
@@ -152,7 +162,9 @@ export async function sealPdf({ original, doc, verifyUrl, publicVerifyUrl }) {
   pen.text('Document: ' + (doc.name || 'Untitled'), 12, cbold)
   pen.text('Document ID: ' + doc.id, 9)
   pen.text('Status: completed', 10)
-  pen.text('Completed: ' + (doc.completed || new Date().toISOString()), 10)
+  if (doc.sender) pen.text('Sent by: ' + doc.sender, 10)
+  if (doc.sent) pen.text('Sent: ' + utcText(doc.sent), 10)
+  pen.text('Completed: ' + utcText(doc.completed || new Date().toISOString()), 10)
   pen.text('Pages in the signed document (before this certificate): ' + sourcePages, 10)
   pen.text('Fields: ' + (doc.fields || []).length, 10)
   pen.text('Routing: ' + (doc.ordered ? 'sequential' : 'parallel'), 10)
@@ -172,16 +184,16 @@ export async function sealPdf({ original, doc, verifyUrl, publicVerifyUrl }) {
   pen.space(8)
   pen.text('Recipients', 13, cbold)
   for (const s of doc.signers || []) {
-    const when = s.doneAt ? `${s.role === 'approver' ? 'approved' : 'signed'} ${s.doneAt}` : (s.role === 'cc' ? 'copied' : 'pending')
+    const when = s.doneAt ? `${s.role === 'approver' ? 'approved' : 'signed'} ${utcText(s.doneAt)}` : (s.role === 'cc' ? 'copied' : 'pending')
     pen.text(`${s.name || 'Signer'} <${s.email || 'no email'}>  role ${s.role}  ${when}`, 9)
     if (s.signIp || s.viewIp) pen.text(`IP ${s.signIp || s.viewIp || 'n/a'}  ${s.signUa || ''}`, 8, cfont, MUTED, 3)
-    if (s.consentAt) pen.text(`Consent ${s.consentAt} from ${s.consentIp || 'n/a'} (${doc.consentVersion || 'esign'})`, 8, cfont, MUTED, 3)
+    if (s.consentAt) pen.text(`Consent ${utcText(s.consentAt)} from ${s.consentIp || 'n/a'} (${doc.consentVersion || 'esign'})`, 8, cfont, MUTED, 3)
   }
   pen.space(8)
-  pen.text('Audit trail', 13, cbold)
+  pen.text('Audit trail (' + (doc.events || []).length + ' events)', 13, cbold)
   pen.text('All times are UTC.', 8, cfont, MUTED, 4)
   for (const e of doc.events || []) {
-    pen.text(`${e.ts || ''}  ${e.t || e.type || ''}  (${e.who || ''}${e.email ? ' <' + e.email + '>' : ''})  ${e.ip || ''}`, 8, cfont, INK, 3)
+    pen.text(`${utcText(e.ts)}  ${e.t || e.type || ''}  (${e.who || ''}${e.email ? ' <' + e.email + '>' : ''})  ${e.ip || ''}`, 8, cfont, INK, 3)
     if (e.ua) pen.text(e.ua, 7, cfont, MUTED, 3)
   }
   if (doc.consentText) {
@@ -191,6 +203,13 @@ export async function sealPdf({ original, doc, verifyUrl, publicVerifyUrl }) {
   }
   pen.space(10)
   pen.text('Each signer who completed the document checked an on-screen consent to do business electronically and clicked Finish (or Approve) before their signature was applied. Easy Digital Signatures is operated by Boreal MT LLC, which is not a party to this document and does not verify signers\' identities beyond the email address or access code used. Audit records are kept for at least 7 years after completion. This page is an audit record, not legal advice.', 8, cfont, MUTED, 4)
+  const certPages = sealed.getPages().slice(sourcePages)
+  certPages.forEach((pg, i) => {
+    const foot = latin('Easy Digital Signatures  |  Certificate of completion  |  Document ID: ' + doc.id)
+    pg.drawText(foot, { x: 54, y: 26, size: 7.5, font: cfont, color: MUTED })
+    const num = 'Certificate page ' + (i + 1) + ' of ' + certPages.length
+    pg.drawText(num, { x: 558 - cfont.widthOfTextAtSize(num, 7.5), y: 26, size: 7.5, font: cfont, color: MUTED })
+  })
   const finalBytes = Buffer.from(await sealed.save())
   return { bytes: finalBytes, contentHash, finalHash: sha256(finalBytes) }
 }

@@ -1691,6 +1691,8 @@ export async function completeDocument(ctx, id) {
       ordered: doc.ordered_sign,
       hashOrig: doc.original_sha256 || sha256(original),
       completed: completedAt,
+      sender: owner ? [owner.full_name, owner.email ? '<' + owner.email + '>' : ''].filter(Boolean).join(' ') : '',
+      sent: iso(doc.sent_at),
       consentVersion: CONSENT_VERSION,
       fields: decryptAllFields(asJson(doc.fields, []), ctx.config.jwtSecret),
       signers: mappedSigners,
