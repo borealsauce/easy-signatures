@@ -3432,5 +3432,556 @@ export const TEMPLATE_LIBRARY = [
    }
   ],
   "bottom": 213
+ },
+ {
+  "key": "personal-loan-agreement",
+  "file": "personal-loan-agreement.pdf",
+  "title": "Personal loan agreement",
+  "category": "Personal",
+  "blurb": "Amount, interest, repayment schedule, and late payment terms between a lender and borrower.",
+  "roles": [
+   "Lender",
+   "Borrower"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4154,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4331,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4659,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4987,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.5164,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5492,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1508,
+    "y": 0.125,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Lender",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5774,
+    "y": 0.125,
+    "w": 0.2862,
+    "h": 0.0164,
+    "label": "Borrower",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2161,
+    "y": 0.1515,
+    "w": 0.2671,
+    "h": 0.0164,
+    "label": "Lender address",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6412,
+    "y": 0.1515,
+    "w": 0.2194,
+    "h": 0.0164,
+    "label": "Borrower address",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1894,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Date of loan",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.198,
+    "y": 0.2323,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Amount lent:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4409,
+    "y": 0.2323,
+    "w": 0.4006,
+    "h": 0.0164,
+    "label": "Date received",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1541,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Interest",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5568,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Total to repay:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2368,
+    "y": 0.2854,
+    "w": 0.6105,
+    "h": 0.0164,
+    "label": "Payment schedule",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2254,
+    "y": 0.3119,
+    "w": 0.6296,
+    "h": 0.0164,
+    "label": "Payment method",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2249,
+    "y": 0.3662,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Late fee (if any):",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4616,
+    "y": 0.3662,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Grace period",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5511,
+    "y": 0.3927,
+    "w": 0.248,
+    "h": 0.0164,
+    "label": "Other terms",
+    "required": false
+   }
+  ],
+  "bottom": 301
+ },
+ {
+  "key": "child-travel-consent",
+  "file": "child-travel-consent.pdf",
+  "title": "Child travel consent letter",
+  "category": "Family",
+  "blurb": "Parent or guardian permission for a child to travel with another adult.",
+  "roles": [
+   "Parent / guardian"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3889,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4066,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4394,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1837,
+    "y": 0.125,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Child name",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6347,
+    "y": 0.125,
+    "w": 0.2194,
+    "h": 0.0164,
+    "label": "Date of birth",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1997,
+    "y": 0.1515,
+    "w": 0.3053,
+    "h": 0.0164,
+    "label": "Traveling with",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6815,
+    "y": 0.1515,
+    "w": 0.1526,
+    "h": 0.0164,
+    "label": "Relationship to child",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2027,
+    "y": 0.178,
+    "w": 0.6296,
+    "h": 0.0164,
+    "label": "Destination(s)",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.212,
+    "y": 0.2045,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "Departure date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4587,
+    "y": 0.2045,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "Return date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.7268,
+    "y": 0.2045,
+    "w": 0.0954,
+    "h": 0.0164,
+    "label": "Airline / carrier",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1427,
+    "y": 0.3396,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Name",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5491,
+    "y": 0.3396,
+    "w": 0.3148,
+    "h": 0.0164,
+    "label": "Phone",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1398,
+    "y": 0.3662,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Email",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6435,
+    "y": 0.3662,
+    "w": 0.2194,
+    "h": 0.0164,
+    "label": "Emergency contact",
+    "required": false
+   }
+  ],
+  "bottom": 388
+ },
+ {
+  "key": "tutoring-agreement",
+  "file": "tutoring-agreement.pdf",
+  "title": "Tutoring agreement",
+  "category": "Education",
+  "blurb": "Sessions, rates, payment, and cancellation terms between a tutor and a family.",
+  "roles": [
+   "Tutor",
+   "Parent / student"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3889,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4066,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4394,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4722,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.4899,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5227,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1354,
+    "y": 0.125,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Tutor",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6127,
+    "y": 0.125,
+    "w": 0.2385,
+    "h": 0.0164,
+    "label": "Parent / student",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2037,
+    "y": 0.1515,
+    "w": 0.2671,
+    "h": 0.0164,
+    "label": "Student name",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6289,
+    "y": 0.1515,
+    "w": 0.2194,
+    "h": 0.0164,
+    "label": "Subject(s) / grade",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.172,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Start date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5212,
+    "y": 0.178,
+    "w": 0.3148,
+    "h": 0.0164,
+    "label": "Location or online",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2146,
+    "y": 0.2323,
+    "w": 0.62,
+    "h": 0.0164,
+    "label": "Days and times",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2094,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Session length",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3927,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Rate:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1968,
+    "y": 0.2854,
+    "w": 0.6487,
+    "h": 0.0164,
+    "label": "Payment due",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3897,
+    "y": 0.3396,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Notice needed to cancel or reschedule",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.7442,
+    "y": 0.3396,
+    "w": 0.0572,
+    "h": 0.0164,
+    "label": "Missed session policy",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1879,
+    "y": 0.3662,
+    "w": 0.6487,
+    "h": 0.0164,
+    "label": "Other terms",
+    "required": false
+   }
+  ],
+  "bottom": 322
  }
 ]

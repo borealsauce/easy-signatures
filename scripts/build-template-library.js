@@ -28,7 +28,10 @@ const meta = {
   'nanny-work-agreement.pdf': ['Household', 'Schedule, pay, duties, time off, and notice for a nanny or caregiver.'],
   'catering-contract.pdf': ['Events', 'Event date, menu, guest count, deposit, and cancellation terms for catering.'],
   'mutual-nda.pdf': ['Business', 'Two parties agree to keep shared confidential information private.'],
-  'roommate-agreement.pdf': ['Household', 'Rent split, bills, house rules, and move-out notice between roommates.']
+  'roommate-agreement.pdf': ['Household', 'Rent split, bills, house rules, and move-out notice between roommates.'],
+  'personal-loan-agreement.pdf': ['Personal', 'Amount, interest, repayment schedule, and late payment terms between a lender and borrower.'],
+  'child-travel-consent.pdf': ['Family', 'Parent or guardian permission for a child to travel with another adult.'],
+  'tutoring-agreement.pdf': ['Education', 'Sessions, rates, payment, and cancellation terms between a tutor and a family.']
 }
 
 async function layout(t) {

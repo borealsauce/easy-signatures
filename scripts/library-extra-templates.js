@@ -60,5 +60,45 @@ export const EXTRA_TEMPLATES = [
     ['h', 'Moving out'],
     ['p', 'Notice before moving out: ____________ days.   Other terms: ___________________________'],
     ['sig', ['Roommate', 'Roommate', 'Roommate']]
+  ] },
+  { file: 'personal-loan-agreement.pdf', note, title: 'Personal Loan Agreement', parts: [
+    ['p', 'Lender: ___________________________________   Borrower: ______________________________'],
+    ['p', 'Lender address: ____________________________   Borrower address: _______________________'],
+    ['p', 'Date of loan: ____________________'],
+    ['h', 'Loan amount and repayment'],
+    ['p', 'Amount lent: $____________   Date received: __________________________________________'],
+    ['p', 'Interest: ____________ % per year, or none   Total to repay: $____________'],
+    ['p', 'Payment schedule: ________________________________________________________________'],
+    ['p', 'Payment method: __________________________________________________________________'],
+    ['h', 'Late payment and early repayment'],
+    ['p', 'Late fee (if any): $____________   Grace period: ____________ days'],
+    ['p', 'The borrower may repay early without penalty.   Other terms: __________________________'],
+    ['sig', ['Lender', 'Borrower']]
+  ] },
+  { file: 'child-travel-consent.pdf', note, title: 'Child Travel Consent Letter', parts: [
+    ['p', 'Child name: ___________________________________   Date of birth: _______________________'],
+    ['p', 'Traveling with: ________________________________   Relationship to child: ________________'],
+    ['p', 'Destination(s): __________________________________________________________________'],
+    ['p', 'Departure date: ______________   Return date: ______________   Airline / carrier: __________'],
+    ['h', 'Consent'],
+    ['p', 'I am the parent or legal guardian of the child named above and give permission for the'],
+    ['p', 'child to travel as described.'],
+    ['h', 'Parent or guardian contact'],
+    ['p', 'Name: ___________________________________   Phone: _________________________________'],
+    ['p', 'Email: ___________________________________   Emergency contact: _______________________'],
+    ['sig', ['Parent / guardian']]
+  ] },
+  { file: 'tutoring-agreement.pdf', note, title: 'Tutoring Agreement', parts: [
+    ['p', 'Tutor: ___________________________________   Parent / student: _________________________'],
+    ['p', 'Student name: ____________________________   Subject(s) / grade: _______________________'],
+    ['p', 'Start date: ____________________   Location or online: _________________________________'],
+    ['h', 'Sessions and fees'],
+    ['p', 'Days and times: _________________________________________________________________'],
+    ['p', 'Session length: ____________   Rate: $____________ per hour / session'],
+    ['p', 'Payment due: ____________________________________________________________________'],
+    ['h', 'Cancellations'],
+    ['p', 'Notice needed to cancel or reschedule: ____________ hours.   Missed session policy: ______'],
+    ['p', 'Other terms: ____________________________________________________________________'],
+    ['sig', ['Tutor', 'Parent / student']]
   ] }
 ]
