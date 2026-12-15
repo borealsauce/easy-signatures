@@ -1362,12 +1362,20 @@ const HELP_TOPICS = [
   ['Track', 'Timeline and audit trail', ['Open <b>Timeline</b> on a sent document to see each recipient’s progress and every event, grouped by day.', 'Completed documents have a certificate of completion with times, IP addresses, and SHA-256 fingerprints.', 'Anyone can check a completed file on the <a href="/verify">verify page</a>.']],
   ['Account', 'Branding', ['In Settings, add your company name, color, and logo. They appear on your signing emails and on the signing page.']],
   ['Account', 'Pricing and credits', ['Your first document is free after you confirm your email and verify a mobile number.', 'After that, each send uses one credit: 1 document for $1, 10 for $5, or 50 for $10. There is no monthly subscription.', 'See <a href="#/pricing">Pricing</a> for details.']],
+  ['Signers', 'For signers: how to sign', ['Open the link in the signing email. You do not need an account.', 'Agree to use electronic records, then click each field to sign, initial, or fill it in. Draw, type, or upload your signature.', 'Click Finish. You get a copy of the completed document by email once everyone has signed.']],
+  ['Signers', 'For signers: decline or assign to someone else', ['If you do not want to sign, use <b>Decline</b> and give a reason. The sender is told.', 'If the document was meant for someone else, use <b>Assign to someone else</b> and enter their name and email. The new person gets the link.']],
+  ['Signers', 'Signing on a phone', ['The signing page works on phones and tablets. Fields are listed in order, and the next field is highlighted.', 'Rotate the phone to landscape if the page is small.']],
+  ['Recipients', 'Approvers, in-person signers, and copies', ['An <b>approver</b> approves or declines with a reason and does not sign.', 'An <b>in-person signer</b> signs on your device. Hand them the device when their turn comes.', 'A <b>copy</b> recipient gets the completed document but does not sign.']],
+  ['Recipients', 'Private notes for one signer', ['Open the recipient in the editor and add a <b>Private note</b>. Only that signer sees it, on the signing page and in their email.']],
+  ['Send', 'Expiry, voiding, and redirect after signing', ['Documents expire after a set number of days. On a waiting document, use <b>Change expiry</b> to give signers more or less time.', 'Use <b>Void</b> with a reason to cancel a signing request. Signers are told and their links stop working.', 'Set a <b>redirect URL</b> to send signers to your own page after they finish.']],
+  ['Track', 'Compare versions and downloads', ['Use <b>Compare</b> to see word-level changes between two versions of a document.', 'Completed documents can be downloaded as a sealed PDF with the certificate, or as a certificate-only PDF. Download a ZIP of several completed documents from the dashboard.', 'The audit trail can be downloaded as a CSV.']],
+  ['Account', 'Team', ['On the <a href="#/team">Team</a> page, invite people to share templates and documents.']],
   ['Developers', 'API and webhooks', ['Create an API key on the <a href="#/developer">Developer</a> page to send templates, check status, download signed PDFs, void, and remind.', 'See the <a href="/developers">API documentation</a> for endpoints and webhooks.']]
 ]
 function helpCenter() {
   const cats = [...new Set(HELP_TOPICS.map(t => t[0]))]
   V.innerHTML = `<div class="row"><h1 style="margin:0">Help center</h1><span class="sp"></span><input id="hq" type="search" aria-label="Search help topics" placeholder="Search help" style="min-width:240px"></div>
-  <p class="note">Short answers for sending, signing, and tracking documents. Still stuck? <a href="#/contact">Contact us</a>.</p>
+  <p class="note">Short answers for sending, signing, and tracking documents. Still stuck? <a href="#/contact">Contact us</a>. See also the <a href="/faq">FAQ</a>.</p>
   <div class="row" id="hcats" style="gap:6px;flex-wrap:wrap;margin-bottom:12px"><button class="sm on" data-hcat="">All</button>${cats.map(c => `<button class="sm" data-hcat="${esc(c)}">${esc(c)}</button>`).join('')}</div><div id="hlist"></div>`
   let cat = ''
   const draw = () => {
