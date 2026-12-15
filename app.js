@@ -759,25 +759,42 @@ async function remind(id) {
   toast(r.ok ? (r.json.reminded ? `Signing link resent to ${r.json.reminded} signer${r.json.reminded === 1 ? '' : 's'}` : 'No one is waiting to sign') : (r.json?.message || 'Could not resend'))
   if (r.ok) { await hydrate(); route() }
 }
+function tlKind(t) {
+  t = String(t || '').toLowerCase()
+  if (/declin|void|expire|fail|bounce/.test(t)) return ['bad', '⛔']
+  if (/sign|approv|complet|finish/.test(t)) return ['ok', '✅']
+  if (/view|open/.test(t)) return ['view', '👀']
+  if (/remind|resent|resend|email|sent|deliver/.test(t)) return ['mail', '✉️']
+  return ['other', '•']
+}
 function timeline(id) {
   const d = doc(id)
   const pend = ['sent', 'waiting'].includes(d.status) ? d.signers.filter(x => x.role !== 'cc' && !x.done && !x.declined) : []
   const remindRows = pend.length ? `<h4>Recipients still to sign</h4>` + pend.map(x => `<p style="font-size:13px;margin:4px 0"><b>${esc(x.name)}</b> ${esc(x.email || '')} · ${x.email ? `<a href="javascript:remindOne('${d.id}','${x.id}')">Send reminder</a>` : '<span class="note">no email</span>'}</p>`).join('') : ''
-  modal(`<h3>${esc(d.name)}</h3>` + remindRows + `<div class="tl"><div class="tl">${d.events.map(e => `<div><b>${esc(e.t)}</b><br><small>${fmt(e.ts)} · ${esc(e.who || '')}${e.ip ? ' · ' + esc(e.ip) : ''}</small></div>`).join('') || '<p>No activity yet.</p>'}</div><p><button onclick="closeModal()">Close</button></p>`) }
-function fixRecipient(id) {
-  const d = doc(id); if (!d) return
-  const open = d.signers.filter(s => !s.done && !s.declined)
-  if (!open.length) return toast('Everyone has already signed')
-  modal(`<h3>Edit a recipient</h3><p class="note">Fix a typo or send to the right person. The new address gets a fresh signing link, and the old link stops working. This is logged in the audit trail and doesn’t use a credit.</p>${open.map(s => `<form class="fixr" data-sid="${s.id}" style="border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0"><label class="f" for="fn-${s.id}">Name</label><input id="fn-${s.id}" name="n" value="${esc(s.name || '')}" maxlength="120" style="width:100%" autocomplete="off"><label class="f" for="fe-${s.id}">Email</label><input id="fe-${s.id}" name="e" type="email" value="${esc(s.email || '')}" maxlength="200" style="width:100%" autocomplete="off"><div class="row" style="margin-top:8px"><button class="p" type="submit">Save${s.role === 'cc' ? '' : ' and resend'}</button><span class="note" role="status" aria-live="polite"></span></div></form>`).join('')}<button onclick="closeModal()">Close</button>`)
-  document.querySelectorAll('.fixr').forEach(f => f.onsubmit = async e => {
-    e.preventDefault()
-    const b = f.querySelector('button'), msg = f.querySelector('[role=status]'); b.disabled = true; msg.textContent = 'Saving…'
-    const r = await api('/api/documents/' + id + '/signers/' + f.dataset.sid, { method: 'PATCH', body: { name: f.querySelector('[name=n]').value, email: f.querySelector('[name=e]').value } })
-    b.disabled = false
-    if (!r.ok) { msg.textContent = r.json?.message || 'Could not save'; return }
-    msg.textContent = r.json.emailed ? 'Saved. New link sent.' : 'Saved. They’ll get the link when it’s their turn.'
-    await hydrate(); if (!location.hash || location.hash === '#/' || location.hash.startsWith('#/app')) dashboard()
-  })
+  const chain = (d.signers || [])
+  const cur = d.ordered ? chain.find(x => x.role !== 'cc' && !x.done && !x.declined) : null
+  const state = x => x.declined ? 'Declined' : x.done ? (x.role === 'approver' ? 'Approved' : 'Signed') + (x.doneAt ? ' ' + fmt(x.doneAt) : '') : x.role === 'cc' ? 'Gets a copy' : cur && cur.id !== x.id && d.ordered && ['sent', 'waiting'].includes(d.status) ? 'Waiting for their turn' : x.viewed ? 'Viewed, not signed yet' : ['sent', 'waiting'].includes(d.status) ? 'Not opened yet' : d.status === 'draft' ? 'Draft' : d.status
+  const progress = chain.length && d.status !== 'draft' ? `<h4 style="margin:10px 0 4px">Recipients${d.ordered ? ' (signing in order)' : ''}</h4><ol class="tlprog" style="margin:0 0 6px;padding-left:${d.ordered ? '22px' : '0'};list-style:${d.ordered ? 'decimal' : 'none'}">${chain.map(x => `<li style="margin:3px 0;font-size:13px"><b>${esc(x.name || 'Recipient')}</b>${x.email ? ' <span class="note">' + esc(x.email) + '</span>' : ''} · ${esc(state(x))}</li>`).join('')}</ol>` : ''
+  const evs = d.events || []
+  const people = [...new Set(evs.map(e => e.who).filter(Boolean))]
+  const filters = `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0"><label for="tlwho" style="font-size:13px">Show activity by</label><select id="tlwho" style="max-width:220px"><option value="">Everyone</option>${people.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select><span class="sp"></span><span class="note" id="tlcount" role="status"></span></div>`
+  modal(`<h3 id="mtitle">${esc(d.name)} · timeline</h3><p style="margin:4px 0"><span class="pill s-${d.status}">${esc(d.status)}</span>${d.ordered ? ' <span class="note">Signs in order</span>' : ''}</p>` + progress + remindRows + (evs.length ? filters : '') + `<div class="tl" id="tllist"></div><div class="row" style="margin-top:10px;gap:8px"><button onclick="auditCsv('${d.id}')">Download audit trail (CSV)</button><span class="sp"></span><button class="p" onclick="closeModal()">Close</button></div>`)
+  const draw = () => {
+    const who = $('#tlwho')?.value || ''
+    const list = evs.filter(e => !who || e.who === who)
+    let day = ''
+    $('#tllist').innerHTML = list.map(e => {
+      const dd = e.ts ? new Date(e.ts).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : ''
+      const head = dd !== day ? `<div class="tlday" style="font-weight:700;font-size:12px;margin:10px 0 4px;color:var(--mut)">${esc(dd)}</div>` : ''
+      day = dd
+      const [k, ic] = tlKind(e.t)
+      const time = e.ts ? new Date(e.ts).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : ''
+      return head + `<div class="tlev tl-${k}"><b>${ic} ${esc(e.t)}</b><br><small>${esc(time)} · ${esc(e.who || '')}${e.email ? ' &lt;' + esc(e.email) + '&gt;' : ''}${e.ip ? ' · ' + esc(e.ip) : ''}</small>${e.ua ? `<br><small class="note" title="${esc(e.ua)}">${esc(String(e.ua).slice(0, 90))}</small>` : ''}</div>`
+    }).join('') || '<p>No activity yet.</p>'
+    if ($('#tlcount')) $('#tlcount').textContent = list.length + ' event' + (list.length === 1 ? '' : 's')
+  }
+  draw()
+  if ($('#tlwho')) $('#tlwho').onchange = draw
 }
 async function pdfText(bytes) {
   const pdf = await (await pdfjs()).getDocument({ data: bytes.slice() }).promise
@@ -845,6 +862,21 @@ async function resendCopy(id, signerId) {
   }
 }
 
+function fixRecipient(id) {
+  const d = doc(id); if (!d) return
+  const open = d.signers.filter(s => !s.done && !s.declined)
+  if (!open.length) return toast('Everyone has already signed')
+  modal(`<h3>Edit a recipient</h3><p class="note">Fix a typo or send to the right person. The new address gets a fresh signing link, and the old link stops working. This is logged in the audit trail and doesn’t use a credit.</p>${open.map(s => `<form class="fixr" data-sid="${s.id}" style="border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0"><label class="f" for="fn-${s.id}">Name</label><input id="fn-${s.id}" name="n" value="${esc(s.name || '')}" maxlength="120" style="width:100%" autocomplete="off"><label class="f" for="fe-${s.id}">Email</label><input id="fe-${s.id}" name="e" type="email" value="${esc(s.email || '')}" maxlength="200" style="width:100%" autocomplete="off"><div class="row" style="margin-top:8px"><button class="p" type="submit">Save${s.role === 'cc' ? '' : ' and resend'}</button><span class="note" role="status" aria-live="polite"></span></div></form>`).join('')}<button onclick="closeModal()">Close</button>`)
+  document.querySelectorAll('.fixr').forEach(f => f.onsubmit = async e => {
+    e.preventDefault()
+    const b = f.querySelector('button'), msg = f.querySelector('[role=status]'); b.disabled = true; msg.textContent = 'Saving…'
+    const r = await api('/api/documents/' + id + '/signers/' + f.dataset.sid, { method: 'PATCH', body: { name: f.querySelector('[name=n]').value, email: f.querySelector('[name=e]').value } })
+    b.disabled = false
+    if (!r.ok) { msg.textContent = r.json?.message || 'Could not save'; return }
+    msg.textContent = r.json.emailed ? 'Saved. New link sent.' : 'Saved. They’ll get the link when it’s their turn.'
+    await hydrate(); if (!location.hash || location.hash === '#/' || location.hash.startsWith('#/app')) dashboard()
+  })
+}
 function auditCsv(id) {
   const d = doc(id); if (!d) return
   const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' }
