@@ -316,9 +316,9 @@ function nav() {
   if (logo) logo.setAttribute('href', h.startsWith('#/sign/') ? h : '#/')
   if (h.startsWith('#/sign/')) { $('#nav').innerHTML = '<span class="sp"></span><span style="font-size:13px;color:var(--mut)">Secure signing link</span>'; document.body.classList.remove('navopen'); return }
   if (!S.me) {
-    $('#nav').innerHTML = `<a href="#/pricing" class="${h.startsWith('#/pricing') ? 'on' : ''}">Pricing</a><a href="#/contact">Need help?</a><span class="sp"></span><a href="#/login">Log in</a><a href="#/signup" class="btn p" style="color:#fff">Sign up</a>`
+    $('#nav').innerHTML = `<a href="#/pricing" class="${h.startsWith('#/pricing') ? 'on' : ''}">Pricing</a><a href="#/help">Help</a><a href="#/contact">Need help?</a><span class="sp"></span><a href="#/login">Log in</a><a href="#/signup" class="btn p" style="color:#fff">Sign up</a>`
   } else {
-    $('#nav').innerHTML = NAV.map(([u, l]) => `<a href="${u}" class="${h.startsWith(u) ? 'on' : ''}">${l}</a>`).join('') + `<a href="#/contact">Need help?</a><span class="sp"></span>${meter()}<a href="#/new" class="btn p" style="color:#fff">+ New document</a><a href="#/settings">${esc(S.me.name.split(' ')[0])}</a>`
+    $('#nav').innerHTML = NAV.map(([u, l]) => `<a href="${u}" class="${h.startsWith(u) ? 'on' : ''}">${l}</a>`).join('') + `<a href="#/help">Help</a><a href="#/contact">Need help?</a><span class="sp"></span>${meter()}<a href="#/new" class="btn p" style="color:#fff">+ New document</a><a href="#/settings">${esc(S.me.name.split(' ')[0])}</a>`
   }
   document.body.classList.remove('navopen')
 }
@@ -326,7 +326,7 @@ async function route() {
   const hash = location.hash || '#/'
   const pricingAnchor = hash === '#pricing'
   const [, r, a] = (pricingAnchor ? '#/' : hash).split('/')
-  const pub = ['', 'pricing', 'login', 'signup', 'sign', 'form', 'phone', 'contact', 'forgot', 'reset', 'team-invite']
+  const pub = ['', 'pricing', 'login', 'signup', 'sign', 'form', 'phone', 'contact', 'help', 'forgot', 'reset', 'team-invite']
   document.body.classList.toggle('marketing', (r || '') === '')
   if ((r || '') !== 'sign') document.body.classList.remove('signing-m')
   if (S.me) { await flushNow(); activeId = null; if (r !== 'sign' && !skipHydrate) await hydrate() }
@@ -335,7 +335,7 @@ async function route() {
   window.scrollTo(0, 0)
   if (!S.me && !pub.includes(r || '')) { location.hash = '#/login'; return }
   const R = {
-    '': landing, pricing, login, signup, phone, contact, forgot, reset: () => resetPw(a), app: dashboard, new: newDoc, edit: () => editor(a),
+    '': landing, pricing, login, signup, phone, contact, forgot, reset: () => resetPw(a), help: helpCenter, app: dashboard, new: newDoc, edit: () => editor(a),
     sign: () => signToken(a), inperson: () => inperson(a), cert: () => cert(a), templates, contacts: contactsPage, links, form: () => publicForm(a), bulk, proposal, team, 'team-invite': () => teamInvite(a), developer, compare: () => compareView(a), settings
   }
   if (['sign', 'inperson', 'edit', 'form', 'compare'].includes(r)) { warmPdfLibs(); await sigFontsReady() } else if (S.me) { warmPdfLibs(); sigFontsReady() }
@@ -1348,6 +1348,36 @@ async function contactBlank() {
   const r = await api('/api/documents/blank', { method: 'POST', body: { name: 'Untitled document', pages: 1 } })
   if (!r.ok) return toast(r.json?.message || 'Could not start a blank document')
   await hydrate(); location.hash = '#/edit/' + r.json.id
+}
+// In-app help center: searchable how-to topics. Pricing text matches the pricing page; no changes to prices.
+const HELP_TOPICS = [
+  ['Start', 'Send your first document', ['Open <a href="#/new">New document</a> and upload a PDF, Word file, spreadsheet, or image, or start from a blank page. Files can be up to 25 MB.', 'Or pick a ready-made agreement from the template library on that page. Its signature fields are already placed.', 'Add recipients, place fields, then click Send.']],
+  ['Start', 'Template library', ['The template library has common agreements such as a bill of sale, NDA, change order, nanny agreement, and catering contract.', 'Choose <b>Use this agreement</b> to start a draft, or <b>Add to my templates</b> on the Templates page to keep a copy you can edit.', 'These are general forms, not legal advice.']],
+  ['Fields', 'Place and assign fields', ['In the editor, click a field type on the left, then click the page. Shift+click places another of the same field. Esc cancels.', 'Drag a field to move it, and use the corner handle to resize it.', 'Pick the recipient a field belongs to. Fields marked <b>Me</b> are filled in by you before sending.']],
+  ['Recipients', 'Recipients and signing order', ['Add each person with a name and email. A recipient can be a signer, approver, in-person signer, or someone who only gets a copy.', 'Turn on <b>Sign in order</b> to send the link to each person after the one before finishes. Leave it off to send to everyone at the same time.', 'Contacts are gathered from people you have sent to. On the Contacts page, <b>Use this contact</b> starts a document with that person already added.']],
+  ['Recipients', 'Fix a recipient or resend a link', ['For a document waiting for signatures, use <b>Edit recipient</b> to fix a typo. The old link stops working and a new one is sent.', 'Use <b>Resend</b> to remind people who have not signed. You can resend once every 24 hours.', 'Select several documents on the dashboard and use <b>Send reminders</b> to remind them all at once.']],
+  ['Send', 'Schedule, message, and email subject', ['Use <b>Schedule</b> to send later. You can cancel or change a scheduled send before it goes out.', 'Add a message that appears in the signing email.', 'Set an optional email subject. You can use {document}, {sender}, and {recipient}.']],
+  ['Send', 'Templates, signing links, and bulk send', ['Save a document as a template to reuse its fields and roles.', 'A signing link lets people open a template and sign it themselves, for example from your website.', 'Bulk send sends one template to many people from a list.']],
+  ['Track', 'Dashboard: search, folders, tags, and dates', ['Filter by status, folder, or tag, and search by document, signer, or email.', 'Use the created-date buttons (Last 7 days, Last 30 days, This month, This year) or pick From and To dates.', 'Select documents to move them, add or remove tags, send reminders, download a ZIP, void, or delete drafts.']],
+  ['Track', 'Timeline and audit trail', ['Open <b>Timeline</b> on a sent document to see each recipient’s progress and every event, grouped by day.', 'Completed documents have a certificate of completion with times, IP addresses, and SHA-256 fingerprints.', 'Anyone can check a completed file on the <a href="/verify">verify page</a>.']],
+  ['Account', 'Branding', ['In Settings, add your company name, color, and logo. They appear on your signing emails and on the signing page.']],
+  ['Account', 'Pricing and credits', ['Your first document is free after you confirm your email and verify a mobile number.', 'After that, each send uses one credit: 1 document for $1, 10 for $5, or 50 for $10. There is no monthly subscription.', 'See <a href="#/pricing">Pricing</a> for details.']],
+  ['Developers', 'API and webhooks', ['Create an API key on the <a href="#/developer">Developer</a> page to send templates, check status, download signed PDFs, void, and remind.', 'See the <a href="/developers">API documentation</a> for endpoints and webhooks.']]
+]
+function helpCenter() {
+  const cats = [...new Set(HELP_TOPICS.map(t => t[0]))]
+  V.innerHTML = `<div class="row"><h1 style="margin:0">Help center</h1><span class="sp"></span><input id="hq" type="search" aria-label="Search help topics" placeholder="Search help" style="min-width:240px"></div>
+  <p class="note">Short answers for sending, signing, and tracking documents. Still stuck? <a href="#/contact">Contact us</a>.</p>
+  <div class="row" id="hcats" style="gap:6px;flex-wrap:wrap;margin-bottom:12px"><button class="sm on" data-hcat="">All</button>${cats.map(c => `<button class="sm" data-hcat="${esc(c)}">${esc(c)}</button>`).join('')}</div><div id="hlist"></div>`
+  let cat = ''
+  const draw = () => {
+    const q = ($('#hq').value || '').trim().toLowerCase()
+    const list = HELP_TOPICS.filter(t => (!cat || t[0] === cat) && (!q || (t[1] + ' ' + t[2].join(' ')).toLowerCase().includes(q)))
+    $('#hlist').innerHTML = list.length ? list.map(t => `<details class="card" style="margin-bottom:8px;padding:12px 16px"${q ? ' open' : ''}><summary style="cursor:pointer;font-weight:600">${esc(t[1])} <span class="note" style="font-weight:400">· ${esc(t[0])}</span></summary><div style="margin-top:8px">${t[2].map(p => `<p style="margin:6px 0">${p}</p>`).join('')}</div></details>`).join('') : '<div class="card"><h3>No help topics match</h3><p>Try another word, or <a href="#/contact">contact us</a>.</p></div>'
+  }
+  $('#hq').oninput = draw
+  $('#hcats').onclick = e => { const b = e.target.closest('[data-hcat]'); if (!b) return; cat = b.dataset.hcat; $('#hcats').querySelectorAll('[data-hcat]').forEach(x => x.classList.toggle('on', x === b)); draw() }
+  draw()
 }
 function contactRows() {
   const m = new Map()
