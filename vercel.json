@@ -27,5 +27,25 @@
   ],
   "regions": [
     "sfo1"
+  ],
+  "headers": [
+    {
+      "source": "/(app\\.js|app\\.css|home\\.css|help\\.css|help\\.js|marketing\\.js)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/shared/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate, stale-while-revalidate=86400"
+        }
+      ]
+    }
   ]
 }
