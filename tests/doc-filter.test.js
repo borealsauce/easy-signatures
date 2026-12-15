@@ -38,3 +38,18 @@ test('CSV export quotes cells, skips cc, and blocks formula injection', () => {
   assert.match(lines[1], /"2026-12-16"/, 'expiry date for waiting docs')
   assert.match(lines[3], /^"'=HYPERLINK\(""x""\)"/)
 })
+
+test('dashboard filters: not opened, and opened but not signed', () => {
+  const docs = [
+    { id: 'a', status: 'sent', signers: [{ name: 'A', viewed: false }, { name: 'B', viewed: false }] },
+    { id: 'b', status: 'waiting', signers: [{ name: 'A', viewed: true }, { name: 'B', done: true }] },
+    { id: 'c', status: 'sent', ordered: true, signers: [{ name: 'A', viewed: true }, { name: 'B', viewed: false }] },
+    { id: 'd', status: 'completed', signers: [{ name: 'A', done: true }] },
+    { id: 'e', status: 'draft', signers: [{ name: 'A' }] }
+  ]
+  assert.deepEqual(filterDocs(docs, { status: 'unopened' }).map(d => d.id), ['a'])
+  assert.deepEqual(filterDocs(docs, { status: 'opened' }).map(d => d.id), ['b', 'c'])
+  const c = statusCounts(docs)
+  assert.equal(c.unopened, 1)
+  assert.equal(c.opened, 2)
+})

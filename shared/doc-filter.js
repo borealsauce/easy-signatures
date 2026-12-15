@@ -1,6 +1,6 @@
 // Dashboard search, status filters, and CSV export. Pure functions shared by the browser and tests.
 export const STATUS_FILTERS = [
-  ['all', 'All'], ['draft', 'Drafts'], ['scheduled', 'Scheduled'], ['waiting', 'Waiting'], ['expiring', 'Expiring soon'], ['completed', 'Completed'], ['declined', 'Declined'], ['expired', 'Expired'], ['voided', 'Voided']
+  ['all', 'All'], ['draft', 'Drafts'], ['scheduled', 'Scheduled'], ['waiting', 'Waiting'], ['unopened', 'Not opened'], ['opened', 'Opened, not signed'], ['expiring', 'Expiring soon'], ['completed', 'Completed'], ['declined', 'Declined'], ['expired', 'Expired'], ['voided', 'Voided']
 ]
 const DAY = 864e5
 
@@ -10,10 +10,20 @@ export function expiresAt(d) {
   return null
 }
 
+// Waiting documents where a recipient who can act now has not opened (unopened) or has opened but not signed (opened).
+// In ordered documents, recipients still waiting for their turn are not counted.
+export function recipientStage(d) {
+  if (d.status !== 'sent' && d.status !== 'waiting') return []
+  const sg = (d.signers || []).filter(s => s.role !== 'cc')
+  return sg.filter((s, i) => !s.done && !s.declined && !(d.ordered && sg.slice(0, i).some(x => !x.done)))
+}
+
 export function matchesStatus(d, key, now = Date.now()) {
   const st = d.status
   if (!key || key === 'all') return true
   if (key === 'waiting') return st === 'sent' || st === 'waiting'
+  if (key === 'unopened') return recipientStage(d).some(s => !s.viewed)
+  if (key === 'opened') return recipientStage(d).some(s => s.viewed)
   if (key === 'expiring') {
     if (st !== 'sent' && st !== 'waiting') return false
     const e = expiresAt(d); if (!e) return false
