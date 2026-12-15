@@ -1039,7 +1039,7 @@ export async function createApp(env = process.env) {
     app.get(page, (req, res) => res.sendFile(join(root, 'index.html')))
   }
   // Edge-cache app code per deployment (Vercel purges on deploy); browsers always revalidate.
-  const STATIC_CACHE = { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=86400, must-revalidate' } }
+  const STATIC_CACHE = { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=86400, stale-while-revalidate=86400, must-revalidate' } }
   app.get('/app.js', (req, res) => res.sendFile(join(root, 'app.js'), STATIC_CACHE))
   app.get('/app.css', (req, res) => res.sendFile(join(root, 'app.css'), STATIC_CACHE))
   app.get('/home.css', (req, res) => res.sendFile(join(root, 'home.css'), STATIC_CACHE))
