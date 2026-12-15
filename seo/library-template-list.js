@@ -95,5 +95,23 @@ export const LIBRARY_TEMPLATE_LIST = [
     "title": "Carpool Agreement",
     "category": "Family",
     "blurb": "Pickup schedule, driving rotation, shared costs, and safety for a carpool."
+  },
+  {
+    "file": "house-sitting-agreement.pdf",
+    "title": "House Sitting Agreement",
+    "category": "Household",
+    "blurb": "Dates, duties, pay, and emergency contacts for a house sitter."
+  },
+  {
+    "file": "dog-walking-agreement.pdf",
+    "title": "Dog Walking Agreement",
+    "category": "Household",
+    "blurb": "Schedule, walk length, rates, care notes, and cancellation for a dog walker."
+  },
+  {
+    "file": "music-lesson-agreement.pdf",
+    "title": "Music Lesson Agreement",
+    "category": "Education",
+    "blurb": "Lesson times, fees, missed lessons, and recital terms between a teacher and a student."
   }
 ]

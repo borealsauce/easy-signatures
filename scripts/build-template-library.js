@@ -40,7 +40,10 @@ const meta = {
   'volunteer-agreement.pdf': ['Nonprofit', 'Role, schedule, duties, and terms for an unpaid volunteer.'],
   'pet-sitting-agreement.pdf': ['Household', 'Care schedule, feeding and medication, fees, and vet details for a pet sitter.'],
   'cleaning-service-agreement.pdf': ['Services', 'Services, frequency, price, and cancellation for home or office cleaning.'],
-  'carpool-agreement.pdf': ['Family', 'Pickup schedule, driving rotation, shared costs, and safety for a carpool.']
+  'carpool-agreement.pdf': ['Family', 'Pickup schedule, driving rotation, shared costs, and safety for a carpool.'],
+  'house-sitting-agreement.pdf': ['Household', 'Dates, duties, pay, and emergency contacts for a house sitter.'],
+  'dog-walking-agreement.pdf': ['Household', 'Schedule, walk length, rates, care notes, and cancellation for a dog walker.'],
+  'music-lesson-agreement.pdf': ['Education', 'Lesson times, fees, missed lessons, and recital terms between a teacher and a student.']
 }
 
 async function layout(t) {

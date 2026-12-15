@@ -218,5 +218,42 @@ export const EXTRA_TEMPLATES = [
     ['p', 'Sharing gas or costs: _____________________________________________________________'],
     ['p', 'Seat belts / car seats, and who to call if a driver is late: __________________________'],
     ['sig', ['Driver / parent', 'Driver / parent']]
+  ] },
+  { file: 'house-sitting-agreement.pdf', note, title: 'House Sitting Agreement', parts: [
+    ['p', 'Homeowner: _________________________________   House sitter: ___________________________'],
+    ['p', 'Address: ________________________________________________________________________'],
+    ['p', 'Start: ____________________   End: ____________________   Stay overnight: yes / no'],
+    ['h', 'Duties'],
+    ['p', 'Mail, plants, pets, trash, and security checks: ______________________________________'],
+    ['p', '_________________________________________________________________________________'],
+    ['h', 'Pay and emergencies'],
+    ['p', 'Rate: $____________ per day / visit, or unpaid   Payment: _____________________________'],
+    ['p', 'Emergency contacts: ______________________________________________________________'],
+    ['p', 'Alarm, keys, and other instructions: _______________________________________________'],
+    ['sig', ['Homeowner', 'House sitter']]
+  ] },
+  { file: 'dog-walking-agreement.pdf', note, title: 'Dog Walking Agreement', parts: [
+    ['p', 'Owner: _____________________________________   Dog walker: ____________________________'],
+    ['p', 'Dog name(s): ________________________________   Breed / size: __________________________'],
+    ['p', 'Start date: ____________________   Address / pickup: __________________________________'],
+    ['h', 'Schedule and fees'],
+    ['p', 'Days and times: _________________________________________________________________'],
+    ['p', 'Walk length: ____________ minutes   Rate: $____________ per walk / week'],
+    ['h', 'Care and cancellation'],
+    ['p', 'Leash, feeding, medication, and behavior notes: _____________________________________'],
+    ['p', 'Notice to cancel: ____________ hours.   Veterinarian: ________________________________'],
+    ['sig', ['Owner', 'Dog walker']]
+  ] },
+  { file: 'music-lesson-agreement.pdf', note, title: 'Music Lesson Agreement', parts: [
+    ['p', 'Teacher: ___________________________________   Student / parent: _______________________'],
+    ['p', 'Student name: ______________________________   Instrument / voice: _____________________'],
+    ['p', 'Start date: ____________________   Location or online: _________________________________'],
+    ['h', 'Lessons and fees'],
+    ['p', 'Day and time: ______________________________   Lesson length: ____________ minutes'],
+    ['p', 'Fee: $____________ per lesson / month   Payment due: _________________________________'],
+    ['h', 'Missed lessons and recitals'],
+    ['p', 'Notice to cancel or reschedule: ____________ hours.   Make-up lesson policy: ____________'],
+    ['p', 'Recitals and other terms: _________________________________________________________'],
+    ['sig', ['Teacher', 'Student / parent']]
   ] }
 ]

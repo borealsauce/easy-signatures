@@ -5556,5 +5556,551 @@ export const TEMPLATE_LIBRARY = [
    }
   ],
   "bottom": 322
+ },
+ {
+  "key": "house-sitting-agreement",
+  "file": "house-sitting-agreement.pdf",
+  "title": "House sitting agreement",
+  "category": "Household",
+  "blurb": "Dates, duties, pay, and emergency contacts for a house sitter.",
+  "roles": [
+   "Homeowner",
+   "House sitter"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3889,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4066,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4394,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4722,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.4899,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5227,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1896,
+    "y": 0.125,
+    "w": 0.3148,
+    "h": 0.0164,
+    "label": "Homeowner",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6195,
+    "y": 0.125,
+    "w": 0.2576,
+    "h": 0.0164,
+    "label": "House sitter",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1598,
+    "y": 0.1515,
+    "w": 0.6868,
+    "h": 0.0164,
+    "label": "Address",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1338,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Start",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3781,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "End",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4327,
+    "y": 0.2323,
+    "w": 0.3625,
+    "h": 0.0164,
+    "label": "Mail, plants, pets, trash, and security checks",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.0882,
+    "y": 0.2588,
+    "w": 0.7727,
+    "h": 0.0164,
+    "label": "Text",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1427,
+    "y": 0.3131,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Rate:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.533,
+    "y": 0.3131,
+    "w": 0.2766,
+    "h": 0.0164,
+    "label": "Payment",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2523,
+    "y": 0.3396,
+    "w": 0.5914,
+    "h": 0.0164,
+    "label": "Emergency contacts",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3598,
+    "y": 0.3662,
+    "w": 0.4483,
+    "h": 0.0164,
+    "label": "Alarm, keys, and other instructions",
+    "required": false
+   }
+  ],
+  "bottom": 322
+ },
+ {
+  "key": "dog-walking-agreement",
+  "file": "dog-walking-agreement.pdf",
+  "title": "Dog walking agreement",
+  "category": "Household",
+  "blurb": "Schedule, walk length, rates, care notes, and cancellation for a dog walker.",
+  "roles": [
+   "Owner",
+   "Dog walker"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3624,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.3801,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4129,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4457,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.4634,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4962,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.148,
+    "y": 0.125,
+    "w": 0.353,
+    "h": 0.0164,
+    "label": "Owner",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6096,
+    "y": 0.125,
+    "w": 0.2671,
+    "h": 0.0164,
+    "label": "Dog walker",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1961,
+    "y": 0.1515,
+    "w": 0.3053,
+    "h": 0.0164,
+    "label": "Dog name(s)",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6146,
+    "y": 0.1515,
+    "w": 0.248,
+    "h": 0.0164,
+    "label": "Breed / size",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.172,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Start date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5123,
+    "y": 0.178,
+    "w": 0.3243,
+    "h": 0.0164,
+    "label": "Address / pickup",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2146,
+    "y": 0.2323,
+    "w": 0.62,
+    "h": 0.0164,
+    "label": "Days and times",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1859,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Walk length",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4338,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Rate:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4566,
+    "y": 0.3131,
+    "w": 0.353,
+    "h": 0.0164,
+    "label": "Leash, feeding, medication, and behavior notes",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.219,
+    "y": 0.3396,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Notice to cancel",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4984,
+    "y": 0.3396,
+    "w": 0.3053,
+    "h": 0.0164,
+    "label": "Veterinarian",
+    "required": false
+   }
+  ],
+  "bottom": 343
+ },
+ {
+  "key": "music-lesson-agreement",
+  "file": "music-lesson-agreement.pdf",
+  "title": "Music lesson agreement",
+  "category": "Education",
+  "blurb": "Lesson times, fees, missed lessons, and recital terms between a teacher and a student.",
+  "roles": [
+   "Teacher",
+   "Student / parent"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3624,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.3801,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4129,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4457,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.4634,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4962,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1583,
+    "y": 0.125,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Teacher",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6373,
+    "y": 0.125,
+    "w": 0.2194,
+    "h": 0.0164,
+    "label": "Student / parent",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2037,
+    "y": 0.1515,
+    "w": 0.2862,
+    "h": 0.0164,
+    "label": "Student name",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6481,
+    "y": 0.1515,
+    "w": 0.2003,
+    "h": 0.0164,
+    "label": "Instrument / voice",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.172,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Start date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5212,
+    "y": 0.178,
+    "w": 0.3148,
+    "h": 0.0164,
+    "label": "Location or online",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1975,
+    "y": 0.2323,
+    "w": 0.2862,
+    "h": 0.0164,
+    "label": "Day and time",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6135,
+    "y": 0.2323,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Lesson length",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1355,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Fee:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5188,
+    "y": 0.2588,
+    "w": 0.3148,
+    "h": 0.0164,
+    "label": "Payment due",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3277,
+    "y": 0.3131,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Notice to cancel or reschedule",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6857,
+    "y": 0.3131,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Make-up lesson policy",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2833,
+    "y": 0.3396,
+    "w": 0.5437,
+    "h": 0.0164,
+    "label": "Recitals and other terms",
+    "required": false
+   }
+  ],
+  "bottom": 343
  }
 ]
