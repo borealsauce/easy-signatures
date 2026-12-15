@@ -177,3 +177,24 @@ body.embed header.top,body.embed .site-footer,body.embed .help-launcher{display:
 button.p.danger{background:#b91c1c;border-color:#b91c1c;color:#fff}
 .selc{width:28px;text-align:center}.selc input,#selall{width:16px;height:16px;cursor:pointer}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tag{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:#f1f5f9;color:inherit;cursor:pointer}
+
+/* Signer page on phones: compact top bar, collapsed consent, and Next/Finish in a bottom bar. */
+.cshort,.cmore,.smore{display:none}
+.signacts{display:none}
+@media (max-width:640px){
+.signbar{top:0;padding:8px 10px;gap:6px;margin-bottom:10px;font-size:14px}
+.signbar button{padding:8px 12px;min-height:40px}
+.signbar .smore.ssec{display:inline-flex;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)!important}
+.signbar .ssec{display:none}
+.signbar.expanded .ssec:not(.smore){display:inline-flex}
+#consent{padding:12px}
+#consent .cfull,#consent .cnote{display:none}
+#consent .cshort{display:inline}
+#consent .cmore{display:block;margin:6px 0 0 26px;font-size:14px}
+#consent .cmore summary{cursor:pointer;color:var(--brand,#0f766e);font-weight:600}
+body.signing-m main{padding-bottom:84px}
+body.signing-m .signacts{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(15,23,42,.12)}
+body.signing-m .signacts button{flex:1;min-height:48px;font-size:16px;border:0;border-radius:10px;color:#fff}
+body.signing-m .signacts #nx{background:var(--acc,#f59e0b);color:#111}
+body.signing-m .signacts #fin{background:var(--brand,#0f766e)}
+}

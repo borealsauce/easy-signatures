@@ -328,6 +328,7 @@ async function route() {
   const [, r, a] = (pricingAnchor ? '#/' : hash).split('/')
   const pub = ['', 'pricing', 'login', 'signup', 'sign', 'form', 'phone', 'contact', 'forgot', 'reset', 'team-invite']
   document.body.classList.toggle('marketing', (r || '') === '')
+  if ((r || '') !== 'sign') document.body.classList.remove('signing-m')
   if (S.me) { await flushNow(); activeId = null; if (r !== 'sign' && !skipHydrate) await hydrate() }
   skipHydrate = false
   nav()
@@ -1803,8 +1804,9 @@ async function signToken(token) {
   }
   const approver = s.role === 'approver'
   const brand = session.brand || {}
-  V.innerHTML = `<div class="signbar" style="border-top:4px solid ${esc(brand.color || 'var(--brand2)')}">${brand.logoUrl ? `<img src="${esc(brand.logoUrl)}" alt="" style="height:28px;max-width:140px;object-fit:contain">` : ''}<b>${esc(brand.company ? brand.company + ' · ' : '')}${esc(d.name)}</b><span>· ${esc(s.name)}${s.role === 'in-person' ? ' · signing in person' : ''}</span><span class="sp"></span><span id="prog" aria-live="polite"></span>${approver ? '' : '<button id="nx" style="background:var(--acc)">Next field</button>'}<button id="fin" class="p" style="background:var(--brand)">${approver ? 'Approve' : 'Finish'}</button><button id="dec" style="background:#fee2e2">Decline</button>${approver || s.role === 'in-person' ? '' : '<button id="rea" title="Not the right person? Send it to someone else">Assign to someone else</button>'}<button id="cm">Comments (${d.comments.length})</button></div>
-  ${session.privateMessage && !s.done ? `<div class="card pnote" role="note" style="margin-bottom:12px;border-left:4px solid ${esc(brand.color || 'var(--brand2)')}"><b>Private note for you from ${esc(brand.company || 'the sender')}</b><p style="white-space:pre-wrap;margin:6px 0 0">${esc(session.privateMessage)}</p></div>` : ''}<div class="card" id="consent" style="margin-bottom:12px">${session.accessCodeRequired ? `<label class="f" for="acode">Access code from your email</label><input id="acode" maxlength="6" style="max-width:160px;letter-spacing:3px">` : ''}<label class="row"><input type="checkbox" id="ok"> <span>${esc(session.consentText).replace('Terms of Use', '<a href="/terms" target="_blank" rel="noopener">Terms of Use</a>')} <small class="note">(consent version ${esc(session.consentVersion || '')})</small></span></label><p class="note" style="margin:8px 0 0">When you click ${approver ? 'Approve' : 'Finish'}, your ${approver ? 'approval' : 'signature'}, name, email, IP address, browser, and the time are recorded in the document’s audit trail.</p></div><div class="pages" id="pages"></div>`
+  V.innerHTML = `<div class="signbar" id="signbar" style="border-top:4px solid ${esc(brand.color || 'var(--brand2)')}">${brand.logoUrl ? `<img src="${esc(brand.logoUrl)}" alt="" style="height:28px;max-width:140px;object-fit:contain">` : ''}<b>${esc(brand.company ? brand.company + ' · ' : '')}${esc(d.name)}</b><span>· ${esc(s.name)}${s.role === 'in-person' ? ' · signing in person' : ''}</span><span class="sp"></span><span id="prog" aria-live="polite"></span>${approver ? '' : '<button id="nx" style="background:var(--acc)">Next field</button>'}<button id="fin" class="p" style="background:var(--brand)">${approver ? 'Approve' : 'Finish'}</button><button id="dec" class="ssec" style="background:#fee2e2">Decline</button>${approver || s.role === 'in-person' ? '' : '<button id="rea" class="ssec" title="Not the right person? Send it to someone else">Assign to someone else</button>'}<button id="cm" class="ssec">Comments (${d.comments.length})</button><button id="smore" class="ssec smore" aria-expanded="false" aria-controls="signbar">More options</button></div>
+  ${session.privateMessage && !s.done ? `<div class="card pnote" role="note" style="margin-bottom:12px;border-left:4px solid ${esc(brand.color || 'var(--brand2)')}"><b>Private note for you from ${esc(brand.company || 'the sender')}</b><p style="white-space:pre-wrap;margin:6px 0 0">${esc(session.privateMessage)}</p></div>` : ''}<div class="card" id="consent" style="margin-bottom:12px">${session.accessCodeRequired ? `<label class="f" for="acode">Access code from your email</label><input id="acode" maxlength="6" style="max-width:160px;letter-spacing:3px">` : ''}<label class="row"><input type="checkbox" id="ok"> <span class="cshort">I agree to use electronic records and signatures for this document.</span><span class="cfull">${esc(session.consentText).replace('Terms of Use', '<a href="/terms" target="_blank" rel="noopener">Terms of Use</a>')} <small class="note">(consent version ${esc(session.consentVersion || '')})</small></span></label><details class="cmore"><summary>Read the full consent</summary><p style="margin:6px 0">${esc(session.consentText).replace('Terms of Use', '<a href="/terms" target="_blank" rel="noopener">Terms of Use</a>')} <small class="note">(consent version ${esc(session.consentVersion || '')})</small></p></details><p class="note cnote" style="margin:8px 0 0">When you click ${approver ? 'Approve' : 'Finish'}, your ${approver ? 'approval' : 'signature'}, name, email, IP address, browser, and the time are recorded in the document’s audit trail.</p></div><div class="signacts" id="signacts" role="group" aria-label="Signing actions"></div><div class="pages" id="pages"></div>`
+  if ($('#smore')) $('#smore').onclick = () => { const b = $('#signbar'); const open = b.classList.toggle('expanded'); $('#smore').setAttribute('aria-expanded', String(open)); $('#smore').textContent = open ? 'Fewer options' : 'More options' }
   await renderPages($('#pages'), d)
   const mine = () => d.fields.filter(f => f.signer === s.id && visible(d.fields, f) && f.type !== 'formula')
   let refocusId = null
@@ -1886,6 +1888,17 @@ async function signToken(token) {
     push(); draw(); prog()
   }
   draw(); prog()
+  // Phones: keep Next field and Finish within thumb reach in a bar fixed to the bottom of the screen.
+  const mqSign = window.matchMedia('(max-width:640px)')
+  const placeActs = () => {
+    const bar = $('#signbar'), acts = $('#signacts')
+    if (!bar || !acts) return
+    const fin = $('#fin'), nx = $('#nx')
+    if (mqSign.matches) { if (nx && nx.parentElement !== acts) acts.appendChild(nx); if (fin && fin.parentElement !== acts) acts.appendChild(fin); document.body.classList.add('signing-m') }
+    else { for (const b of [nx, fin]) if (b && b.parentElement === acts) bar.insertBefore(b, $('#dec')); document.body.classList.remove('signing-m') }
+    acts.hidden = !mqSign.matches
+  }
+  placeActs(); mqSign.addEventListener?.('change', placeActs)
   const nx = $('#nx'); if (nx) nx.onclick = () => { const f = mine().find(f => f.value == null || f.value === ''); $$('.fld').forEach(x => x.classList.remove('cur')); if (!f) return toast('All your fields are filled — click Finish'); const el = $(`.fld[data-id="${f.id}"]`); el.classList.add('cur'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (![...INPUT_TYPES, 'dropdown', 'radio'].includes(f.type)) setTimeout(() => fill(f), 400); else $('input,select', el)?.focus() }
   $('#dec').onclick = () => {
     modal(`<h3>Decline this document?</h3>
