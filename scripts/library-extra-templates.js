@@ -100,5 +100,45 @@ export const EXTRA_TEMPLATES = [
     ['p', 'Notice needed to cancel or reschedule: ____________ hours.   Missed session policy: ______'],
     ['p', 'Other terms: ____________________________________________________________________'],
     ['sig', ['Tutor', 'Parent / student']]
+  ] },
+  { file: 'liability-waiver.pdf', note, title: 'Liability Waiver and Release', parts: [
+    ['p', 'Organization: ________________________________   Activity: ____________________________'],
+    ['p', 'Participant: _________________________________   Date of birth: ________________________'],
+    ['p', 'Activity date(s): ____________________________   Location: _____________________________'],
+    ['h', 'Acknowledgment of risk'],
+    ['p', 'I understand that this activity involves risks, including injury, and I choose to take part.'],
+    ['h', 'Release'],
+    ['p', 'I release the organization and its staff from claims arising from my participation,'],
+    ['p', 'to the extent allowed by law.'],
+    ['h', 'Emergency contact'],
+    ['p', 'Name: ___________________________________   Phone: _________________________________'],
+    ['p', 'Medical conditions or allergies: ___________________________________________________'],
+    ['sig', ['Participant or parent / guardian']]
+  ] },
+  { file: 'equipment-rental-agreement.pdf', note, title: 'Equipment Rental Agreement', parts: [
+    ['p', 'Owner / rental company: _______________________   Renter: _____________________________'],
+    ['p', 'Equipment: __________________________________   Serial / ID: ___________________________'],
+    ['p', 'Pickup date: ______________   Return date: ______________   Pickup location: ____________'],
+    ['h', 'Fees and deposit'],
+    ['p', 'Rental rate: $____________ per day / week   Deposit: $____________   Delivery fee: $______'],
+    ['p', 'Late return fee: $____________ per day'],
+    ['h', 'Condition and care'],
+    ['p', 'Condition at pickup: ______________________________________________________________'],
+    ['p', 'The renter will use the equipment safely and return it in the same condition, less normal wear.'],
+    ['p', 'Damage or loss: __________________________________________________________________'],
+    ['sig', ['Owner / rental company', 'Renter']]
+  ] },
+  { file: 'payment-plan-agreement.pdf', note, title: 'Payment Plan Agreement', parts: [
+    ['p', 'Payee (owed money): ___________________________   Payer: ______________________________'],
+    ['p', 'Reason for balance: _____________________________   Date: ______________________________'],
+    ['h', 'Balance and payments'],
+    ['p', 'Total owed: $____________   Down payment: $____________   Remaining balance: $__________'],
+    ['p', 'Payment amount: $____________   How often: weekly / every two weeks / monthly'],
+    ['p', 'First payment due: ______________   Final payment due: ______________'],
+    ['p', 'Payment method: __________________________________________________________________'],
+    ['h', 'Missed payments'],
+    ['p', 'If a payment is more than ____________ days late: ____________________________________'],
+    ['p', 'Other terms: _____________________________________________________________________'],
+    ['sig', ['Payee', 'Payer']]
   ] }
 ]

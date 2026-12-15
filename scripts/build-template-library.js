@@ -31,7 +31,10 @@ const meta = {
   'roommate-agreement.pdf': ['Household', 'Rent split, bills, house rules, and move-out notice between roommates.'],
   'personal-loan-agreement.pdf': ['Personal', 'Amount, interest, repayment schedule, and late payment terms between a lender and borrower.'],
   'child-travel-consent.pdf': ['Family', 'Parent or guardian permission for a child to travel with another adult.'],
-  'tutoring-agreement.pdf': ['Education', 'Sessions, rates, payment, and cancellation terms between a tutor and a family.']
+  'tutoring-agreement.pdf': ['Education', 'Sessions, rates, payment, and cancellation terms between a tutor and a family.'],
+  'liability-waiver.pdf': ['Events', 'Participant accepts the risks of an activity and releases the organizer, with an emergency contact.'],
+  'equipment-rental-agreement.pdf': ['Rentals', 'Equipment details, rental dates, rates, deposit, and condition for renting out equipment.'],
+  'payment-plan-agreement.pdf': ['Business', 'Balance owed, payment amount and schedule, and what happens if a payment is missed.']
 }
 
 async function layout(t) {

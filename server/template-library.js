@@ -3983,5 +3983,526 @@ export const TEMPLATE_LIBRARY = [
    }
   ],
   "bottom": 322
+ },
+ {
+  "key": "liability-waiver",
+  "file": "liability-waiver.pdf",
+  "title": "Liability waiver and release",
+  "category": "Events",
+  "blurb": "Participant accepts the risks of an activity and releases the organizer, with an emergency contact.",
+  "roles": [
+   "Participant or parent / guardian"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4167,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4343,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4672,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1942,
+    "y": 0.125,
+    "w": 0.3053,
+    "h": 0.0164,
+    "label": "Organization",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5768,
+    "y": 0.125,
+    "w": 0.2671,
+    "h": 0.0164,
+    "label": "Activity",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.178,
+    "y": 0.1515,
+    "w": 0.3148,
+    "h": 0.0164,
+    "label": "Participant",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6099,
+    "y": 0.1515,
+    "w": 0.2289,
+    "h": 0.0164,
+    "label": "Date of birth",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2094,
+    "y": 0.178,
+    "w": 0.2671,
+    "h": 0.0164,
+    "label": "Activity date(s)",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5644,
+    "y": 0.178,
+    "w": 0.2766,
+    "h": 0.0164,
+    "label": "Location",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1427,
+    "y": 0.3674,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Name",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5491,
+    "y": 0.3674,
+    "w": 0.3148,
+    "h": 0.0164,
+    "label": "Phone",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3267,
+    "y": 0.3939,
+    "w": 0.4865,
+    "h": 0.0164,
+    "label": "Medical conditions or allergies",
+    "required": false
+   }
+  ],
+  "bottom": 366
+ },
+ {
+  "key": "equipment-rental-agreement",
+  "file": "equipment-rental-agreement.pdf",
+  "title": "Equipment rental agreement",
+  "category": "Rentals",
+  "blurb": "Equipment details, rental dates, rates, deposit, and condition for renting out equipment.",
+  "roles": [
+   "Owner / rental company",
+   "Renter"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3889,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4066,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4394,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4722,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.4899,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5227,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2788,
+    "y": 0.125,
+    "w": 0.2194,
+    "h": 0.0164,
+    "label": "Owner / rental company",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5732,
+    "y": 0.125,
+    "w": 0.2766,
+    "h": 0.0164,
+    "label": "Renter",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1789,
+    "y": 0.1515,
+    "w": 0.3243,
+    "h": 0.0164,
+    "label": "Equipment",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6018,
+    "y": 0.1515,
+    "w": 0.2576,
+    "h": 0.0164,
+    "label": "Serial / ID",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1862,
+    "y": 0.178,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "Pickup date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4328,
+    "y": 0.178,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "Return date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.7044,
+    "y": 0.178,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Pickup location",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1902,
+    "y": 0.2323,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Rental rate:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.511,
+    "y": 0.2323,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Deposit:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.7482,
+    "y": 0.2323,
+    "w": 0.0572,
+    "h": 0.0164,
+    "label": "Delivery fee:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.218,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Late return fee:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2425,
+    "y": 0.3131,
+    "w": 0.5914,
+    "h": 0.0164,
+    "label": "Condition at pickup",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.217,
+    "y": 0.3662,
+    "w": 0.6296,
+    "h": 0.0164,
+    "label": "Damage or loss",
+    "required": false
+   }
+  ],
+  "bottom": 322
+ },
+ {
+  "key": "payment-plan-agreement",
+  "file": "payment-plan-agreement.pdf",
+  "title": "Payment plan agreement",
+  "category": "Business",
+  "blurb": "Balance owed, payment amount and schedule, and what happens if a payment is missed.",
+  "roles": [
+   "Payee",
+   "Payer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3889,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4066,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4394,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4722,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.4899,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5227,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2567,
+    "y": 0.125,
+    "w": 0.2576,
+    "h": 0.0164,
+    "label": "Payee (owed money)",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.581,
+    "y": 0.125,
+    "w": 0.2862,
+    "h": 0.0164,
+    "label": "Payer",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2452,
+    "y": 0.1515,
+    "w": 0.2766,
+    "h": 0.0164,
+    "label": "Reason for balance",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.581,
+    "y": 0.1515,
+    "w": 0.2862,
+    "h": 0.0164,
+    "label": "Date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1879,
+    "y": 0.2058,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Total owed:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4485,
+    "y": 0.2058,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Down payment:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.7424,
+    "y": 0.2058,
+    "w": 0.0954,
+    "h": 0.0164,
+    "label": "Remaining balance:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2349,
+    "y": 0.2323,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Payment amount:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2337,
+    "y": 0.2588,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "First payment due",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5309,
+    "y": 0.2588,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "Final payment due",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2254,
+    "y": 0.2854,
+    "w": 0.6296,
+    "h": 0.0164,
+    "label": "Payment method",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2861,
+    "y": 0.3396,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "If a payment is more than",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4821,
+    "y": 0.3396,
+    "w": 0.3434,
+    "h": 0.0164,
+    "label": "days late",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1879,
+    "y": 0.3662,
+    "w": 0.6582,
+    "h": 0.0164,
+    "label": "Other terms",
+    "required": false
+   }
+  ],
+  "bottom": 322
  }
 ]
