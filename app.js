@@ -1393,9 +1393,10 @@ function contactRows() {
   for (const d of S.docs || []) for (const s of d.signers || []) {
     const e = (s.email || '').trim().toLowerCase()
     if (!EMAIL_RE.test(e) || (S.me?.email && e === S.me.email.toLowerCase())) continue
-    const c = m.get(e) || { email: s.email.trim(), name: '', docs: 0, signed: 0, last: '', lastName: '' }
+    const c = m.get(e) || { email: s.email.trim(), name: '', docs: 0, signed: 0, waiting: 0, last: '', lastName: '' }
     c.docs++
     if (s.done) c.signed++
+    if (['sent', 'waiting'].includes(d.status) && s.role !== 'cc' && !s.done && !s.declined) c.waiting = (c.waiting || 0) + 1
     const when = d.events?.at(-1)?.ts || d.created || ''
     if (!c.last || when > c.last) { c.last = when; if (s.name && !/^signer \d+$/i.test(s.name)) c.name = s.name.trim() }
     if (!c.name && s.name && !/^signer \d+$/i.test(s.name)) c.name = s.name.trim()
@@ -1411,14 +1412,14 @@ function contactsPage() {
   const draw = () => {
     const q = ($('#cq').value || '').trim().toLowerCase()
     shown = all.filter(c => !q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q))
-    $('#ct').innerHTML = shown.length ? table(['Name', 'Email', 'Documents', 'Signed', 'Last activity', 'Actions'], shown.map(c => `<tr><td>${esc(c.name || '—')}</td><td><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></td><td data-v="${c.docs}">${c.docs}</td><td data-v="${c.signed}">${c.signed}</td><td data-v="${c.last}">${fmt(c.last)}</td><td><button class="sm" data-use="${esc(c.email)}" aria-label="Use ${esc(c.name || c.email)} for a new document">Use this contact</button></td></tr>`)) : `<div class="card"><h3>${all.length ? 'No contacts match' : 'No contacts yet'}</h3><p>${all.length ? 'Try another search.' : 'Contacts appear here after you add recipients to a document.'}</p></div>`
+    $('#ct').innerHTML = shown.length ? table(['Name', 'Email', 'Documents', 'Signed', 'Waiting on them', 'Last activity', 'Actions'], shown.map(c => `<tr><td>${esc(c.name || '—')}</td><td><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></td><td data-v="${c.docs}">${c.docs}</td><td data-v="${c.signed}">${c.signed}</td><td data-v="${c.waiting}">${c.waiting}</td><td data-v="${c.last}">${fmt(c.last)}</td><td><button class="sm" data-use="${esc(c.email)}" aria-label="Use ${esc(c.name || c.email)} for a new document">Use this contact</button></td></tr>`)) : `<div class="card"><h3>${all.length ? 'No contacts match' : 'No contacts yet'}</h3><p>${all.length ? 'Try another search.' : 'Contacts appear here after you add recipients to a document.'}</p></div>`
     afterRender()
   }
   $('#cq').oninput = draw
   $('#ct').addEventListener('click', e => { const b = e.target.closest('[data-use]'); if (b) useContact(b.dataset.use) })
   $('#ccsv').onclick = () => {
     const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'
-    const csv = [['Name', 'Email', 'Documents', 'Signed', 'Last activity'].map(cell).join(',')].concat(shown.map(c => [c.name, c.email, c.docs, c.signed, c.last].map(cell).join(','))).join('\r\n')
+    const csv = [['Name', 'Email', 'Documents', 'Signed', 'Waiting on them', 'Last activity'].map(cell).join(',')].concat(shown.map(c => [c.name, c.email, c.docs, c.signed, c.waiting, c.last].map(cell).join(','))).join('\r\n')
     const blob = new Blob([csv], { type: 'text/csv' }); const a = document.createElement('a')
     a.href = URL.createObjectURL(blob); a.download = 'contacts-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
     toast('Exported ' + shown.length + ' contact' + (shown.length === 1 ? '' : 's'))
