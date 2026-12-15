@@ -1134,7 +1134,7 @@ async function loadLibrary() {
   return LIB
 }
 function libraryCards(list, { template = false } = {}) {
-  return list.map(t => `<div class="card libcard" data-libcat="${esc(t.category)}"><span class="pill s-draft">${esc(t.category)}</span><h3 style="margin-top:8px">${esc(t.title)}</h3><p style="font-size:13px">${esc(t.blurb)}</p><p class="note" style="font-size:12px">Roles: ${t.roles.map(esc).join(', ')} · ${t.fields} fields placed</p><div class="row" style="gap:6px"><button class="p" data-libuse="${esc(t.key)}" data-libtpl="${template ? 1 : 0}">${template ? 'Add to my templates' : 'Use this agreement'}</button><a class="btn" href="${esc(t.file)}" target="_blank" rel="noopener" aria-label="Preview ${esc(t.title)} PDF">Preview</a></div></div>`).join('')
+  return list.map(t => `<div class="card libcard" data-libcat="${esc(t.category)}" data-libtext="${esc((t.title + ' ' + t.blurb + ' ' + t.category + ' ' + t.roles.join(' ')).toLowerCase())}"><span class="pill s-draft">${esc(t.category)}</span><h3 style="margin-top:8px">${esc(t.title)}</h3><p style="font-size:13px">${esc(t.blurb)}</p><p class="note" style="font-size:12px">Roles: ${t.roles.map(esc).join(', ')} · ${t.fields} fields placed</p><div class="row" style="gap:6px"><button class="p" data-libuse="${esc(t.key)}" data-libtpl="${template ? 1 : 0}">${template ? 'Add to my templates' : 'Use this agreement'}</button><a class="btn" href="${esc(t.file)}" target="_blank" rel="noopener" aria-label="Preview ${esc(t.title)} PDF">Preview</a></div></div>`).join('')
 }
 function wireLibrary(box) {
   box.querySelectorAll('[data-libuse]').forEach(b => b.onclick = async () => {
@@ -1151,13 +1151,21 @@ async function renderLibrary(hostId, opts = {}) {
   const list = await loadLibrary()
   if (!document.getElementById(hostId) || !list.length) { if (host.isConnected) host.innerHTML = ''; return }
   const cats = [...new Set(list.map(t => t.category))]
-  host.innerHTML = `<h2 style="margin-top:24px">${opts.template ? 'Template library' : 'Start from a ready-made agreement'}</h2><p class="note">Common agreements with signature, date and name fields already placed. Fill in the blanks, add your recipients, and send. General forms, not legal advice; have a professional review anything important.</p><div class="row" id="${hostId}-cats" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="sm on" data-libf="">All</button>${cats.map(c => `<button class="sm" data-libf="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="grid3" id="${hostId}-cards">${libraryCards(list, opts)}</div>`
+  host.innerHTML = `<h2 style="margin-top:24px">${opts.template ? 'Template library' : 'Start from a ready-made agreement'}</h2><p class="note">Common agreements with signature, date and name fields already placed. Fill in the blanks, add your recipients, and send. General forms, not legal advice; have a professional review anything important.</p><div class="row" id="${hostId}-cats" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="sm on" data-libf="">All</button>${cats.map(c => `<button class="sm" data-libf="${esc(c)}">${esc(c)}</button>`).join('')}<span class="sp"></span><input type="search" class="libq" aria-label="Search agreements" placeholder="Search agreements" style="min-width:200px"></div><div class="grid3" id="${hostId}-cards">${libraryCards(list, opts)}</div>`
   const h = document.getElementById(hostId)
   wireLibrary(h)
   h.querySelectorAll('[data-libf]').forEach(b => b.onclick = () => {
     h.querySelectorAll('[data-libf]').forEach(x => x.classList.toggle('on', x === b))
-    h.querySelectorAll('.libcard').forEach(c => { c.hidden = !!b.dataset.libf && c.dataset.libcat !== b.dataset.libf })
+    applyLibFilter(h)
   })
+  const lq = h.querySelector('.libq'); if (lq) lq.oninput = () => applyLibFilter(h)
+}
+function applyLibFilter(h) {
+  const on = h.querySelector('[data-libf].on')
+  const cat = on ? on.dataset.libf : ''
+  const q = (h.querySelector('.libq')?.value || '').trim().toLowerCase()
+  const words = q.split(/\s+/).filter(Boolean)
+  h.querySelectorAll('.libcard').forEach(c => { c.hidden = (!!cat && c.dataset.libcat !== cat) || !words.every(w => (c.dataset.libtext || '').includes(w)) })
 }
 
 function newDoc() {
