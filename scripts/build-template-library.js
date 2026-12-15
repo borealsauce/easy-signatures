@@ -34,7 +34,10 @@ const meta = {
   'tutoring-agreement.pdf': ['Education', 'Sessions, rates, payment, and cancellation terms between a tutor and a family.'],
   'liability-waiver.pdf': ['Events', 'Participant accepts the risks of an activity and releases the organizer, with an emergency contact.'],
   'equipment-rental-agreement.pdf': ['Rentals', 'Equipment details, rental dates, rates, deposit, and condition for renting out equipment.'],
-  'payment-plan-agreement.pdf': ['Business', 'Balance owed, payment amount and schedule, and what happens if a payment is missed.']
+  'payment-plan-agreement.pdf': ['Business', 'Balance owed, payment amount and schedule, and what happens if a payment is missed.'],
+  'photography-contract.pdf': ['Creative', 'Session details, coverage, delivery, fees, deposit, and cancellation for a photo shoot.'],
+  'babysitting-agreement.pdf': ['Household', 'Schedule, pay, care instructions, and emergency contacts for a babysitter.'],
+  'volunteer-agreement.pdf': ['Nonprofit', 'Role, schedule, duties, and terms for an unpaid volunteer.']
 }
 
 async function layout(t) {

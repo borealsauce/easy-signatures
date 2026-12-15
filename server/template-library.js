@@ -4504,5 +4504,541 @@ export const TEMPLATE_LIBRARY = [
    }
   ],
   "bottom": 322
+ },
+ {
+  "key": "photography-contract",
+  "file": "photography-contract.pdf",
+  "title": "Photography contract",
+  "category": "Creative",
+  "blurb": "Session details, coverage, delivery, fees, deposit, and cancellation for a photo shoot.",
+  "roles": [
+   "Client",
+   "Photographer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4167,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4343,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4672,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.5177,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5505,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.201,
+    "y": 0.125,
+    "w": 0.2957,
+    "h": 0.0164,
+    "label": "Photographer",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5636,
+    "y": 0.125,
+    "w": 0.2862,
+    "h": 0.0164,
+    "label": "Client",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2128,
+    "y": 0.1515,
+    "w": 0.2766,
+    "h": 0.0164,
+    "label": "Event / session",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5487,
+    "y": 0.1515,
+    "w": 0.2957,
+    "h": 0.0164,
+    "label": "Date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1618,
+    "y": 0.178,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Location",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6357,
+    "y": 0.178,
+    "w": 0.2003,
+    "h": 0.0164,
+    "label": "Start / end time",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2362,
+    "y": 0.2323,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Hours of coverage",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6426,
+    "y": 0.2323,
+    "w": 0.1526,
+    "h": 0.0164,
+    "label": "Number of edited photos (estimate)",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2209,
+    "y": 0.2588,
+    "w": 0.2766,
+    "h": 0.0164,
+    "label": "Delivery method",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6312,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Delivery within",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1706,
+    "y": 0.3131,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Total fee:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3758,
+    "y": 0.3131,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Deposit:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6312,
+    "y": 0.3131,
+    "w": 0.1812,
+    "h": 0.0164,
+    "label": "Balance due by",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2394,
+    "y": 0.3674,
+    "w": 0.5914,
+    "h": 0.0164,
+    "label": "Cancellation terms",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2402,
+    "y": 0.3939,
+    "w": 0.5914,
+    "h": 0.0164,
+    "label": "Photo usage rights",
+    "required": false
+   }
+  ],
+  "bottom": 300
+ },
+ {
+  "key": "babysitting-agreement",
+  "file": "babysitting-agreement.pdf",
+  "title": "Babysitting agreement",
+  "category": "Household",
+  "blurb": "Schedule, pay, care instructions, and emergency contacts for a babysitter.",
+  "roles": [
+   "Parent / guardian",
+   "Babysitter"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3889,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4066,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4394,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4722,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.4899,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5227,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2278,
+    "y": 0.125,
+    "w": 0.2671,
+    "h": 0.0164,
+    "label": "Parent / guardian",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5944,
+    "y": 0.125,
+    "w": 0.2385,
+    "h": 0.0164,
+    "label": "Babysitter",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1598,
+    "y": 0.1515,
+    "w": 0.6868,
+    "h": 0.0164,
+    "label": "Address",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1608,
+    "y": 0.178,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Children",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5568,
+    "y": 0.178,
+    "w": 0.2957,
+    "h": 0.0164,
+    "label": "Ages",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2146,
+    "y": 0.2323,
+    "w": 0.62,
+    "h": 0.0164,
+    "label": "Days and times",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1427,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Rate:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3825,
+    "y": 0.2588,
+    "w": 0.4579,
+    "h": 0.0164,
+    "label": "Paid",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.433,
+    "y": 0.3131,
+    "w": 0.3911,
+    "h": 0.0164,
+    "label": "Meals, bedtime, homework, and house rules",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2981,
+    "y": 0.3396,
+    "w": 0.5247,
+    "h": 0.0164,
+    "label": "Allergies or medical needs",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2523,
+    "y": 0.3662,
+    "w": 0.5914,
+    "h": 0.0164,
+    "label": "Emergency contacts",
+    "required": false
+   }
+  ],
+  "bottom": 322
+ },
+ {
+  "key": "volunteer-agreement",
+  "file": "volunteer-agreement.pdf",
+  "title": "Volunteer agreement",
+  "category": "Nonprofit",
+  "blurb": "Role, schedule, duties, and terms for an unpaid volunteer.",
+  "roles": [
+   "Volunteer",
+   "Organization representative"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3624,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.3801,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4129,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4457,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.4634,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4962,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1942,
+    "y": 0.125,
+    "w": 0.3053,
+    "h": 0.0164,
+    "label": "Organization",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5941,
+    "y": 0.125,
+    "w": 0.2576,
+    "h": 0.0164,
+    "label": "Volunteer",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2023,
+    "y": 0.1515,
+    "w": 0.2862,
+    "h": 0.0164,
+    "label": "Volunteer role",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5866,
+    "y": 0.1515,
+    "w": 0.248,
+    "h": 0.0164,
+    "label": "Start date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.249,
+    "y": 0.178,
+    "w": 0.2385,
+    "h": 0.0164,
+    "label": "Supervisor / contact",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5601,
+    "y": 0.178,
+    "w": 0.2862,
+    "h": 0.0164,
+    "label": "Phone",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2166,
+    "y": 0.2323,
+    "w": 0.62,
+    "h": 0.0164,
+    "label": "Days and hours",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1455,
+    "y": 0.2588,
+    "w": 0.6964,
+    "h": 0.0164,
+    "label": "Duties",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3861,
+    "y": 0.3396,
+    "w": 0.4006,
+    "h": 0.0164,
+    "label": "Confidentiality, safety, and other terms",
+    "required": false
+   }
+  ],
+  "bottom": 343
  }
 ]

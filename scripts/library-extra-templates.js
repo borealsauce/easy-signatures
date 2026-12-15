@@ -140,5 +140,44 @@ export const EXTRA_TEMPLATES = [
     ['p', 'If a payment is more than ____________ days late: ____________________________________'],
     ['p', 'Other terms: _____________________________________________________________________'],
     ['sig', ['Payee', 'Payer']]
+  ] },
+  { file: 'photography-contract.pdf', note, title: 'Photography Contract', parts: [
+    ['p', 'Photographer: _______________________________   Client: ______________________________'],
+    ['p', 'Event / session: _____________________________   Date: _______________________________'],
+    ['p', 'Location: ___________________________________   Start / end time: _____________________'],
+    ['h', 'Coverage and delivery'],
+    ['p', 'Hours of coverage: ____________   Number of edited photos (estimate): ________________'],
+    ['p', 'Delivery method: _____________________________   Delivery within: ____________ days'],
+    ['h', 'Price and payment'],
+    ['p', 'Total fee: $____________   Deposit: $____________   Balance due by: ___________________'],
+    ['h', 'Cancellation and usage'],
+    ['p', 'Cancellation terms: ______________________________________________________________'],
+    ['p', 'Photo usage rights: ______________________________________________________________'],
+    ['sig', ['Client', 'Photographer']]
+  ] },
+  { file: 'babysitting-agreement.pdf', note, title: 'Babysitting Agreement', parts: [
+    ['p', 'Parent / guardian: ____________________________   Babysitter: _________________________'],
+    ['p', 'Address: ________________________________________________________________________'],
+    ['p', 'Children: ___________________________________   Ages: _______________________________'],
+    ['h', 'Schedule and pay'],
+    ['p', 'Days and times: _________________________________________________________________'],
+    ['p', 'Rate: $____________ per hour   Paid: ________________________________________________'],
+    ['h', 'Care and emergencies'],
+    ['p', 'Meals, bedtime, homework, and house rules: _________________________________________'],
+    ['p', 'Allergies or medical needs: _______________________________________________________'],
+    ['p', 'Emergency contacts: ______________________________________________________________'],
+    ['sig', ['Parent / guardian', 'Babysitter']]
+  ] },
+  { file: 'volunteer-agreement.pdf', note, title: 'Volunteer Agreement', parts: [
+    ['p', 'Organization: ________________________________   Volunteer: ___________________________'],
+    ['p', 'Volunteer role: ______________________________   Start date: __________________________'],
+    ['p', 'Supervisor / contact: _________________________   Phone: ______________________________'],
+    ['h', 'Schedule and duties'],
+    ['p', 'Days and hours: _________________________________________________________________'],
+    ['p', 'Duties: _________________________________________________________________________'],
+    ['h', 'Terms'],
+    ['p', 'This is an unpaid volunteer role. Either side may end it at any time.'],
+    ['p', 'Confidentiality, safety, and other terms: __________________________________________'],
+    ['sig', ['Volunteer', 'Organization representative']]
   ] }
 ]
