@@ -2639,5 +2639,798 @@ export const TEMPLATE_LIBRARY = [
    }
   ],
   "bottom": 313
+ },
+ {
+  "key": "nanny-work-agreement",
+  "file": "nanny-work-agreement.pdf",
+  "title": "Nanny work agreement",
+  "category": "Household",
+  "blurb": "Schedule, pay, duties, time off, and notice for a nanny or caregiver.",
+  "roles": [
+   "Parent / guardian",
+   "Nanny / caregiver"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4697,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4874,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.5202,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.553,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.5707,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.6035,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2143,
+    "y": 0.125,
+    "w": 0.5914,
+    "h": 0.0164,
+    "label": "Family name(s)",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2312,
+    "y": 0.1515,
+    "w": 0.5628,
+    "h": 0.0164,
+    "label": "Nanny / caregiver",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.172,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Start date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4906,
+    "y": 0.178,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Work address",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2166,
+    "y": 0.2323,
+    "w": 0.62,
+    "h": 0.0164,
+    "label": "Days and hours",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1348,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Pay:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4554,
+    "y": 0.2588,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Pay day",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.739,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Overtime",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2333,
+    "y": 0.3131,
+    "w": 0.5914,
+    "h": 0.0164,
+    "label": "Children cared for",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1455,
+    "y": 0.3396,
+    "w": 0.6964,
+    "h": 0.0164,
+    "label": "Duties",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.0882,
+    "y": 0.3662,
+    "w": 0.7727,
+    "h": 0.0164,
+    "label": "Text",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1916,
+    "y": 0.4205,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Paid time off",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4421,
+    "y": 0.4205,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Sick days",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6804,
+    "y": 0.4205,
+    "w": 0.1526,
+    "h": 0.0164,
+    "label": "Paid holidays",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2543,
+    "y": 0.447,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Notice to end the job",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5267,
+    "y": 0.447,
+    "w": 0.2957,
+    "h": 0.0164,
+    "label": "Other terms",
+    "required": false
+   }
+  ],
+  "bottom": 258
+ },
+ {
+  "key": "catering-contract",
+  "file": "catering-contract.pdf",
+  "title": "Catering contract",
+  "category": "Events",
+  "blurb": "Event date, menu, guest count, deposit, and cancellation terms for catering.",
+  "roles": [
+   "Client",
+   "Caterer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4432,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4609,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4937,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5265,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.5442,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.577,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1546,
+    "y": 0.125,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Caterer",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5553,
+    "y": 0.125,
+    "w": 0.2862,
+    "h": 0.0164,
+    "label": "Client",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1785,
+    "y": 0.1515,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "Event date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3823,
+    "y": 0.1515,
+    "w": 0.248,
+    "h": 0.0164,
+    "label": "Venue",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.7076,
+    "y": 0.1515,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Guests",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1935,
+    "y": 0.178,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "Service start",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4411,
+    "y": 0.178,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "Service end",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.7092,
+    "y": 0.178,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "Contact phone",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.0882,
+    "y": 0.2323,
+    "w": 0.7727,
+    "h": 0.0164,
+    "label": "Text",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.0882,
+    "y": 0.2588,
+    "w": 0.7727,
+    "h": 0.0164,
+    "label": "Text",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.345,
+    "y": 0.2854,
+    "w": 0.4579,
+    "h": 0.0164,
+    "label": "Staff, rentals, and items included",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2221,
+    "y": 0.3396,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Price per guest:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4826,
+    "y": 0.3396,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Estimated total:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6877,
+    "y": 0.3396,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Deposit:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2749,
+    "y": 0.3662,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "Final headcount due by",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5494,
+    "y": 0.3662,
+    "w": 0.2862,
+    "h": 0.0164,
+    "label": "Balance due by",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3262,
+    "y": 0.4205,
+    "w": 0.496,
+    "h": 0.0164,
+    "label": "Cancellation and refund terms",
+    "required": false
+   }
+  ],
+  "bottom": 279
+ },
+ {
+  "key": "mutual-nda",
+  "file": "mutual-nda.pdf",
+  "title": "Mutual non-disclosure agreement",
+  "category": "Business",
+  "blurb": "Two parties agree to keep shared confidential information private.",
+  "roles": [
+   "Party A",
+   "Party B"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4659,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4836,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.5164,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5492,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.5669,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5997,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1532,
+    "y": 0.125,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Party A",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5663,
+    "y": 0.125,
+    "w": 0.2862,
+    "h": 0.0164,
+    "label": "Party B",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1999,
+    "y": 0.1515,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Effective date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4601,
+    "y": 0.2058,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "The parties want to share information to explore",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2651,
+    "y": 0.4242,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Confidentiality lasts for",
+    "required": false
+   }
+  ],
+  "bottom": 261
+ },
+ {
+  "key": "roommate-agreement",
+  "file": "roommate-agreement.pdf",
+  "title": "Roommate agreement",
+  "category": "Household",
+  "blurb": "Rent split, bills, house rules, and move-out notice between roommates.",
+  "roles": [
+   "Roommate 1",
+   "Roommate 2",
+   "Roommate 3"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4432,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4609,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4937,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5265,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.5442,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.577,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 2,
+    "x": 0.0882,
+    "y": 0.6098,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 2,
+    "x": 0.6438,
+    "y": 0.6275,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 2,
+    "x": 0.0882,
+    "y": 0.6604,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1598,
+    "y": 0.125,
+    "w": 0.6868,
+    "h": 0.0164,
+    "label": "Address",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1894,
+    "y": 0.1515,
+    "w": 0.6582,
+    "h": 0.0164,
+    "label": "Roommates",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.172,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Start date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.561,
+    "y": 0.178,
+    "w": 0.248,
+    "h": 0.0164,
+    "label": "Lease end date (if any)",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1769,
+    "y": 0.2323,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Total rent:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4702,
+    "y": 0.2323,
+    "w": 0.3434,
+    "h": 0.0164,
+    "label": "Each person's share",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2833,
+    "y": 0.2588,
+    "w": 0.2099,
+    "h": 0.0164,
+    "label": "Utilities and internet split",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6003,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Paid by day",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2288,
+    "y": 0.2854,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Security deposit:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4597,
+    "y": 0.2854,
+    "w": 0.3625,
+    "h": 0.0164,
+    "label": "Deposit split",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5148,
+    "y": 0.3396,
+    "w": 0.2957,
+    "h": 0.0164,
+    "label": "Guests, quiet hours, cleaning, pets, and shared spaces",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.0882,
+    "y": 0.3662,
+    "w": 0.7727,
+    "h": 0.0164,
+    "label": "Text",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2869,
+    "y": 0.4205,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Notice before moving out",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5593,
+    "y": 0.4205,
+    "w": 0.2576,
+    "h": 0.0164,
+    "label": "Other terms",
+    "required": false
+   }
+  ],
+  "bottom": 213
  }
 ]

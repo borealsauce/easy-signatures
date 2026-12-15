@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { RE_TEMPLATES } from './build-re-templates.js'
 import { GEN_TEMPLATES } from './build-general-templates.js'
+import { EXTRA_TEMPLATES } from './library-extra-templates.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const meta = {
@@ -23,7 +24,11 @@ const meta = {
   'rental-application-acknowledgment.pdf': ['Real estate', 'Applicant confirms the application is true and authorizes verification.'],
   'independent-contractor-agreement-shell.pdf': ['Services', 'Work, payment, independent status, and ownership for a contractor.'],
   'invoice-approval-form.pdf': ['Business', 'Approver accepts the work and approves an invoice for payment.'],
-  'home-inspection-agreement-shell.pdf': ['Real estate', 'Scope, fee, report timing, and limits for a home inspection.']
+  'home-inspection-agreement-shell.pdf': ['Real estate', 'Scope, fee, report timing, and limits for a home inspection.'],
+  'nanny-work-agreement.pdf': ['Household', 'Schedule, pay, duties, time off, and notice for a nanny or caregiver.'],
+  'catering-contract.pdf': ['Events', 'Event date, menu, guest count, deposit, and cancellation terms for catering.'],
+  'mutual-nda.pdf': ['Business', 'Two parties agree to keep shared confidential information private.'],
+  'roommate-agreement.pdf': ['Household', 'Rent split, bills, house rules, and move-out notice between roommates.']
 }
 
 async function layout(t) {
@@ -70,7 +75,7 @@ async function layout(t) {
 
 const r4 = n => Math.round(n * 10000) / 10000
 const out = []
-for (const t of [...RE_TEMPLATES, ...GEN_TEMPLATES]) {
+for (const t of [...RE_TEMPLATES, ...GEN_TEMPLATES, ...EXTRA_TEMPLATES]) {
   const L = await layout(t)
   const roles = []
   const roleName = {}

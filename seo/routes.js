@@ -124,7 +124,8 @@ const ASSETS = {
   ...Object.fromEntries(['compare', 'tools', 'realestate', 'howto', 'usecases', 'law'].map(k => ['/og/' + k + '.png', ['og/' + k + '.png', 'image/png']])),
   '/samples/sample-agreement.pdf': ['samples/sample-agreement.pdf', 'application/pdf'],
   ...Object.fromEntries(GEN_TEMPLATE_LIST.map(t => ['/templates/' + t.file, ['templates/' + t.file, 'application/pdf']])),
-  ...Object.fromEntries(RE_TEMPLATE_LIST.map(t => ['/templates/' + t.file, ['templates/' + t.file, 'application/pdf']]))
+  ...Object.fromEntries(RE_TEMPLATE_LIST.map(t => ['/templates/' + t.file, ['templates/' + t.file, 'application/pdf']])),
+  ...Object.fromEntries(['nanny-work-agreement.pdf', 'catering-contract.pdf', 'mutual-nda.pdf', 'roommate-agreement.pdf'].map(f => ['/templates/' + f, ['templates/' + f, 'application/pdf']]))
 }
 
 // Inject SEO head tags (and optionally the prerendered homepage) into the SPA's index.html.
