@@ -1450,7 +1450,11 @@ export async function signSession(ctx, token, device, { markView }) {
   }
   const ahead = waitingFor(doc, signers, signer)
   if (ahead && !signer.signed_at) {
-    return { status: 'waiting_turn', name: doc.name, waitingFor: ahead.full_name }
+    const chain = signers.filter(x => x.role !== 'cc')
+    return {
+      status: 'waiting_turn', name: doc.name, waitingFor: ahead.full_name,
+      order: chain.map(x => ({ name: x.full_name || 'Signer', role: x.role, done: !!x.signed_at, current: x.id === ahead.id, you: x.id === signer.id }))
+    }
   }
   if (markView && !signer.viewed_at && !signer.signed_at) {
     await ctx.db.query(
