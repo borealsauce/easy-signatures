@@ -101,6 +101,17 @@ export const DEV_PAGES = [{
   lede: 'Send a template for signature with one API call, get a signed webhook when it is done, and let people sign inside your own app. No API plan to buy: each send uses one document from your balance, the same as sending from the dashboard.',
   ctaHref: '/#/signup', cta: 'Get an API key',
   body: [
+    card('contents', '<h2>On this page</h2><ul class="devtoc" style="columns:2;gap:24px"><li><a href="#reference">Endpoint reference</a></li><li><a href="#start">Get started</a></li><li><a href="#templates">List templates</a></li><li><a href="#send">Send a document from a template</a></li><li><a href="#status">Check a document’s status</a></li><li><a href="#download">Download the signed PDF and certificate</a></li><li><a href="#list">List documents</a></li><li><a href="#manage">Void a document or send a reminder</a></li><li><a href="#webhooks">Webhooks</a></li><li><a href="#embed">Embedded signing</a></li><li><a href="#nocode">No-code: Make and Zapier</a></li></ul>'),
+    card('reference', '<h2>Endpoint reference</h2><p>Base URL: <code>https://easydigitalsignatures.com</code>. All endpoints need <code>Authorization: Bearer YOUR_API_KEY</code>.</p><div style="overflow-x:auto"><table><thead><tr><th>Method</th><th>Endpoint</th><th>What it does</th></tr></thead><tbody>' + [
+      ['GET', '/api/v1/templates', 'List your templates with their IDs and role names.'],
+      ['POST', '/api/v1/documents/send', 'Create and send a document from a template. Uses one document from your balance.'],
+      ['GET', '/api/v1/documents', 'List documents, with status, search, and paging.'],
+      ['GET', '/api/v1/documents/{id}', 'Get one document’s status and its recipients.'],
+      ['GET', '/api/v1/documents/{id}/download', 'Download the sealed PDF of a completed document.'],
+      ['GET', '/api/v1/documents/{id}/certificate', 'Download the certificate of completion of a completed document.'],
+      ['POST', '/api/v1/documents/{id}/void', 'Cancel a document that is still out for signature, with an optional reason.'],
+      ['POST', '/api/v1/documents/{id}/remind', 'Email a reminder to recipients who have not signed, or to one recipient.']
+    ].map(r => '<tr><td><code>' + r[0] + '</code></td><td><code>' + r[1] + '</code></td><td>' + r[2] + '</td></tr>').join('') + '</tbody></table></div>'),
     card('start', '<h2>Get started</h2><ol><li>Create a free account and build a template: upload a PDF, place the fields, and name each signer role (for example "Client").</li><li>Open <a href="/#/developer">Developer</a> in the app and create an API key. It is shown once, so store it in a secret manager.</li><li>Call <code>GET /api/v1/templates</code> to get the template ID and role names, then <code>POST /api/v1/documents/send</code>.</li></ol><p>Every request uses <code>Authorization: Bearer YOUR_API_KEY</code> over HTTPS. Responses are JSON. Errors look like <code>{"error": "code", "message": "Readable text"}</code>.</p>'),
     card('templates', '<h2>List templates</h2><p><code>GET /api/v1/templates</code> returns <code>{"templates": [{"id", "name", "roles": [{"id", "name", "role"}], "fields"}]}</code>. <code>roles[].name</code> is the role name you match in the send call, and <code>fields</code> is the number of fields on the template.</p>'),
     card('send', '<h2>Send a document from a template</h2>' + code(SEND_REQ) + tbl(['Field', 'Required', 'Notes'], [
