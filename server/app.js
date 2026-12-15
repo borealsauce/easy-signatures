@@ -19,6 +19,7 @@ import {
   verifyEmailToken, resendByEmail, requestPasswordReset, resetPassword, logout, remindAll, setDocReminders, resendFromLink
 } from './service.js'
 import { confirmedPageHtml } from './confirmed-page.js'
+import { libraryList, createFromLibrary } from './library.js'
 import { confirmEmailLink } from './confirm-link.js'
 import {
   teamState, createTeam, renameTeam, transferCredits, inviteToTeam, revokeInvite,
@@ -647,6 +648,10 @@ export async function createApp(env = process.env) {
     res.json(await saveDraft(ctx, req.user, req.params.id, req.body || {}))
   }))
 
+  app.get('/api/template-library', auth, (req, res) => res.json({ templates: libraryList() }))
+  app.post('/api/documents/from-library', auth, asyncRoute(async (req, res) => {
+    res.status(201).json(await createFromLibrary(ctx, req.user, req.body || {}))
+  }))
   app.post('/api/documents/from-template', auth, asyncRoute(async (req, res) => {
     res.status(201).json(await instantiateTemplate(ctx, req.user, req.body.templateId))
   }))

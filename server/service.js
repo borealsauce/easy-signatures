@@ -181,7 +181,7 @@ async function audit(q, docId, { type, actor, email, ip, ua, signerId, meta }) {
   return appendAudit(q, docId, { type, actor, email, ip, ua, signerId, meta })
 }
 
-function cleanSigners(list) {
+export function cleanSigners(list) {
   if (!Array.isArray(list) || list.length < 1 || list.length > 20) return null
   return list.map((s, i) => ({
     id: /^[0-9a-f-]{36}$/i.test(s.id || '') ? s.id : crypto.randomUUID(),
@@ -983,7 +983,7 @@ function sniff(buf) {
   return null
 }
 
-async function storeNewDoc(ctx, user, { name, template, signers, bytes, folder, teamId, id: givenId, key: givenKey, stored }) {
+export async function storeNewDoc(ctx, user, { name, template, signers, bytes, folder, teamId, id: givenId, key: givenKey, stored }) {
   const id = givenId || crypto.randomUUID()
   const key = givenKey || `${user.id}/${id}/original.pdf`
   if (!stored) await ctx.storage.put(key, bytes)

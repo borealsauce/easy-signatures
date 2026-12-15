@@ -1092,16 +1092,52 @@ async function googleDocToFile(doc, token) {
   return new File([blob], name, { type: exp?.mime || blob.type || 'application/octet-stream' })
 }
 
+// Ready-made template library: common agreements with signature, date, name and fill-in fields already placed.
+let LIB = null
+async function loadLibrary() {
+  if (LIB) return LIB
+  const r = await api('/api/template-library')
+  LIB = r.ok ? (r.json.templates || []) : []
+  return LIB
+}
+function libraryCards(list, { template = false } = {}) {
+  return list.map(t => `<div class="card libcard" data-libcat="${esc(t.category)}"><span class="pill s-draft">${esc(t.category)}</span><h3 style="margin-top:8px">${esc(t.title)}</h3><p style="font-size:13px">${esc(t.blurb)}</p><p class="note" style="font-size:12px">Roles: ${t.roles.map(esc).join(', ')} · ${t.fields} fields placed</p><div class="row" style="gap:6px"><button class="p" data-libuse="${esc(t.key)}" data-libtpl="${template ? 1 : 0}">${template ? 'Add to my templates' : 'Use this agreement'}</button><a class="btn" href="${esc(t.file)}" target="_blank" rel="noopener" aria-label="Preview ${esc(t.title)} PDF">Preview</a></div></div>`).join('')
+}
+function wireLibrary(box) {
+  box.querySelectorAll('[data-libuse]').forEach(b => b.onclick = async () => {
+    b.disabled = true
+    const r = await api('/api/documents/from-library', { method: 'POST', body: { key: b.dataset.libuse, template: b.dataset.libtpl === '1' } })
+    if (!r.ok) { b.disabled = false; return toast(r.json?.message || 'Could not open that template') }
+    try { window.edsTrack && window.edsTrack('library_use', { key: b.dataset.libuse }) } catch {}
+    await hydrate(); location.hash = '#/edit/' + r.json.id
+  })
+}
+async function renderLibrary(hostId, opts = {}) {
+  const host = document.getElementById(hostId)
+  if (!host) return
+  const list = await loadLibrary()
+  if (!document.getElementById(hostId) || !list.length) { if (host.isConnected) host.innerHTML = ''; return }
+  const cats = [...new Set(list.map(t => t.category))]
+  host.innerHTML = `<h2 style="margin-top:24px">${opts.template ? 'Template library' : 'Start from a ready-made agreement'}</h2><p class="note">Common agreements with signature, date and name fields already placed. Fill in the blanks, add your recipients, and send. General forms, not legal advice; have a professional review anything important.</p><div class="row" id="${hostId}-cats" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="sm on" data-libf="">All</button>${cats.map(c => `<button class="sm" data-libf="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="grid3" id="${hostId}-cards">${libraryCards(list, opts)}</div>`
+  const h = document.getElementById(hostId)
+  wireLibrary(h)
+  h.querySelectorAll('[data-libf]').forEach(b => b.onclick = () => {
+    h.querySelectorAll('[data-libf]').forEach(x => x.classList.toggle('on', x === b))
+    h.querySelectorAll('.libcard').forEach(c => { c.hidden = !!b.dataset.libf && c.dataset.libcat !== b.dataset.libf })
+  })
+}
+
 function newDoc() {
   const pc = pendingContact()
   const pcBar = pc ? `<div class="card row" id="ucbar" role="status" style="margin-bottom:12px;gap:8px;align-items:center"><span>Recipient for your next document: <b>${esc(pc.name ? pc.name + ' (' + pc.email + ')' : pc.email)}</b>. Upload a file or pick a template, and they’ll be added automatically.</span><span class="sp"></span><button id="ucblank">Start from a blank page</button><button id="ucx" aria-label="Don’t use this contact">✕</button></div>` : ''
   V.innerHTML = pcBar + `<h1>Start a document</h1><div id="dz" class="dz"><div class="ic">⬆️</div><h3>Drop PDFs, Word docs, or images here</h3><p>PDF · Word · Excel · CSV · text · JPG · PNG · HEIC · screenshots &amp; more · up to ${MAX_MB} MB each. Several photos become one document.</p>${(S.docs || []).length ? '' : '<p class="note">No file handy? <button id="sample2" class="tap">Try a sample agreement</button> to see how placing fields and sending works.</p>'}<div class="cloud-btns"><label class="btn p lg">Browse files<input type="file" id="up" accept="${ACCEPT}" multiple hidden></label><label class="btn lg camb">📷 Photo or camera<input type="file" id="upcam" accept="image/*" multiple hidden></label>${cloudImportButtons()}</div></div>
   <div class="grid3">${S.templates.map(t => `<div class="card"><div class="ic">📄</div><h3>${esc(t.name)}</h3><p>Your template · roles: ${t.signers.map(s => esc(s.name)).join(', ')}</p><br><button class="p" onclick="fromTemplate('${t.id}')">Use template</button></div>`).join('')}
   <div class="card"><div class="ic">🧩</div><h3>Create a template</h3><p>Upload your own PDF or start from a blank page, then place fields by role. Nothing prebuilt.</p><br><button onclick="tplBuilder()">Create template</button></div>
-  <div class="card"><div class="ic">🧾</div><h3>Build a proposal</h3><p>Pricing table → PDF → signature.</p><br><a class="btn" href="#/proposal">Open builder</a></div></div>`
+  <div class="card"><div class="ic">🧾</div><h3>Build a proposal</h3><p>Pricing table → PDF → signature.</p><br><a class="btn" href="#/proposal">Open builder</a></div></div><div id="libstart"></div>`
   if ($('#sample2')) $('#sample2').onclick = async () => { const sb = $('#sample2'); sb.disabled = true; try { window.edsTrack && window.edsTrack('sample_doc', { from: 'start' }) } catch {} try { const r = await fetch('/samples/sample-agreement.pdf'); const b = await r.blob(); uploadFiles([new File([b], 'Sample Agreement.pdf', { type: 'application/pdf' })]) } catch { sb.disabled = false; toast('Couldn’t load the sample. Try again.') } }
   if ($('#ucblank')) $('#ucblank').onclick = contactBlank
   if ($('#ucx')) $('#ucx').onclick = () => { sessionStorage.removeItem('useContact'); newDoc() }
+  renderLibrary('libstart')
   $('#up').onchange = e => uploadFiles(e.target.files)
   $('#upcam').onchange = e => uploadFiles(e.target.files)
   $('#fromdbx')?.addEventListener('click', importFromDropbox)
@@ -1991,8 +2027,9 @@ async function cert(id) {
 
 function templates() {
   const mine = t => !t.ownerId || t.ownerId === S.me.id
-  V.innerHTML = `<div class="row"><h1>Templates</h1><span class="sp"></span><button class="p" onclick="tplBuilder()">+ Create template</button></div><p style="color:var(--mut)">Templates have roles, not people. You build them from a blank page or your own file. We don’t ship prebuilt legal forms.${S.usage?.team ? ' Share a template with your team so anyone can use it, billed from the shared credit pool.' : ''}</p>
+  V.innerHTML = `<div class="row"><h1>Templates</h1><span class="sp"></span><button class="p" onclick="tplBuilder()">+ Create template</button></div><p style="color:var(--mut)">Templates have roles, not people. You build them from a blank page or your own file. Start from the template library below, or build your own from a blank page or your own file.${S.usage?.team ? ' Share a template with your team so anyone can use it, billed from the shared credit pool.' : ''}</p>
   ${S.templates.length ? table(['Name', 'Roles', 'Fields', 'Actions'], S.templates.map(t => `<tr><td>${esc(t.name)}${t.shared ? ' <span class="pill s-draft">team</span>' : ''}${!mine(t) ? ' <span class="note">shared with you</span>' : ''}</td><td>${t.signers.map(s => esc(s.name)).join(', ')}</td><td>${(t.fields || []).length}</td><td><a href="javascript:fromTemplate('${t.id}')">Use</a>${mine(t) ? ` · <a href="javascript:editTpl('${t.id}')">Edit</a> · <a href="javascript:mkLink('${t.id}')">Signing link</a>${S.usage?.team ? ` · <a href="javascript:shareTpl('${t.id}', ${t.shared ? 'false' : 'true'})">${t.shared ? 'Unshare' : 'Share with team'}</a>` : ''} · <a href="javascript:delTpl('${t.id}')">Delete</a>` : ''}</td></tr>`)) : `<div class="card" style="text-align:center;padding:48px 20px"><h2>No templates yet</h2><p style="color:var(--mut)">Upload your PDF or start from a blank page, place fields for each role, and save.</p><button class="p lg" onclick="tplBuilder()">Create template</button></div>`}`
+  V.insertAdjacentHTML('beforeend', '<div id="libtpl"></div>'); renderLibrary('libtpl', { template: true })
 }
 async function shareTpl(id, share) {
   const r = await api('/api/documents/' + id + '/share', { method: 'POST', body: { share } })

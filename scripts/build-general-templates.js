@@ -110,5 +110,7 @@ export const GEN_TEMPLATES = [
     ['sig', ['Client', 'Inspector']]
   ] }
 ]
-for (const t of GEN_TEMPLATES) writeFileSync(join(out, t.file), await build(t))
-console.log('wrote', GEN_TEMPLATES.length, 'templates')
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  for (const t of GEN_TEMPLATES) writeFileSync(join(out, t.file), await build(t))
+  console.log('wrote', GEN_TEMPLATES.length, 'templates')
+}
