@@ -84,12 +84,17 @@ const cell = v => {
 const day = ts => ts ? new Date(ts).toISOString().slice(0, 10) : ''
 
 export function docsToCsv(docs) {
-  const head = ['Document', 'Status', 'Folder', 'Tags', 'Recipients', 'Signed', 'Created', 'Sent', 'Completed', 'Expires', 'Last activity']
+  const head = ['Document', 'Status', 'Folder', 'Tags', 'Recipients', 'Signed', 'Recipient progress', 'Created', 'Sent', 'Completed', 'Expires', 'Last activity']
   const rows = docs.map(d => {
     const sg = (d.signers || []).filter(s => s.role !== 'cc')
     const who = sg.map(s => s.email ? s.name + ' <' + s.email + '>' : s.name).join('; ')
+    const waiting = d.status === 'sent' || d.status === 'waiting'
+    const prog = d.status === 'draft' || d.status === 'scheduled' ? '' : sg.map((s, i) => {
+      const st = s.declined ? 'declined' : s.done ? (s.role === 'approver' ? 'approved' : 'signed') : s.role === 'cc' ? 'copy' : waiting ? (d.ordered && sg.slice(0, i).some(x => x.role !== 'cc' && !x.done) ? 'waiting turn' : s.viewed ? 'viewed' : 'not opened') : 'not signed'
+      return (s.name || 'Recipient') + ': ' + st
+    }).join('; ')
     const last = (d.events || []).at(-1)?.ts
-    return [d.name, d.status, d.folder || '', (d.tags || []).join('; '), who, sg.filter(s => s.done).length + '/' + sg.length, day(d.created), day(d.sent), day(d.completed), (d.status === 'sent' || d.status === 'waiting') ? day(expiresAt(d)) : '', day(last)]
+    return [d.name, d.status, d.folder || '', (d.tags || []).join('; '), who, sg.filter(s => s.done).length + '/' + sg.length, prog, day(d.created), day(d.sent), day(d.completed), (d.status === 'sent' || d.status === 'waiting') ? day(expiresAt(d)) : '', day(last)]
   })
   return [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n'
 }

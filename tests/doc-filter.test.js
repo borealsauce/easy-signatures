@@ -53,3 +53,16 @@ test('dashboard filters: not opened, and opened but not signed', () => {
   assert.equal(c.unopened, 1)
   assert.equal(c.opened, 2)
 })
+
+test('CSV export: recipient progress per signer', () => {
+  const csv = docsToCsv([
+    { name: 'Ordered', status: 'sent', ordered: true, signers: [{ name: 'Ann', done: true }, { name: 'Bob', viewed: true }, { name: 'Cy' }] },
+    { name: 'Parallel', status: 'sent', signers: [{ name: 'Ann', viewed: true }, { name: 'Bob' }, { name: 'Dee', declined: true }] },
+    { name: 'Draft', status: 'draft', signers: [{ name: 'Ann' }] }
+  ])
+  const lines = csv.split('\r\n')
+  assert.match(lines[0], /"Signed","Recipient progress","Created"/)
+  assert.match(lines[1], /"Ann: signed; Bob: viewed; Cy: waiting turn"/)
+  assert.match(lines[2], /"Ann: viewed; Bob: not opened; Dee: declined"/)
+  assert.match(lines[3], /"0\/1","",/)
+})
