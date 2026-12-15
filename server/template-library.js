@@ -5040,5 +5040,521 @@ export const TEMPLATE_LIBRARY = [
    }
   ],
   "bottom": 343
+ },
+ {
+  "key": "pet-sitting-agreement",
+  "file": "pet-sitting-agreement.pdf",
+  "title": "Pet sitting agreement",
+  "category": "Household",
+  "blurb": "Care schedule, feeding and medication, fees, and vet details for a pet sitter.",
+  "roles": [
+   "Owner",
+   "Pet sitter"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3889,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4066,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4394,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4722,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.4899,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5227,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.148,
+    "y": 0.125,
+    "w": 0.353,
+    "h": 0.0164,
+    "label": "Owner",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5913,
+    "y": 0.125,
+    "w": 0.2671,
+    "h": 0.0164,
+    "label": "Pet sitter",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2601,
+    "y": 0.1515,
+    "w": 0.2385,
+    "h": 0.0164,
+    "label": "Pet name(s) and type",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5845,
+    "y": 0.1515,
+    "w": 0.2766,
+    "h": 0.0164,
+    "label": "Address",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1338,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Start",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3781,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "End",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6935,
+    "y": 0.178,
+    "w": 0.1335,
+    "h": 0.0164,
+    "label": "Visits per day",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3982,
+    "y": 0.2323,
+    "w": 0.4293,
+    "h": 0.0164,
+    "label": "Feeding, walks, medication, and routine",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.0882,
+    "y": 0.2588,
+    "w": 0.7727,
+    "h": 0.0164,
+    "label": "Text",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1427,
+    "y": 0.3131,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Rate:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4854,
+    "y": 0.3131,
+    "w": 0.3434,
+    "h": 0.0164,
+    "label": "Payment due",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1886,
+    "y": 0.3396,
+    "w": 0.2957,
+    "h": 0.0164,
+    "label": "Veterinarian",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5832,
+    "y": 0.3396,
+    "w": 0.2671,
+    "h": 0.0164,
+    "label": "Vet phone",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2438,
+    "y": 0.3662,
+    "w": 0.6105,
+    "h": 0.0164,
+    "label": "Emergency contact",
+    "required": false
+   }
+  ],
+  "bottom": 322
+ },
+ {
+  "key": "cleaning-service-agreement",
+  "file": "cleaning-service-agreement.pdf",
+  "title": "Cleaning service agreement",
+  "category": "Services",
+  "blurb": "Services, frequency, price, and cancellation for home or office cleaning.",
+  "roles": [
+   "Client",
+   "Cleaning company"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3889,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4066,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4394,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4722,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.4899,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5227,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2387,
+    "y": 0.125,
+    "w": 0.2766,
+    "h": 0.0164,
+    "label": "Cleaning company",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5822,
+    "y": 0.125,
+    "w": 0.2766,
+    "h": 0.0164,
+    "label": "Client",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2204,
+    "y": 0.1515,
+    "w": 0.62,
+    "h": 0.0164,
+    "label": "Service address",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.172,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Start date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2981,
+    "y": 0.2323,
+    "w": 0.5437,
+    "h": 0.0164,
+    "label": "Rooms and tasks included",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.0882,
+    "y": 0.2588,
+    "w": 0.7727,
+    "h": 0.0164,
+    "label": "Text",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2556,
+    "y": 0.2854,
+    "w": 0.5819,
+    "h": 0.0164,
+    "label": "Supplies provided by",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1458,
+    "y": 0.3396,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Price:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.509,
+    "y": 0.3396,
+    "w": 0.3148,
+    "h": 0.0164,
+    "label": "Payment due",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3277,
+    "y": 0.3662,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Notice to cancel or reschedule",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6073,
+    "y": 0.3662,
+    "w": 0.2003,
+    "h": 0.0164,
+    "label": "Other terms",
+    "required": false
+   }
+  ],
+  "bottom": 322
+ },
+ {
+  "key": "carpool-agreement",
+  "file": "carpool-agreement.pdf",
+  "title": "Carpool agreement",
+  "category": "Family",
+  "blurb": "Pickup schedule, driving rotation, shared costs, and safety for a carpool.",
+  "roles": [
+   "Driver / parent 1",
+   "Driver / parent 2"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.3889,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4066,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4394,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.4722,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.4899,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5227,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2255,
+    "y": 0.125,
+    "w": 0.601,
+    "h": 0.0164,
+    "label": "Families / drivers",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2287,
+    "y": 0.1515,
+    "w": 0.601,
+    "h": 0.0164,
+    "label": "Children or riders",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3563,
+    "y": 0.178,
+    "w": 0.4579,
+    "h": 0.0164,
+    "label": "Destination (school, work, activity)",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2686,
+    "y": 0.2323,
+    "w": 0.5724,
+    "h": 0.0164,
+    "label": "Days and pickup times",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2997,
+    "y": 0.2588,
+    "w": 0.5342,
+    "h": 0.0164,
+    "label": "Pickup and drop-off places",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2125,
+    "y": 0.2854,
+    "w": 0.62,
+    "h": 0.0164,
+    "label": "Driving rotation",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2536,
+    "y": 0.3396,
+    "w": 0.5819,
+    "h": 0.0164,
+    "label": "Sharing gas or costs",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5056,
+    "y": 0.3662,
+    "w": 0.248,
+    "h": 0.0164,
+    "label": "Seat belts / car seats, and who to call if a driver is late",
+    "required": false
+   }
+  ],
+  "bottom": 322
  }
 ]

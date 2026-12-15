@@ -179,5 +179,44 @@ export const EXTRA_TEMPLATES = [
     ['p', 'This is an unpaid volunteer role. Either side may end it at any time.'],
     ['p', 'Confidentiality, safety, and other terms: __________________________________________'],
     ['sig', ['Volunteer', 'Organization representative']]
+  ] },
+  { file: 'pet-sitting-agreement.pdf', note, title: 'Pet Sitting Agreement', parts: [
+    ['p', 'Owner: _____________________________________   Pet sitter: ____________________________'],
+    ['p', 'Pet name(s) and type: _________________________   Address: _____________________________'],
+    ['p', 'Start: ____________________   End: ____________________   Visits per day: ______________'],
+    ['h', 'Care'],
+    ['p', 'Feeding, walks, medication, and routine: _____________________________________________'],
+    ['p', '_________________________________________________________________________________'],
+    ['h', 'Fees and emergencies'],
+    ['p', 'Rate: $____________ per visit / day   Payment due: ____________________________________'],
+    ['p', 'Veterinarian: _______________________________   Vet phone: ____________________________'],
+    ['p', 'Emergency contact: ________________________________________________________________'],
+    ['sig', ['Owner', 'Pet sitter']]
+  ] },
+  { file: 'cleaning-service-agreement.pdf', note, title: 'Cleaning Service Agreement', parts: [
+    ['p', 'Cleaning company: _____________________________   Client: _____________________________'],
+    ['p', 'Service address: _________________________________________________________________'],
+    ['p', 'Start date: ____________________   Frequency: one time / weekly / every two weeks / monthly'],
+    ['h', 'Services'],
+    ['p', 'Rooms and tasks included: _________________________________________________________'],
+    ['p', '_________________________________________________________________________________'],
+    ['p', 'Supplies provided by: _____________________________________________________________'],
+    ['h', 'Price and cancellation'],
+    ['p', 'Price: $____________ per visit / month   Payment due: _________________________________'],
+    ['p', 'Notice to cancel or reschedule: ____________ hours.   Other terms: _____________________'],
+    ['sig', ['Client', 'Cleaning company']]
+  ] },
+  { file: 'carpool-agreement.pdf', note, title: 'Carpool Agreement', parts: [
+    ['p', 'Families / drivers: _______________________________________________________________'],
+    ['p', 'Children or riders: _______________________________________________________________'],
+    ['p', 'Destination (school, work, activity): ________________________________________________'],
+    ['h', 'Schedule'],
+    ['p', 'Days and pickup times: ____________________________________________________________'],
+    ['p', 'Pickup and drop-off places: ________________________________________________________'],
+    ['p', 'Driving rotation: _________________________________________________________________'],
+    ['h', 'Costs and safety'],
+    ['p', 'Sharing gas or costs: _____________________________________________________________'],
+    ['p', 'Seat belts / car seats, and who to call if a driver is late: __________________________'],
+    ['sig', ['Driver / parent', 'Driver / parent']]
   ] }
 ]
