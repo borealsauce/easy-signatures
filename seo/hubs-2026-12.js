@@ -97,7 +97,7 @@ export const TEMPLATES_HUB = {
   lede: 'Blank, plain-English starting points. Download the PDF with no account, fill in the blanks, then sign it yourself or send it for signature.',
   jsonld: [APP_LD, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free document templates', itemListElement: [...GEN_TEMPLATE_LIST, ...RE_TEMPLATE_LIST, ...LIBRARY_TEMPLATE_LIST].map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.title, url: SITE + '/templates/' + t.file })) }],
   body: [
-    wide('<h2>All templates</h2>' + tbl(['Template', 'Category', 'What it covers', 'Download'], [['Your own document', 'Any', 'Upload any PDF or Word file and place fields', '<a href="/#/signup" data-cta="templates-hub-signup">Send for signature</a>'], ...GEN_TEMPLATE_LIST.map(t => [t.title, ({ 'change-order-form.pdf': 'Contractors', 'employee-handbook-acknowledgment.pdf': 'HR', 'bill-of-sale.pdf': 'Sales', 'photo-release-form.pdf': 'Photography', 'simple-service-agreement.pdf': 'Small business', 'rental-application-acknowledgment.pdf': 'Rentals', 'independent-contractor-agreement-shell.pdf': 'Contractors', 'invoice-approval-form.pdf': 'Contractors', 'home-inspection-agreement-shell.pdf': 'Real estate' })[t.file] || 'General', t.blurb, '<a href="/templates/' + t.file + '" download data-cta="gen-template">PDF</a>']), ...RE_TEMPLATE_LIST.map(t => [t.title, /lease|pet/.test(t.file) ? 'Rentals' : 'Real estate', t.blurb, '<a href="/templates/' + t.file + '" download data-cta="re-template">PDF</a>', ...LIBRARY_TEMPLATE_LIST.map(t => [t.title, t.category, t.blurb, '<a href="/templates/' + t.file + '" download data-cta="library-template">PDF</a>'])])])),
+    wide('<h2>All templates</h2><label class="f" for="tplq">Search templates</label><input id="tplq" type="search" placeholder="Search by name, category, or what it covers" aria-label="Search templates" style="width:min(420px,100%);margin:0 0 12px;padding:8px 10px;border:1px solid #E2E8F0;border-radius:8px;font:inherit"><p id="tpln" class="note" aria-live="polite"></p><div id="tpl-table">' + tbl(['Template', 'Category', 'What it covers', 'Download'], [['Your own document', 'Any', 'Upload any PDF or Word file and place fields', '<a href="/#/signup" data-cta="templates-hub-signup">Send for signature</a>'], ...GEN_TEMPLATE_LIST.map(t => [t.title, ({ 'change-order-form.pdf': 'Contractors', 'employee-handbook-acknowledgment.pdf': 'HR', 'bill-of-sale.pdf': 'Sales', 'photo-release-form.pdf': 'Photography', 'simple-service-agreement.pdf': 'Small business', 'rental-application-acknowledgment.pdf': 'Rentals', 'independent-contractor-agreement-shell.pdf': 'Contractors', 'invoice-approval-form.pdf': 'Contractors', 'home-inspection-agreement-shell.pdf': 'Real estate' })[t.file] || 'General', t.blurb, '<a href="/templates/' + t.file + '" download data-cta="gen-template">PDF</a>']), ...RE_TEMPLATE_LIST.map(t => [t.title, /lease|pet/.test(t.file) ? 'Rentals' : 'Real estate', t.blurb, '<a href="/templates/' + t.file + '" download data-cta="re-template">PDF</a>']), ...LIBRARY_TEMPLATE_LIST.map(t => [t.title, t.category, t.blurb, '<a href="/templates/' + t.file + '" download data-cta="library-template">PDF</a>'])]) + '</div>'),
     card('<h2>How to use a template</h2><ol class="steps"><li>Download the PDF and fill in the blanks, or upload it to Easy Digital Signatures and add text fields for the other party.</li><li>Place signature, initials, and date fields for each signer.</li><li>Send. Each signer gets a secure link and signs on any device; everyone gets the sealed PDF with an audit certificate.</li></ol><p>Signing it yourself only? Use the free <a href="/sign-pdf-online">PDF signer</a>. Need a fillable version? Try <a href="/fill-pdf-online">fill PDF online</a>.</p>'),
     card('<h2>Before you rely on one</h2><p>These are general templates, not legal advice and not state or association forms. Rules vary by state and situation, so have a qualified professional review a template before you use it for something important.</p>'),
     card('<h2>When others need to sign</h2>' + PRICING_BLOCK)
@@ -107,7 +107,26 @@ export const TEMPLATES_HUB = {
     ['Can I edit the templates?', 'Fill in the blanks by hand, with the free PDF signer, or by adding text fields when you send it for signature.'],
     ['Are these state-approved forms?', 'No. They are general starting points. Some situations, like vehicle sales or real estate purchases, may require official state or association forms.'],
     ['How much does it cost to send one for signature?', 'Your first document is free, then $1 each, 10 for $5, or 50 for $10.']
-  ]
+  ],
+  scripts: `<script>
+(function () {
+  var q = document.getElementById('tplq')
+  var table = document.getElementById('tpl-table')
+  var note = document.getElementById('tpln')
+  if (!q || !table) return
+  var rows = table.querySelectorAll('tbody tr')
+  q.addEventListener('input', function () {
+    var words = q.value.trim().toLowerCase().split(/\\s+/).filter(Boolean)
+    var shown = 0
+    rows.forEach(function (tr) {
+      var ok = !words.length || words.every(function (w) { return tr.textContent.toLowerCase().indexOf(w) !== -1 })
+      tr.hidden = !ok
+      if (ok) shown++
+    })
+    if (note) note.textContent = words.length ? (shown + ' template' + (shown === 1 ? '' : 's')) : ''
+  })
+})()
+</script>`
 }
 
 // Related-pages clusters. Each page shows up to 6 others from its cluster.
@@ -116,6 +135,6 @@ export const CLUSTERS = [
   ['E-signature law', p => /laws-by-state|are-electronic-signatures-legal|notarization-vs|vs-digital-signature/.test(p)],
   ['Free tools', p => /^\/(free-templates|sign-pdf-online|fill-pdf-online|merge-pdf|make-pdf-signable|signature-generator|transparent-signature-png|esignature-cost-calculator|free-tools|split-pdf|rotate-pdf|jpg-to-pdf)$/.test(p)],
   ['Real estate', p => !/equipment-rental|storage-unit-rental/.test(p) && /real-estate|realtor|leases|rental|landlord/.test(p)],
-  ['How-to guides', p => /^\/(sign-pdf-on-|sign-pdf-from-|blog\/how-|sign-contract-online|add-initials|multiple-signatures|sign-google-doc|sign-word|sign-pdf-without|get-document-signed|fill-and-sign|send-document)/.test(p)],
+  ['How-to guides', p => /^\/(sign-pdf-on-|sign-pdf-from-|sign-hebrew|blog\/how-|sign-contract-online|add-initials|multiple-signatures|sign-google-doc|sign-word|sign-pdf-without|get-document-signed|fill-and-sign|send-document)/.test(p)],
   ['Use cases', p => /e-signature-for-|-e-signature$|-enrollment-e-signature$|^\/(contractors|hr-onboarding|nda|bulk-send-documents-for-signature|e-signature-templates)$/.test(p)]
 ]
