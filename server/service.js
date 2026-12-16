@@ -13,6 +13,7 @@ import { num } from './db.js'
 import { FREE_MESSAGES, assertSignupAllowed, evaluateFree, noteCardFingerprint, recordFreeClaim } from './abuse.js'
 import { assertReadablePdf, blankPdf, imageToPdf, sealPdf, extractCertificate } from './pdf.js'
 import { htmlEmail, isVoipLine } from './providers.js'
+import { fileStem } from '../shared/filename.js'
 import { appConfirmUrl } from './confirm-link.js'
 import { DISABLED_MESSAGE } from './admin.js'
 import { checkCode, consumePromo, normalizeCode, promoUsage, redeemCode } from './promo.js'
@@ -57,6 +58,9 @@ function emailOk(v) {
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+}
+function bdi(s) {
+  return '<bdi>' + esc(s) + '</bdi>'
 }
 
 function constraintReason(err) {
@@ -1197,10 +1201,15 @@ async function emailSigner(ctx, user, doc, signer, token, accessCode, { reminder
   if (!signer.email) return null
   const href = `${ctx.config.appUrl}/#/sign/${token}`
   const first = String(signer.full_name || signer.name || '').trim().split(/\s+/)[0]
-  const hi = first && !/^signer$/i.test(first) ? `Hi ${first}, ` : ''
+  const named = first && !/^signer$/i.test(first)
+  const hi = named ? `Hi ${first}, ` : ''
+  const hiHtml = named ? `Hi ${bdi(first)}, ` : ''
   const note = accessCode
     ? `Access code: <b>${esc(accessCode)}</b>. You don’t need an account.`
     : 'You don’t need an account. The link is unique to you.'
+  const priv = signer.private_message
+    ? `<br><br><span dir="auto" style="display:block;border-left:3px solid #94a3b8;padding:6px 10px;background:#f8fafc"><b>Private note for you${reminder ? '' : ' from ' + bdi(user.full_name)}:</b><br>${esc(signer.private_message).replace(/\n/g, '<br>')}</span>`
+    : ''
   const sent = await ctx.email.send({
     to: signer.email,
     subject: customSubject(doc, user, reminder, signer) || (reminder ? `Reminder: “${doc.name}” is waiting for your ${signer.role === 'approver' ? 'review' : 'signature'}` : `${brandOf(user, ctx).company} sent you “${doc.name}” to ${signer.role === 'approver' ? 'review' : 'sign'}`),
@@ -1208,8 +1217,8 @@ async function emailSigner(ctx, user, doc, signer, token, accessCode, { reminder
     html: htmlEmail({
       title: reminder ? `Reminder: ${doc.name}` : doc.name,
       intro: reminder
-        ? `${esc(hi)}${esc(user.full_name)} is still waiting for your signature on <b>${esc(doc.name)}</b>. It only takes a minute.<br><br>${esc(doc.message || '')}` + (signer.private_message ? `<br><br><b>Private note for you:</b><br>${esc(signer.private_message).replace(/\n/g, '<br>')}` : '')
-        : `${esc(hi)}${esc(user.full_name)} asked you to ${signer.role === 'approver' ? 'review and approve' : 'review and sign'} this document.<br><br>${esc(doc.message || '')}` + (signer.private_message ? `<br><br><span style="display:block;border-left:3px solid #94a3b8;padding:6px 10px;background:#f8fafc"><b>Private note for you from ${esc(user.full_name)}:</b><br>${esc(signer.private_message).replace(/\n/g, '<br>')}</span>` : ''),
+        ? `${hiHtml}${bdi(user.full_name)} is still waiting for your signature on <b>${bdi(doc.name)}</b>. It only takes a minute.<br><br><span dir="auto">${esc(doc.message || '')}</span>` + priv
+        : `${hiHtml}${bdi(user.full_name)} asked you to ${signer.role === 'approver' ? 'review and approve' : 'review and sign'} this document.<br><br><span dir="auto">${esc(doc.message || '')}</span>` + priv,
       button: signer.role === 'approver' ? 'Review document' : 'Review and sign',
       href,
       note,
@@ -1721,7 +1730,7 @@ export async function completeDocument(ctx, id) {
   const recipients = new Map()
   recipients.set(owner.email, owner.full_name)
   for (const s of signers) if (s.email) recipients.set(s.email, s.full_name)
-  const filename = `${String(doc.name).replace(/[^\w\-]+/g, '_').slice(0, 80) || 'document'}_signed.pdf`
+  const filename = fileStem(doc.name) + '_signed.pdf'
   // Owner who just used their free document and has never bought: one plain line about what the next ones cost.
   let ownerNote = null
   try {
@@ -1743,7 +1752,7 @@ export async function completeDocument(ctx, id) {
 That was your free document. Your next ones are $1 each, or as little as 20¢ each in a 50-pack, with no subscription: ${ctx.config.appUrl}/#/app` : ''),
         html: htmlEmail({
           title: 'Everyone has signed',
-          intro: `Hi ${esc(name || '')}, <b>${esc(doc.name)}</b> is complete. The sealed PDF is attached. You can confirm the file fingerprint at the link below.`,
+          intro: `Hi ${bdi(name || '')}, <b>${bdi(doc.name)}</b> is complete. The sealed PDF is attached. You can confirm the file fingerprint at the link below.`,
           button: 'Verify fingerprint',
           href: `${ctx.config.appUrl}/verify/${id}`,
           brand: brandOf(owner, ctx),
@@ -2598,7 +2607,7 @@ export async function resendCompletedCopy(ctx, user, id, signerId) {
   const bytes = await ctx.storage.get(doc.final_path)
   if (!bytes) throw fail(410, 'content_deleted', 'The signed file for this document is no longer available.')
   const owner = (await ctx.db.query('select * from profiles where id=$1', [doc.owner_id])).rows[0]
-  const filename = (String(doc.name).replace(/[^\w\-]+/g, '_').slice(0, 80) || 'document') + '_signed.pdf'
+  const filename = fileStem(doc.name) + '_signed.pdf'
   const from = owner?.full_name || 'The sender'
   let messageId
   try {

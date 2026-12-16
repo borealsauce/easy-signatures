@@ -22,7 +22,7 @@ export function createEmail(config, mailbox) {
     mode: config.emailMode,
     async send({ to, subject, html, text, attachments, replyTo, headers }) {
       if (!to) return null
-      remember(config, mailbox, { type: 'email', to, subject, replyTo: replyTo || '', text: text || html?.replace(/<[^>]+>/g, ' ').slice(0, 500), url: (html || '').match(/https?:\/\/[^\s"<]+(?:#\/sign\/|\/auth\/|\/verify\/|\/r\/|#\/app|#\/reset\/|#\/team-invite\/)[^\s"<]*/)?.[0] || (html || '').match(/https?:\/\/[^\s"<]+/)?.[0] || '' })
+      remember(config, mailbox, { type: 'email', to, subject, replyTo: replyTo || '', text: text || html?.replace(/<[^>]+>/g, ' ').slice(0, 500), html: html || '', attachments: (attachments || []).map(a => a.filename).filter(Boolean), url: (html || '').match(/https?:\/\/[^\s"<]+(?:#\/sign\/|\/auth\/|\/verify\/|\/r\/|#\/app|#\/reset\/|#\/team-invite\/)[^\s"<]*/)?.[0] || (html || '').match(/https?:\/\/[^\s"<]+/)?.[0] || '' })
       if (config.emailMode !== 'resend') return { id: null }
       const body = {
         from: config.emailFrom,
@@ -245,9 +245,9 @@ export function htmlEmail({ title, intro, button, href, note, brand, preheader }
   ${preview}
   <div style="max-width:560px;margin:0 auto;padding:28px 16px">
     <div style="background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e3e6ee">
-      <div style="background:${color};color:#fff;padding:18px 22px;font-weight:700">${logo}${escapeHtml(company)}</div>
+      <div style="background:${color};color:#fff;padding:18px 22px;font-weight:700" dir="auto">${logo}${escapeHtml(company)}</div>
       <div style="padding:22px">
-        <h1 style="font-size:20px;margin:0 0 12px">${escapeHtml(title)}</h1>
+        <h1 style="font-size:20px;margin:0 0 12px" dir="auto">${escapeHtml(title)}</h1>
         <p style="line-height:1.5;color:#334155">${intro}</p>
         ${href ? `<p><a href="${safeHref}" style="display:inline-block;background:${color};color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:600">${escapeHtml(button || 'Open')}</a></p>
         <p style="font-size:12px;color:#64748b;word-break:break-all">${safeHref}</p>` : ''}
