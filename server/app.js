@@ -62,11 +62,19 @@ function asyncRoute(fn) {
   return (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
 }
 
+// ASCII fallback plus an RFC 5987 filename* so a Hebrew document name survives the download.
+export function contentDisposition(download, name, ext = 'pdf', keepSpaces = false) {
+  const raw = String(name || 'document').replace(/[\r\n"]/g, '').trim() || 'document'
+  const ascii = (keepSpaces ? raw.replace(/[^\x20-\x7E]/g, '_') : raw.replace(/[^\w.\-]+/g, '_')).slice(0, keepSpaces ? 180 : 80) || 'document'
+  const star = encodeURIComponent(raw.slice(0, 180)).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+  const suffix = ext ? '.' + ext : ''
+  return `${download ? 'attachment' : 'inline'}; filename="${ascii}${suffix}"; filename*=UTF-8''${star}${suffix}`
+}
+
 function pdf(res, file, download) {
-  const name = String(file.name || 'document').replace(/[^\w.\-]+/g, '_').slice(0, 80)
   res.setHeader('Content-Type', 'application/pdf')
   res.setHeader('X-Content-Type-Options', 'nosniff')
-  res.setHeader('Content-Disposition', `${download ? 'attachment' : 'inline'}; filename="${name}.pdf"`)
+  res.setHeader('Content-Disposition', contentDisposition(download, file.name, 'pdf'))
   res.send(Buffer.from(file.bytes))
 }
 
@@ -775,7 +783,7 @@ export async function createApp(env = process.env) {
   app.get('/api/documents/:id/attachments/:fieldId', auth, asyncRoute(async (req, res) => {
     const out = await ownerAttachment(ctx, req.user, req.params.id, req.params.fieldId)
     res.setHeader('Content-Type', out.mime)
-    res.setHeader('Content-Disposition', 'attachment; filename="' + out.name.replace(/"/g, '') + '"')
+    res.setHeader('Content-Disposition', contentDisposition(true, out.name, '', true))
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Cache-Control', 'private, no-store')
     res.end(out.bytes)

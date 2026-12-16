@@ -21,6 +21,13 @@ This assistant explains how to use the website. It is not a lawyer and cannot se
 - If Google Drive or Dropbox buttons are shown, you can pick a file from there instead of uploading from your computer.
 - Photos are turned into a one-page PDF.
 
+## Hebrew and right-to-left documents
+
+- Upload the Hebrew PDF the sender already has. Those pages are kept, including the Hebrew text. The product does not retype the file.
+- Hebrew typed into a text field, a signer’s name, or the email message is kept. On the signed PDF it is written right to left, and numbers inside a Hebrew phrase stay in order.
+- A typed Hebrew signature is drawn right to left. Hebrew names appear on the certificate of completion.
+- This is not an Israeli certified electronic signature (חתימה אלקטרונית מאושרת) under the Electronic Signature Law, 5761-2001, and it does not replace a notary. The assistant does not decide whether a particular Israeli document can be signed this way.
+
 ## Place fields
 
 - In the editor, click a field type (signature, initials, date, name, text, and others), then click the page.

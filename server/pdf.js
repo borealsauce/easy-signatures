@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { calc, visible, formatField } from '../shared/fields.js'
 import { sha256 } from './crypto.js'
+import { drawTextLine, embedTextFonts, latinEncodable, wrapText } from './pdf-text.js'
 
 const INK = rgb(0.08, 0.13, 0.22)
 const TEAL = rgb(0.06, 0.46, 0.43)
@@ -57,6 +58,7 @@ function fieldValue(fields, f) {
 async function stampFields(pd, fields) {
   const font = await pd.embedFont(StandardFonts.Helvetica)
   const bold = await pd.embedFont(StandardFonts.HelveticaBold)
+  const { hebrew } = await embedTextFonts(pd)
   const pages = pd.getPages()
   for (const f of fields) {
     if (!visible(fields, f)) continue
@@ -86,16 +88,11 @@ async function stampFields(pd, fields) {
         page.drawCircle({ x: x + r + 2, y: cy, size: r, borderColor: INK, borderWidth: 0.8, color: rgb(1, 1, 1) })
         if (String(v) === String(opt)) page.drawCircle({ x: x + r + 2, y: cy, size: r * 0.5, color: INK })
         const size = Math.min(10, Math.max(6, lineH * 0.45))
-        page.drawText(latin(opt).slice(0, 80), { x: x + r * 2 + 8, y: cy - size * 0.35, size, font, color: INK })
+        drawTextLine(page, String(opt).slice(0, 80), x + r * 2 + 8, cy - size * 0.35, Math.max(8, w - r * 2 - 10), { size, latin: font, hebrew, color: INK, direction: 'auto' })
       })
     } else {
-      page.drawText(latin(v).slice(0, 500), {
-        x: x + 2,
-        y: y + h * 0.25,
-        size: Math.min(11, Math.max(6, h * 0.65)),
-        font,
-        color: INK
-      })
+      const size = Math.min(11, Math.max(6, h * 0.65))
+      drawTextLine(page, String(v).slice(0, 500), x + 2, y + h * 0.25, Math.max(8, w - 4), { size, latin: font, hebrew, color: INK, direction: 'auto' })
     }
   }
   return { font, bold }
@@ -111,7 +108,7 @@ export function utcText(v) {
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} UTC`
 }
 
-function cursor(pd, font, bold) {
+function cursor(pd, font, bold, hebrew, hebrewBold) {
   let page = pd.addPage([612, 792])
   page.drawRectangle({ x: 0, y: 772, width: 612, height: 20, color: TEAL })
   let y = 740
@@ -124,20 +121,13 @@ function cursor(pd, font, bold) {
     }
   }
   function text(value, size = 10, face = font, color = INK, gap = 6) {
-    const words = latin(value).split(' ').filter(Boolean)
-    let line = ''
-    const lines = []
-    for (const word of words.length ? words : ['']) {
-      const next = line ? `${line} ${word}` : word
-      if (face.widthOfTextAtSize(next, size) > max && line) {
-        lines.push(line)
-        line = word
-      } else line = next
-    }
-    if (line) lines.push(line)
-    for (const row of lines) {
+    const heb = face === bold ? hebrewBold : hebrew
+    const rows = wrapText(value, size, max, face, heb)
+    for (const row of rows.length ? rows : ['']) {
       need(size + gap)
-      page.drawText(row, { x: 54, y, size, font: face, color })
+      if (!row) { y -= size + gap; continue }
+      if (latinEncodable(face, row)) page.drawText(row, { x: 54, y, size, font: face, color })
+      else drawTextLine(page, row, 54, y, max, { size, latin: face, hebrew: heb, color, direction: 'ltr', minSize: size })
       y -= size + gap
     }
   }
@@ -155,7 +145,8 @@ export async function sealPdf({ original, doc, verifyUrl, publicVerifyUrl }) {
   const sealed = await PDFDocument.load(contentBytes)
   const cfont = await sealed.embedFont(StandardFonts.Helvetica)
   const cbold = await sealed.embedFont(StandardFonts.HelveticaBold)
-  const pen = cursor(sealed, cfont, cbold)
+  const certFonts = await embedTextFonts(sealed)
+  const pen = cursor(sealed, cfont, cbold, certFonts.hebrew, certFonts.hebrewBold)
   pen.text('Certificate of Completion', 20, cbold, TEAL, 10)
   pen.text('Electronic signature record under the ESIGN Act and UETA', 10, cfont, MUTED, 8)
   pen.space(4)
