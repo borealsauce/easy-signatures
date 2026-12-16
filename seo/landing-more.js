@@ -94,7 +94,7 @@ export const MORE_PAGES = [
 <li><b>Download the signed PDF</b> with its audit certificate. Everyone gets a copy.</li>
 </ol>`),
       card(`<h2>Options that save time</h2>${checklist(['Templates for documents you send again and again', 'Bulk send: one document to many people, each with their own copy', 'In-person signing on your phone or tablet', 'Automatic reminders and an expiration date', 'Signers can decline with a reason, so you know where things stand'])}`),
-      card(`<h2>Why not just email the PDF?</h2><p>Emailing a file back and forth means each person prints, signs, scans, and returns it, and you end up with several copies. An e-signature request gives everyone one finished copy and a certificate page recording timestamps, IP addresses, and SHA-256 fingerprints you can check on our verify page.</p>`),
+      card(`<h2>Why not just email the PDF?</h2><p>Emailing a file back and forth means each person prints, signs, scans, and returns it, and you end up with several copies. An e-signature request gives everyone one finished copy and a certificate page recording timestamps, IP addresses, and SHA-256 fingerprints you can check on our verify page.</p><p>Sending a PDF that is already in Hebrew, Arabic, or another right-to-left language? The pages you upload stay as they are. Hebrew typed into a field is written right to left on the signed copy. See <a href="/sign-hebrew-documents">sending Hebrew documents</a>.</p>`),
       card(`<h2>Pricing</h2>${PRICING_BLOCK}`)
     ].join('\n'),
     faqs: [FREE_FAQ, SIGNER_FAQ,

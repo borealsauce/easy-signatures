@@ -9,6 +9,7 @@ const GROUPS = [
     ['How do I send a document for signature?', 'Create a free account, upload a PDF, Word file, spreadsheet, or image, add your recipients, place signature fields, and click Send. Each signer gets an email with a private link. See <a href="/send-document-for-signature">send a document for signature</a>.'],
     ['Can I start from a ready-made agreement?', 'Yes. The template library in the app has common agreements, such as a bill of sale, NDA, change order, and service agreement, with signature fields already placed. You can also download free PDF templates from <a href="/free-templates">free templates</a>.'],
     ['Which files can I upload?', 'PDF, Word, Excel, CSV, text, and images such as JPG, PNG, and HEIC. Files can be up to 25 MB each. Several photos become one document.'],
+    ['Can I send a Hebrew document?', 'Yes. Upload the Hebrew PDF you already have. Hebrew you type into a field, and a Hebrew signer name, are written right to left on the signed PDF and on the certificate. See <a href="/sign-hebrew-documents">sending Hebrew documents</a>. This is not an Israeli certified electronic signature.'],
     ['Is my first document free?', 'Yes. The first document on an account is free after you confirm your email and verify a mobile number. See <a href="/e-signature-pricing">pricing</a>.'],
     ['Do I need a subscription?', 'No. After the free first document, you buy credits and use one credit per send: $1 for one document, $5 for 10, or $10 for 50.']
   ]],
