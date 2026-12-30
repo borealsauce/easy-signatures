@@ -100,6 +100,7 @@ export const FOOTER_GROUPS = [
   ]],
   ['Guides', [
     ['/blog', 'Blog'],
+    ['/changelog', 'What’s new'],
     ['/faq', 'FAQ'],
     ['/glossary', 'E-signature glossary'],
     ['/sign-hebrew-documents', 'Hebrew documents'],
