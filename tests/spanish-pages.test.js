@@ -26,6 +26,8 @@ test('Spanish pages are served with hreflang and a language switch', async () =>
       assert.match(html, /hreflang="en"/, page.path)
       assert.match(html, /hreflang="es"/, page.path)
       assert.match(html, />English</, page.path)
+      assert.doesNotMatch(html, />Empezar</, page.path)
+      assert.match(html, /Empezar gratis: firmar un PDF/, page.path)
       assert.ok(sitemap.includes('https://easydigitalsignatures.com' + page.path), page.path)
       const en = await (await fetch(base + page.enPath)).text()
       assert.match(en, /hreflang="es"/, page.enPath)
