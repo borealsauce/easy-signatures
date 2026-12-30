@@ -74,12 +74,13 @@ export function marketingHtml({ loggedIn, smsEnabled = true }) {
       <h2>Pricing</h2>
       <p class="lede">Your first document is free. After that, buy a pack and use it whenever you send.</p>
       <div class="price-grid">
-        <article class="plan"><h3>First document</h3><div class="amt">Free</div><p class="desc">Your first document is on the house</p><ul><li>${verifyLine}</li><li>Sealed PDF and audit certificate</li></ul><a class="btn btn-teal" href="${start}" data-cta="home-plan-free">Start free</a></article>
+        <article class="plan"><h3>First document</h3><div class="amt">Free</div><p class="desc">Your first document is on the house</p><ul><li>${verifyLine}</li><li>Sealed PDF and audit certificate</li></ul><a class="btn btn-teal" href="${start}" data-cta="home-plan-free">Send your first document free</a></article>
         <article class="plan"><h3>1 document</h3><div class="amt">$1</div><p class="desc">Pay as you go</p><ul><li>Use it whenever you send</li><li>Apple Pay and Google Pay at checkout</li></ul><button class="btn btn-ghost" onclick="buy('doc1')">Buy 1</button></article>
         <article class="plan"><h3>10 documents</h3><div class="amt">$5</div><p class="desc">50¢ per document</p><ul><li>Use them whenever you send</li><li>Apple Pay and Google Pay at checkout</li></ul><button class="btn btn-ghost" onclick="buy('doc10')">Buy 10</button></article>
         <article class="plan featured"><h3>50 documents · Best value</h3><div class="amt">$10</div><p class="desc">20¢ per document</p><ul><li>Use them whenever you send</li><li>Apple Pay and Google Pay at checkout</li></ul><button class="btn" onclick="buy('doc50')">Buy 50</button></article>
       </div>
-      <p style="margin:14px 0 0;font-size:13px;color:#475569;text-align:center">By purchasing, you agree to our <a href="/terms" style="color:#0F766E;text-decoration:underline">Terms</a>. Credits are non-refundable once used.</p>
+      <p style="margin:14px 0 0;font-size:13px;color:#475569;text-align:center">One credit sends one document, however many people sign it. Signers do not need an account. Signing a PDF yourself stays free in the <a href="/sign-pdf-online" style="color:#0F766E;text-decoration:underline">browser signer</a>. <a href="/e-signature-pricing" style="color:#0F766E;text-decoration:underline">Full pricing</a>.</p>
+      <p style="margin:8px 0 0;font-size:13px;color:#475569;text-align:center">By purchasing, you agree to our <a href="/terms" style="color:#0F766E;text-decoration:underline">Terms</a>. Credits are non-refundable once used.</p>
     </div>
   </section>
   <section class="costs" id="costs">
