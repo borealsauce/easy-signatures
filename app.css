@@ -73,6 +73,13 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:40px}
 .genopt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0;cursor:pointer}.genopt.on{border-color:var(--brand);background:#ecfdf5}.genopt img{height:48px;max-width:62%;object-fit:contain}.genopt img.ini{height:40px;max-width:22%}.genopt small{margin-left:auto;color:var(--mut)}
 .meter{font-size:13px;background:#ecfdf5;color:var(--brand);border-radius:99px;padding:6px 10px;text-decoration:none;font-weight:600}
 .auth{max-width:460px;margin:12px auto}
+.signup-steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 14px;flex-wrap:wrap}
+.signup-steps li{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}
+.signup-steps li span{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#E2E8F0;color:#0F172A;font-weight:700}
+.signup-steps li.on{color:var(--ink);font-weight:650}
+.signup-steps li.on span,.signup-steps li.done span{background:#0F766E;color:#fff}
+.field-err{color:#B91C1C!important;font-size:13px;margin:4px 0 0;font-weight:600}
+.auth input[aria-invalid="true"]{border-color:#B91C1C;outline:2px solid #FECACA}
 .note{font-size:12px;color:var(--mut);margin:6px 0 0}
 .banner{background:#ecfdf5;border:1px solid #99f6e4;border-radius:12px;padding:12px 14px;margin-bottom:16px}
 
