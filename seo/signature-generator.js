@@ -1,8 +1,8 @@
 // Free signature generator. Runs entirely in the browser: nothing is uploaded.
 (() => {
   const $ = s => document.querySelector(s)
-  const FONTS = ['Great Vibes', 'Dancing Script', 'Caveat', 'Allura', 'Sacramento']
-  let font = FONTS[0], color = '#0F172A', mode = 'type'
+  const FONTS = ['Great Vibes', 'Dancing Script', 'Caveat', 'Allura', 'Sacramento', 'Pacifico', 'Satisfy', 'Yellowtail', 'Homemade Apple', 'Marck Script']
+  let font = FONTS[0], color = '#0F172A', mode = 'type', typedSize = 1
   const typed = $('#sg-type-canvas'), drawC = $('#sg-draw-canvas')
   const tctx = typed.getContext('2d'), dctx = drawC.getContext('2d')
   const nameIn = $('#sg-name')
@@ -20,7 +20,7 @@
     const text = nameIn.value.trim() || 'Your Name'
     try { await document.fonts.load(`64px "${font}"`) } catch {}
     tctx.clearRect(0, 0, typed.width, typed.height)
-    let size = typed.height * 0.5
+    let size = typed.height * 0.5 * typedSize
     tctx.font = `${size}px "${font}"`
     const max = typed.width * 0.9
     while (tctx.measureText(text).width > max && size > 12) { size -= 2; tctx.font = `${size}px "${font}"` }
@@ -75,21 +75,55 @@
     return out
   }
 
-  $('#sg-download').addEventListener('click', async () => {
-    if (mode === 'type') {
-      if (!nameIn.value.trim()) { nameIn.focus(); $('#sg-msg').textContent = 'Type your name first.'; return }
-      await renderTyped()
-    }
-    const out = trimmed(mode === 'type' ? typed : drawC)
-    if (!out) { $('#sg-msg').textContent = 'Draw your signature first.'; return }
+  function save(name, href) {
     const a = document.createElement('a')
-    a.download = 'signature.png'
-    a.href = out.toDataURL('image/png')
+    a.download = name
+    a.href = href
     document.body.appendChild(a); a.click(); a.remove()
-    $('#sg-msg').textContent = 'Downloaded signature.png (transparent background).'
+    $('#sg-msg').textContent = 'Downloaded ' + name + '.'
     $('#sg-next').hidden = false
-    window.edsTrack && window.edsTrack('signature_download', { mode, tool: 'generator' })
+    window.edsTrack && window.edsTrack('signature_download', { mode, tool: 'generator', format: name.endsWith('.svg') ? 'svg' : 'png' })
     window.edsTrack && window.edsTrack('send_prompt', { tool: 'generator' })
+  }
+
+  function svgMarkup() {
+    if (mode === 'type') {
+      const text = nameIn.value.trim()
+      if (!text) return null
+      const safe = text.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch]))
+      const size = Math.round(72 * typedSize)
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="180" viewBox="0 0 640 180"><text x="320" y="110" text-anchor="middle" font-family="${font}, cursive" font-size="${size}" fill="${color}">${safe}</text></svg>`
+    }
+    if (!strokes.length) return null
+    const w = Number($('#sg-width').value)
+    const paths = strokes.map(s => {
+      const d = s.pts.map((p, i) => (i ? 'L' : 'M') + (p[0] * 640).toFixed(1) + ' ' + (p[1] * 220).toFixed(1)).join(' ')
+      return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+    }).join('')
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="220" viewBox="0 0 640 220">${paths}</svg>`
+  }
+
+  async function ready() {
+    if (mode === 'type') {
+      if (!nameIn.value.trim()) { nameIn.focus(); $('#sg-msg').textContent = 'Type your name first.'; return false }
+      await renderTyped()
+      return true
+    }
+    if (!strokes.length) { $('#sg-msg').textContent = 'Draw your signature first.'; return false }
+    return true
+  }
+
+  $('#sg-download').addEventListener('click', async () => {
+    if (!await ready()) return
+    const out = trimmed(mode === 'type' ? typed : drawC)
+    if (!out) { $('#sg-msg').textContent = mode === 'type' ? 'Type your name first.' : 'Draw your signature first.'; return }
+    save('signature.png', out.toDataURL('image/png'))
+  })
+  $('#sg-download-svg').addEventListener('click', async () => {
+    if (!await ready()) return
+    const svg = svgMarkup()
+    if (!svg) return
+    save('signature.svg', 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg))
   })
 
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
@@ -115,6 +149,7 @@
   }))
   nameIn.addEventListener('input', renderTyped)
   $('#sg-width').addEventListener('input', redraw)
+  $('#sg-size').addEventListener('input', () => { typedSize = Number($('#sg-size').value); renderTyped() })
   $('#sg-undo').addEventListener('click', () => { strokes.pop(); redraw() })
   $('#sg-clear').addEventListener('click', () => { strokes.length = 0; redraw() })
   window.addEventListener('resize', () => (mode === 'type' ? renderTyped() : redraw()))
