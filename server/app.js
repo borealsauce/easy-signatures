@@ -45,6 +45,7 @@ import { recordEvent, cleanClientEvent, funnelReport, realVisitorsReport, ipHash
 import { SEO_PAGES, registerSeo } from '../seo/routes.js'
 import { notFoundPage } from '../seo/layout.js'
 import { calcEmailRequest } from './calc-email.js'
+import { signedPdfEmailRequest } from './signed-pdf-email.js'
 
 function projectRoot() {
   const here = dirname(fileURLToPath(import.meta.url))
@@ -216,6 +217,12 @@ export async function createApp(env = process.env) {
   app.post('/api/calc-email', asyncRoute(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     const out = await calcEmailRequest(ctx, req)
+    res.status(out.status).json(out.body)
+  }))
+
+  app.post('/api/signed-pdf-email', asyncRoute(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    const out = await signedPdfEmailRequest(ctx, req)
     res.status(out.status).json(out.body)
   }))
 

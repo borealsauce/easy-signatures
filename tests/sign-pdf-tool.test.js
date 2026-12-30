@@ -15,7 +15,7 @@ test('free Sign PDF tool page: SEO tags, schema, client script, aliases, and hom
     assert.match(html, /<h1>Sign PDF online free<\/h1>/)
     assert.match(html, /"@type":"SoftwareApplication","@id":"https:\/\/easydigitalsignatures.com\/sign-pdf-online#app"/)
     assert.match(html, /"@type":"FAQPage"/)
-    assert.match(html, /never leaves your browser/)
+    assert.match(html, /stays on your device/)
     assert.match(html, /id="sp-file"/)
     assert.match(html, /<script src="\/sign-pdf.js" defer><\/script>/)
     const js = await fetch(base + '/sign-pdf.js')
