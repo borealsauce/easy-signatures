@@ -63,7 +63,8 @@ import { ADD_TEXT_PAGE } from './add-text-page.js'
 import { ES_PAGES as ES_PAGES_BASE } from './es-pages-2026-12-30.js'
 import { ES_MORE } from './es-more-2026-12-30.js'
 import { ES_INDUSTRY_GLOSSARY } from './es-industry-glossary-2026-12-30.js'
-const ES_PAGES = [...ES_PAGES_BASE, ...ES_MORE, ...ES_INDUSTRY_GLOSSARY]
+import { ES_GUIDES_WHY } from './es-guides-why-2026-12-30.js'
+const ES_PAGES = [...ES_PAGES_BASE, ...ES_MORE, ...ES_INDUSTRY_GLOSSARY, ...ES_GUIDES_WHY]
 import { ALTERNATIVES_PAGES } from './alternatives-2026-12-30.js'
 import { GLOSSARY_PAGES } from './glossary-2026-12-30.js'
 import { INDUSTRY_PAGES_MORE } from './industry-pages-2026-12-30.js'

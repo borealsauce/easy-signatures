@@ -20,11 +20,18 @@
     var us = eds(year)
     var ds = m <= 5 ? 132 : 360 * Math.ceil(year / 100)
     var db = 120.6
-    out.innerHTML = '<p><b>' + year + ' documents a year.</b></p><ul>' +
-      '<li>Easy Digital Signatures: <b>' + money(us) + '</b> for the year, after the free first document.</li>' +
-      '<li>DocuSign: <b>' + money(ds) + '</b> for the year, using the listed annual plan that covers this volume.</li>' +
-      '<li>Dropbox Sign Essentials: <b>' + money(db) + '</b> for the year, billed yearly.</li>' +
-      '</ul>'
+    var es = document.documentElement.lang === 'es'
+    out.innerHTML = es
+      ? '<p><b>' + year + ' documentos al año.</b></p><ul>' +
+        '<li>Easy Digital Signatures: <b>' + money(us) + '</b> al año, después del primer documento gratis.</li>' +
+        '<li>DocuSign: <b>' + money(ds) + '</b> al año, con el plan anual de lista que cubre este volumen.</li>' +
+        '<li>Dropbox Sign Essentials: <b>' + money(db) + '</b> al año, facturado al año.</li>' +
+        '</ul>'
+      : '<p><b>' + year + ' documents a year.</b></p><ul>' +
+        '<li>Easy Digital Signatures: <b>' + money(us) + '</b> for the year, after the free first document.</li>' +
+        '<li>DocuSign: <b>' + money(ds) + '</b> for the year, using the listed annual plan that covers this volume.</li>' +
+        '<li>Dropbox Sign Essentials: <b>' + money(db) + '</b> for the year, billed yearly.</li>' +
+        '</ul>'
   }
   input.addEventListener('input', render)
   render()
