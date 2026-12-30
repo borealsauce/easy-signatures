@@ -1886,7 +1886,7 @@ async function resumeBuy() {
 // Signers who finish remotely see one small line about sending their own (hidden for white-labeled senders and in-person signing).
 function signerCta(s, session) {
   if (s?.role === 'in-person' || session?.brand?.logoUrl) return ''
-  return '<p class="note" style="margin-top:18px">Need to get your own documents signed? <a href="/?utm_source=signer&utm_medium=app#/signup" data-cta="signer-cta" onclick="try{window.edsTrack&&window.edsTrack(\'cta_click\',{cta:\'signer-cta\'})}catch(e){}">Try Easy Digital Signatures</a>. Your first document is free.</p>'
+  return '<div class="card" style="margin-top:18px;text-align:left"><b>Send your own document free</b><p class="note" style="margin:6px 0 10px">You just signed. If you need someone else to sign a document, the first send is free.</p><a class="btn p" href="/?utm_source=signer&utm_medium=app#/signup" data-cta="signer-cta" onclick="try{window.edsTrack&&window.edsTrack(\'cta_click\',{cta:\'signer-cta\'})}catch(e){}">Send your own document free</a></div>'
 }
 
 function handBack(label = 'Hand the device back') {
