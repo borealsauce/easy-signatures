@@ -158,6 +158,7 @@ const ASSETS = {
   '/pdf-tools.js': ['../pdf-tools.js', 'text/javascript; charset=utf-8'],
   '/cost-calculator.js': ['../cost-calculator.js', 'text/javascript; charset=utf-8'],
   '/table-sort.js': ['../table-sort.js', 'text/javascript; charset=utf-8'],
+  '/blog-cta.js': ['../blog-cta.js', 'text/javascript; charset=utf-8'],
   '/badge.svg': ['badge.svg', 'image/svg+xml'],
   ...Object.fromEntries(['compare', 'tools', 'realestate', 'howto', 'usecases', 'law'].map(k => ['/og/' + k + '.png', ['og/' + k + '.png', 'image/png']])),
   '/samples/sample-agreement.pdf': ['samples/sample-agreement.pdf', 'application/pdf'],
