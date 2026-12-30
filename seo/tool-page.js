@@ -48,7 +48,7 @@ export const TOOL_PAGE = {
 <div class="sg-row"><button type="button" class="s-btn big" id="sg-download">Download PNG</button></div>
 <p class="src" style="margin:0">By using this tool you agree to our <a href="/terms">Terms</a>.</p>
 <p id="sg-msg" role="status"></p>
-<div class="sg-next" id="sg-next" hidden><b>Need someone else to sign?</b> Upload a PDF, place the fields, and send a signing link. Your first document is free. <a href="/#/signup" data-cta="generator">Create a free account</a></div>
+<div class="sg-next" id="sg-next" hidden><b>Send this to someone else to sign?</b> A signature image is for your own copy. Upload the PDF, place the fields, and email a signing link. Your first document is free, then $1, 10 for $5, or 50 for $10. <a href="/#/signup" data-cta="generator">Send this to someone else to sign</a></div>
 </div></section>
 <section class="card"><div class="prose"><h2>How to use your signature image</h2>
 <ol class="steps"><li>Type your name and pick a style, or switch to <b>Draw</b> and sign with your mouse or finger.</li><li>Choose black, blue, or teal ink.</li><li>Click <b>Download PNG</b>. The image has a transparent background, so it sits cleanly on any document.</li><li>Insert it into a Word document, Google Doc, PDF editor, or email signature.</li></ol>
