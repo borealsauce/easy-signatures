@@ -68,7 +68,7 @@ tr.us td{background:#F0FDFA}
 .post p{margin:0;color:#475569;font-size:15px}
 .post .meta,.byline{font-size:13px;color:#64748B;margin-bottom:8px}
 @media (max-width:820px){.grid2,.grid3,.posts{grid-template-columns:1fr}.price-row{grid-template-columns:1fr 1fr}.s-links{gap:14px;font-size:13.5px}}
-@media (max-width:520px){.s-links a:not(.s-btn){display:none}.s-links a[href="/blog"]{display:inline}}
+@media (max-width:520px){.s-links a:not(.s-btn){display:none}.s-links a[href="/blog"],.s-links a[hreflang]{display:inline}}
 .card h2:not(:first-child),.prose h2:not(:first-child){margin-top:32px}
 .prose .byline+h2{margin-top:0}
 

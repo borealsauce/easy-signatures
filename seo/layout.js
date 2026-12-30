@@ -90,12 +90,13 @@ export function breadcrumbLd(trail) {
 const ld = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`
 
 // Everything that goes in <head> for SEO. Shared by SEO pages and the prerendered homepage.
-export function headTags({ path, title, description, image = '/og.png', type = 'website', robots = 'index,follow', jsonld = [] }) {
+export function headTags({ path, title, description, image = '/og.png', type = 'website', robots = 'index,follow', jsonld = [], hreflang = [] }) {
   const url = SITE + path
   const img = SITE + image
   return `<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(url)}">
+${hreflang.map(([lang, href]) => `<link rel="alternate" hreflang="${esc(lang)}" href="${esc(SITE + href)}">`).join('\n')}
 <meta name="robots" content="${robots}">
 ${verificationMeta()}
 <meta property="og:site_name" content="${BRAND}">
@@ -124,25 +125,27 @@ const CHECK = `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true
 export const checklist = items => `<ul class="checks">${items.map(i => `<li>${CHECK}<span>${i}</span></li>`).join('')}</ul>`
 
 export function renderPage(p) {
-  const trail = p.breadcrumbs || [['Home', '/'], [p.crumb || p.h1, p.path]]
+  const lang = p.lang || 'en'
+  const es = lang === 'es'
+  const trail = p.breadcrumbs || [[es ? 'Inicio' : 'Home', es ? '/es/' : '/'], [p.crumb || p.h1, p.path]]
   const own = p.jsonld || []
   const hasApp = own.some(item => item && (item['@type'] === 'SoftwareApplication' || item['@id'] === SITE + '/#software'))
   const jsonld = [ORG_LD, ...(hasApp ? [] : [APP_LD]), ...own, breadcrumbLd(trail)]
   if (p.faqs?.length) jsonld.push(faqLd(p.faqs))
   const cta = p.cta || 'Start free'
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-${headTags({ path: p.path, title: p.title, description: p.description, type: p.ogType, robots: p.robots, jsonld, ...(p.image ? { image: p.image } : {}) })}
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+${headTags({ path: p.path, title: p.title, description: p.description, type: p.ogType, robots: p.robots, jsonld, hreflang: p.hreflang || [], ...(p.image ? { image: p.image } : {}) })}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Inter+Tight:wght@600&display=optional">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Inter+Tight:wght@600&display=optional">
 <style>${SEO_CSS}</style>
 ${p.head || ''}
 </head><body class="seo">
-<a class="skip" href="#content">Skip to content</a>
+<a class="skip" href="#content">${es ? 'Saltar al contenido' : 'Skip to content'}</a>
 <header class="s-hero${p.compactHero ? ' compact' : ''}">
-  <nav class="s-nav" aria-label="Main">
-    <a class="s-logo" href="/" aria-label="${BRAND_NAME}">${LOGO}<span>${WORDMARK}</span></a>
-    <div class="s-links"><a href="/e-signature-pricing">Pricing</a><a href="/compare">Compare</a><a href="/sign-pdf-online">Sign PDF free</a><a href="/signature-generator">Signature generator</a><a href="/blog">Blog</a><a href="/#/login">Log in</a><a class="s-btn" href="/#/signup" data-cta="nav">Start free</a></div>
+  <nav class="s-nav" aria-label="${es ? 'Principal' : 'Main'}">
+    <a class="s-logo" href="${es ? '/es/' : '/'}" aria-label="${BRAND_NAME}">${LOGO}<span>${WORDMARK}</span></a>
+    <div class="s-links">${es ? '<a href="/es/e-signature-pricing">Precios</a><a href="/es/compare">Comparar</a><a href="/es/sign-pdf-online">Firmar PDF</a><a href="/es/free-tools">Herramientas</a><a href="/#/login">Entrar</a>' : '<a href="/e-signature-pricing">Pricing</a><a href="/compare">Compare</a><a href="/sign-pdf-online">Sign PDF free</a><a href="/signature-generator">Signature generator</a><a href="/blog">Blog</a><a href="/#/login">Log in</a>'}${p.langSwitch ? `<a href="${esc(p.langSwitch.href)}" hreflang="${esc(p.langSwitch.lang)}">${esc(p.langSwitch.label)}</a>` : ''}<a class="s-btn" href="/#/signup" data-cta="nav">${es ? 'Empezar gratis' : 'Start free'}</a></div>
   </nav>
   <div class="s-hero-copy">
     <ol class="crumbs">${trail.map(([n, h], i) => i === trail.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${h}">${esc(n)}</a></li>`).join('')}</ol>
@@ -154,12 +157,12 @@ ${p.head || ''}
 </header>
 <main id="content" class="s-main">
 ${p.body}
-${p.related?.links?.length ? `<nav class="card s-related" aria-label="Related pages"><h2>More ${esc(p.related.name.toLowerCase())}</h2><ul>${p.related.links.map(([h, t]) => `<li><a href="${esc(h)}">${esc(t)}</a></li>`).join('')}</ul></nav>` : ''}
-${p.faqs?.length ? `<section class="s-faq" aria-labelledby="faq"><h2 id="faq">Frequently asked questions</h2>${p.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${a}</div></details>`).join('')}</section>` : ''}
-${p.noBottomCta ? '' : `<section class="s-band"><h2>Send your first document free</h2><p>Upload a PDF, place the fields, and email a signing link. After your free document it’s $1 each, 10 for $5, or 50 for $10.</p><a class="s-btn big" href="/#/signup" data-cta="band">Create a free account</a></section>`}
+${p.related?.links?.length ? `<nav class="card s-related" aria-label="${es ? 'Páginas relacionadas' : 'Related pages'}"><h2>${es ? 'Más páginas en español' : 'More ' + esc(p.related.name.toLowerCase())}</h2><ul>${p.related.links.map(([h, t]) => `<li><a href="${esc(h)}">${esc(t)}</a></li>`).join('')}</ul></nav>` : ''}
+${p.faqs?.length ? `<section class="s-faq" aria-labelledby="faq"><h2 id="faq">${es ? 'Preguntas frecuentes' : 'Frequently asked questions'}</h2>${p.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${a}</div></details>`).join('')}</section>` : ''}
+${p.noBottomCta ? '' : `<section class="s-band"><h2>${es ? 'Envíe su primer documento gratis' : 'Send your first document free'}</h2><p>${es ? 'Suba un PDF, coloque los campos y envíe un enlace por correo. Después del documento gratis, cuesta $1 cada uno, 10 por $5 o 50 por $10.' : 'Upload a PDF, place the fields, and email a signing link. After your free document it’s $1 each, 10 for $5, or 50 for $10.'}</p><a class="s-btn big" href="/#/signup" data-cta="band">${es ? 'Crear una cuenta gratis' : 'Create a free account'}</a></section>`}
 </main>
-${p.noHeroCta ? '' : `<div class="s-sticky" role="complementary" aria-label="Get started"><span>First document free · then from 20¢</span><a class="s-btn" href="/#/signup" data-cta="sticky">Start free</a></div>`}
-${siteFooterHtml()}
+${p.noHeroCta ? '' : `<div class="s-sticky" role="complementary" aria-label="${es ? 'Empezar' : 'Get started'}"><span>${es ? 'Primer documento gratis' : 'First document free · then from 20¢'}</span><a class="s-btn" href="/#/signup" data-cta="sticky">${es ? 'Empezar' : 'Start free'}</a></div>`}
+${siteFooterHtml(lang)}
 ${p.scripts || ''}<script defer src="/table-sort.js"></script>
 </body></html>`
 }

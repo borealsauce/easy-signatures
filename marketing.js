@@ -31,6 +31,7 @@ export function marketingHtml({ loggedIn, smsEnabled = true }) {
         <a href="#pricing">Pricing</a>
         ${account}
         <a href="#/contact">Need help?</a>
+        <a href="/es/" hreflang="es">Español</a>
       </div>
     </nav>
     <div class="hero-copy">
