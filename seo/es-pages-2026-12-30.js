@@ -219,7 +219,7 @@ const ES_PAGES_RAW = [
     h1: 'Herramientas PDF y de firma gratis',
     lede: 'Sin cuenta y sin marca de agua. Los archivos se quedan en su dispositivo. Si otra persona debe firmar, el primer envío es gratis.',
     body: [
-      card(`<h2>Herramientas</h2><ul><li><a href="/es/sign-pdf-online">Firmar PDF en línea</a></li><li><a href="/es/fill-pdf-online">Completar formularios PDF</a></li><li><a href="/es/merge-pdf">Unir PDF</a></li><li><a href="/es/rotate-pdf">Rotar páginas PDF</a></li><li><a href="/es/reorder-pdf-pages">Reordenar páginas PDF</a></li><li><a href="/es/signature-generator">Generador de firmas</a></li><li><a href="/es/add-text-and-date-to-pdf">Agregar texto y fecha a un PDF</a></li><li><a href="/es/split-pdf">Dividir PDF</a></li><li><a href="/es/jpg-to-pdf">JPG a PDF</a></li></ul>`),
+      card(`<h2>Herramientas</h2><ul><li><a href="/es/sign-pdf-online">Firmar PDF en línea</a></li><li><a href="/es/fill-pdf-online">Completar formularios PDF</a></li><li><a href="/es/merge-pdf">Unir PDF</a></li><li><a href="/es/rotate-pdf">Rotar páginas PDF</a></li><li><a href="/es/reorder-pdf-pages">Reordenar páginas PDF</a></li><li><a href="/es/signature-generator">Generador de firmas</a></li><li><a href="/es/add-text-and-date-to-pdf">Agregar texto y fecha a un PDF</a></li><li><a href="/es/split-pdf">Dividir PDF</a></li><li><a href="/es/jpg-to-pdf">JPG a PDF</a></li></ul><p><a href="/es/glossary">Glosario de firma electrónica</a> · <a href="/es/e-signature-for-law-offices">Despachos de abogados</a> · <a href="/es/e-signature-for-cpas">Contadores CPA</a></p>`),
       card(`<h2>Cuando otras personas deben firmar</h2>${price}${send}`)
     ].join('\n'),
     faqs: [

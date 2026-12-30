@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { createApp } from '../server/app.js'
 import { ES_PAGES as ES_PAGES_BASE } from '../seo/es-pages-2026-12-30.js'
 import { ES_MORE } from '../seo/es-more-2026-12-30.js'
-const ES_PAGES = [...ES_PAGES_BASE, ...ES_MORE]
+import { ES_INDUSTRY_GLOSSARY } from '../seo/es-industry-glossary-2026-12-30.js'
+const ES_PAGES = [...ES_PAGES_BASE, ...ES_MORE, ...ES_INDUSTRY_GLOSSARY]
 
 test('Spanish pages are served with hreflang and a language switch', async () => {
   assert.ok(ES_PAGES.length >= 40, 'spanish pages ' + ES_PAGES.length)
