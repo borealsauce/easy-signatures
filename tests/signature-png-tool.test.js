@@ -18,7 +18,7 @@ test('transparent signature PNG tool: SEO tags, schema, client script, aliases, 
     assert.match(html, /id="png-download"/)
     assert.match(html, /<script src="\/signature-png.js" defer><\/script>/)
     assert.match(html, /By using this tool you agree to our/)
-    assert.match(html, /Need someone else to sign/)
+    assert.match(html, /Send this to someone else to sign/)
     assert.doesNotMatch(html, /VIP10|VIP50|VIP100/)
     const js = await fetch(base + '/signature-png.js')
     assert.equal(js.status, 200)

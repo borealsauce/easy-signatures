@@ -63,7 +63,7 @@ export const SIGNATURE_PNG_PAGE = {
 <div class="png-row"><button type="button" class="s-btn big" id="png-download">Download transparent PNG</button></div>
 <p class="src" style="margin:0">By using this tool you agree to our <a href="/terms">Terms</a>.</p>
 <p id="png-msg" role="status"></p>
-<div class="png-next" id="png-next" hidden><b>Need someone else to sign a document?</b> A signature image is for your own paperwork. To get a client, tenant, or colleague to sign, upload a PDF, place the fields, and email a signing link. Your first document is free. <a href="/#/signup" data-cta="png-tool">Create a free account</a></div>
+<div class="png-next" id="png-next" hidden><b>Send this to someone else to sign?</b> A signature image is for your own paperwork. To get a client, tenant, or colleague to sign, upload the PDF, place the fields, and email a signing link. Your first document is free, then $1, 10 for $5, or 50 for $10. <a href="/#/signup" data-cta="png-tool">Send this to someone else to sign</a></div>
 </div></section>
 <section class="card"><div class="prose">
 <h2>How to make a transparent signature PNG</h2>

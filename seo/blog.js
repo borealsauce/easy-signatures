@@ -206,6 +206,79 @@ ${PRICING_BLOCK}
 <h2>Getting a Google Doc signed by someone else</h2>
 <ol class="steps"><li>In Google Docs, choose <b>File → Download → PDF document (.pdf)</b>. (Microsoft Word .docx also works with our uploader.)</li><li>Upload it to Easy Digital Signatures and add each signer’s name and email.</li><li>Place signature, initials, date, and text fields, then send.</li><li>When everyone has signed, download the flattened PDF with its audit certificate.</li></ol>
 <p>Signing a PDF copy means the signed version can’t be quietly edited afterwards, which can happen with a shared doc. Your first document is free. See <a href="/send-document-for-signature">sending a document for signature</a>.</p>`, 'November 15, 2026')
+  },
+  {
+    slug: 'pay-per-document-vs-subscription',
+    published: '2026-12-30',
+    title: 'Pay per Document vs an E-Signature Subscription',
+    h1: 'Pay per document vs an e-signature subscription',
+    description: 'When paying per document costs less than a monthly e-signature plan, and when a subscription is the better fit for a team that sends every day.',
+    summary: 'Compare a monthly e-signature plan with paying only for the documents you send.',
+    body: art(`<p>Most e-signature products sell a monthly or yearly seat. That price is easy to compare on a pricing page, and hard to judge until you know how many documents you actually send. Pay per document flips the question: you pay when a document goes out, and a quiet month costs nothing.</p>
+<h2>What a subscription charges for</h2>
+<p>A seat price usually includes a monthly or yearly envelope allowance, templates, and team features. DocuSign Personal, for example, is listed at $11 a month on an annual plan with 5 envelopes a month. Dropbox Sign Essentials is listed at $10.05 a month billed yearly. Adobe Acrobat Standard, which includes requesting signatures, is listed at US$14.99 a month on an annual plan. Those figures are the list prices on our <a href="/blog/e-signature-cost-comparison">cost comparison</a>, read from each vendor’s public page. Confirm the live price before you buy.</p>
+<p>The subscription is worth it when you use the allowance and the extra features. It is expensive when the allowance goes unused.</p>
+<h2>What pay per document charges for</h2>
+<p>Easy Digital Signatures charges for documents you send to other people. The first document is free. After that it is $1 for one, $5 for 10, or $10 for 50. One credit covers one document, however many people sign it. Signing your own PDF in the <a href="/sign-pdf-online">free signer</a> does not use a credit.</p>
+${checklist(['12 documents a year: a few dollars, not a year of seat fees', '60 documents a year: one 50-pack and one 10-pack, $15', 'A month with no sends: $0'])}
+<h2>A simple way to choose</h2>
+<ol class="steps"><li>Count the documents you sent for signature in the last year, or estimate the next year.</li><li>Multiply the subscription’s monthly price by 12, and check the envelope limit.</li><li>Price the same volume with document credits, using the <a href="/esignature-cost-calculator">cost calculator</a>.</li><li>If you need SSO, a large admin console, or a specific integration, keep the subscription even if credits are cheaper.</li></ol>
+<h2>When the subscription still wins</h2>
+<p>Choose a subscription if several people send every day, if your company already standardized on one vendor, or if you need features a pay-per-document tool does not offer. Choose pay per document if sending is occasional and you mainly need a signed PDF with an audit certificate. More on <a href="/pay-per-document-e-signature">pay-per-document e-signature</a> and <a href="/subscription-free-e-signature">signing with no subscription</a>.</p>`, 'December 30, 2026')
+  },
+  {
+    slug: 'cheap-docusign-alternatives',
+    published: '2026-12-30',
+    title: 'Cheap DocuSign Alternatives for Occasional Sending',
+    h1: 'Cheap DocuSign alternatives when you send a few documents',
+    description: 'How to compare cheap DocuSign alternatives by yearly cost, free limits, and whether signers need an account. Pay per document vs small monthly plans.',
+    summary: 'Compare low-cost DocuSign alternatives by what a year of occasional sending actually costs.',
+    body: art(`<p>“Cheap” depends on volume. A plan that looks inexpensive per month can cost more per year than paying for each document, if you only send a few. A free tier can be enough until you hit its monthly cap or its branding.</p>
+<h2>Start with your yearly count</h2>
+<p>Write down how many documents you expect to send for signature in a year. Include leases, NDAs, contractor agreements, and renewals. Then compare that number with each tool’s limit, not with the marketing headline.</p>
+<h2>Three kinds of lower-cost options</h2>
+${checklist(['<b>Free tiers</b> with a monthly cap. Useful until you pass the cap. Our <a href="/best-free-e-signature-software">best free e-signature software</a> page lists the free options we checked.', '<b>Small paid plans</b> from vendors such as SignNow, SignWell, BoldSign, and Zoho Sign. These can beat DocuSign’s list price and still bill every month.', '<b>Pay per document</b>. Easy Digital Signatures is free for the first document, then $1, 10 for $5, or 50 for $10. A year with no sends costs nothing.'])}
+<h2>What to check besides the price</h2>
+<ol class="steps"><li>Do signers need an account? An account requirement slows tenants, clients, and parents.</li><li>Do you get a signed PDF with an audit trail, or only a signature image?</li><li>Does the free plan add the vendor’s branding to the document?</li><li>Is the listed price monthly, or only available if you pay for a year up front?</li><li>Can you export the signed file and keep it after you stop paying?</li></ol>
+<h2>Where DocuSign is still the right tool</h2>
+<p>DocuSign is a reasonable choice when you need its integrations, identity options, or company-wide admin. A cheaper alternative is the better choice when the job is “send this PDF, get it signed, keep the record.” See the <a href="/cheap-docusign-alternative">cheap DocuSign alternative</a> page for the pay-per-document math, and <a href="/docusign-pricing">DocuSign pricing</a> for the plan limits.</p>
+<p><a class="s-btn" href="/#/signup" data-cta="blog-cheap-docusign">Send your first document free</a></p>`, 'December 30, 2026')
+  },
+  {
+    slug: 'how-to-sign-a-pdf-without-an-account',
+    published: '2026-12-30',
+    title: 'How to Sign a PDF Without Creating an Account',
+    h1: 'How to sign a PDF without creating an account',
+    description: 'Sign a PDF without signing up. Open the file in your browser, add a signature, initials, and the date, and download it. The PDF stays on your device.',
+    summary: 'Add your signature to a PDF in the browser, with no account and no upload.',
+    body: art(`<p>You do not need an account to sign a PDF that only you have to sign. You need a way to place a signature on the page and save the file. The steps below do that in the browser.</p>
+<h2>Sign the PDF in your browser</h2>
+<ol class="steps"><li>Open the <a href="/sign-pdf-online">free PDF signer</a>.</li><li>Choose the PDF, or drop it on the page. It opens on your device and is not uploaded.</li><li>Tap <b>Signature</b>. Draw it, type your name, or upload a photo of a signature on paper.</li><li>Drag the signature onto the line. Add initials, text, or the date if the form asks for them.</li><li>Tap <b>Download signed PDF</b>.</li></ol>
+<h2>If the PDF is a scan or a photo</h2>
+<p>A scan has no fields to click. Place the signature on top of the page. If the pages are separate photos, turn them into one PDF first with <a href="/jpg-to-pdf">JPG to PDF</a>. More detail: <a href="/sign-scanned-pdf">sign a scanned PDF</a>.</p>
+<h2>If someone else has to sign too</h2>
+<p>Returning a PDF you signed yourself is fine when you are the only signer. If you need the other person’s signature, and a record of when they signed, send the document for e-signature. They open an email link and sign without creating an account. You need an account to send. The first document is free. See <a href="/sign-pdf-without-an-account">signing without an account</a>.</p>
+<h2>What not to do</h2>
+${checklist(['Do not email a blank signature image by itself and call the document signed.', 'Do not upload a tax form or ID scan to a random “free signer” that does not say whether the file is uploaded.', 'Do not use a signature image when the other party asked for a signing service and an audit trail.'])}`, 'December 30, 2026')
+  },
+  {
+    slug: 'how-to-get-a-contractor-agreement-signed',
+    published: '2026-12-30',
+    title: 'How to Get a Contractor Agreement Signed Online',
+    h1: 'How to get a contractor agreement signed online',
+    description: 'Send an independent contractor agreement for e-signature. Place signature and date fields, email a link, and keep the signed PDF with an audit certificate.',
+    summary: 'Send the contractor agreement, collect the signature on a phone, and keep the signed PDF.',
+    body: art(`<p>A contractor agreement should be signed before the work starts, while the scope and the price are still clear. Waiting for a printed copy is how start dates slip. Sending a PDF for signature keeps the agreement moving.</p>
+<h2>What to have in the PDF</h2>
+${checklist(['The work, the deliverables, and the deadline', 'The price and when payment is due', 'Who owns the work product', 'That the contractor is independent, if that is the arrangement', 'Signature and date lines for both parties'])}
+<p>A blank shell is on the <a href="/free-templates">free templates</a> page: the independent contractor agreement. It is a starting point, not legal advice. Worker classification depends on the facts and on state and federal rules. The <a href="/contractor-agreement-e-signature">contractor agreement</a> page covers the use case in more detail.</p>
+<h2>Send it for signature</h2>
+<ol class="steps"><li>Save the finished agreement as a PDF.</li><li>Upload it to Easy Digital Signatures and add yourself and the contractor as signers.</li><li>Place signature and date fields. Add text fields if the contractor must type a business name or address.</li><li>Send the link. The contractor signs on a phone or computer, with no account.</li><li>When both parties have signed, download the PDF and the audit certificate.</li></ol>
+<h2>If the contractor also needs to send a W-9</h2>
+<p>Many clients ask for a W-9 with the agreement. The W-9 includes a taxpayer identification number, so collect it the way you normally protect tax forms. The contractor can fill and sign the official PDF on their own device; see <a href="/sign-w-9-online">sign a W-9 online</a>. Keep the signed agreement and the W-9 in the vendor file.</p>
+<h2>Changes after the work starts</h2>
+<p>If the scope or the price changes, do not edit the signed PDF. Send a change order for signature. See <a href="/change-order-e-signature">change orders</a>.</p>
+<p><a class="s-btn" href="/#/signup" data-cta="blog-contractor">Send a contractor agreement free</a></p>`, 'December 30, 2026')
   }
 ].map(p => ({
   ...p,
@@ -243,12 +316,13 @@ function firstHowTo(p) {
 
 export const BLOG_INDEX = {
   path: '/blog',
+  lastmod: '2026-12-30',
   title: 'E-Signature Guides and Articles | Easy Digital Signatures Blog',
   description: 'Plain-English guides to electronic signatures: e-signature law, how to sign a PDF or lease online, digital vs electronic signatures, and cost comparisons.',
   eyebrow: 'Blog', crumb: 'Blog',
   h1: 'E-signature guides',
   lede: 'Plain-English answers about signing documents online: what the law says, how to do it, and what it costs.',
   compactHero: true, noHeroCta: true,
-  body: `<section class="posts">${POSTS.map(p => `<a class="post" href="${p.path}"><div class="meta">Guide · ${p.published === '2026-11-15' ? 'November 15, 2026' : 'November 14, 2026'}</div><h2>${p.h1}</h2><p>${p.summary}</p></a>`).join('')}</section><div style="height:22px"></div>`,
+  body: `<section class="posts">${POSTS.map(p => `<a class="post" href="${p.path}"><div class="meta">Guide · ${p.published === '2026-12-30' ? 'December 30, 2026' : p.published === '2026-11-15' ? 'November 15, 2026' : 'November 14, 2026'}</div><h2>${p.h1}</h2><p>${p.summary}</p></a>`).join('')}</section><div style="height:22px"></div>`,
   jsonld: [{ '@context': 'https://schema.org', '@type': 'Blog', name: `${BRAND} Blog`, url: SITE + '/blog', blogPost: POSTS.map(p => ({ '@type': 'BlogPosting', headline: p.h1, url: SITE + p.path, datePublished: p.published })) }]
 }

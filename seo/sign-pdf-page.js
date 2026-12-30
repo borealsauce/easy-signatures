@@ -99,9 +99,10 @@ const TOOL = `<section class="card sp-tool" id="tool" aria-label="Free PDF signi
 </div>
 <p id="sp-msg" role="status" aria-live="polite"></p>
 <div class="sp-done" id="sp-done" hidden>
-  <h3>Done! Your signed PDF is downloaded.</h3>
-  <p><b>Need someone else to sign it too?</b> Send it with Easy Digital Signatures: each signer gets a secure link, signs on any device, and everyone gets the finished PDF with an audit certificate. Your first document is free, then $1 or less.</p>
-  <a class="s-btn" href="/#/signup" data-cta="pdf-tool-done">Send a document for signature, free</a>
+  <h3>Your signed PDF is downloaded.</h3>
+  <p><b>Send this to someone else to sign?</b> They get a secure link and sign on any device, with no account. You get the finished PDF with an audit certificate.</p>
+  <p>Your first document is free. After that it is $1, 10 for $5, or 50 for $10. No subscription.</p>
+  <a class="s-btn" href="/#/signup" data-cta="pdf-tool-done">Send this to someone else to sign</a>
 </div>
 </section>
 <div class="sp-dlg" id="sp-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="sp-dlg-title">

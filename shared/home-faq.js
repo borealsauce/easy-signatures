@@ -14,6 +14,6 @@ export function homeFaqHtml() {
   <section class="home-faq" aria-labelledby="home-faq-h"><div class="wrap" style="max-width:820px">
     <h2 id="home-faq-h">Questions</h2>
     ${HOME_FAQ.map(([q, a]) => `<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join('')}
-    <p class="more">More: <a href="/e-signature-pricing">pricing compared</a> · <a href="/blog/are-electronic-signatures-legal">e-signature law</a> · <a href="/signature-generator">free signature generator</a></p>
+    <p class="more">More: <a href="/e-signature-pricing">pricing compared</a> · <a href="/pay-per-document-e-signature">pay per document</a> · <a href="/best-free-e-signature-software">best free e-signature software</a> · <a href="/blog/e-signature-cost-comparison">e-signature cost comparison</a> · <a href="/free-templates">free templates</a> · <a href="/faq">FAQ</a> · <a href="/sign-hebrew-documents">Hebrew documents</a> · <a href="/blog/are-electronic-signatures-legal">e-signature law</a> · <a href="/signature-generator">free signature generator</a></p>
   </div></section>`
 }
