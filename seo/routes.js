@@ -2,7 +2,7 @@ import { GUIDE_PAGES } from './guides-more.js'
 import { readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SITE, ORG_LD, APP_LD, faqLd, headTags, renderPage } from './layout.js'
+import { SITE, ORG_LD, APP_LD, faqLd, headTags, renderPage, breadcrumbLd } from './layout.js'
 import { PAGES } from './pages.js'
 import { MORE_PAGES } from './landing-more.js'
 import { POSTS, BLOG_INDEX } from './blog.js'
@@ -184,7 +184,7 @@ export function registerSeo(app, { root, config }) {
   const indexHtml = readFileSync(join(root, 'index.html'), 'utf8')
   const smsEnabled = config?.smsMode !== 'off'
   const homeBody = marketingHtml({ loggedIn: false, smsEnabled })
-  const homeLd = [ORG_LD, WEBSITE_LD, APP_LD, faqLd(HOME_FAQ)]
+  const homeLd = [ORG_LD, WEBSITE_LD, APP_LD, breadcrumbLd([['Home', '/']]), faqLd(HOME_FAQ)]
   const css = {}
   for (const name of ['app', 'home', 'help']) { try { css[name] = readFileSync(join(root, name + '.css'), 'utf8').replace(/<\/style/gi, '') } catch {} }
   const homeHtml = shellHtml(indexHtml, { ...HOME, jsonld: homeLd, body: homeBody, pre: smsEnabled ? '1' : '0', image: ogImagePath('/') }, css)

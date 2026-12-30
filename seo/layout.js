@@ -122,7 +122,9 @@ export const checklist = items => `<ul class="checks">${items.map(i => `<li>${CH
 
 export function renderPage(p) {
   const trail = p.breadcrumbs || [['Home', '/'], [p.crumb || p.h1, p.path]]
-  const jsonld = [ORG_LD, ...(p.jsonld || []), breadcrumbLd(trail)]
+  const own = p.jsonld || []
+  const hasApp = own.some(item => item && (item['@type'] === 'SoftwareApplication' || item['@id'] === SITE + '/#software'))
+  const jsonld = [ORG_LD, ...(hasApp ? [] : [APP_LD]), ...own, breadcrumbLd(trail)]
   if (p.faqs?.length) jsonld.push(faqLd(p.faqs))
   const cta = p.cta || 'Start free'
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
