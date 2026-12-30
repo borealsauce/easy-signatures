@@ -416,6 +416,8 @@
       $('#sp-done').hidden = false
       track('pdf_signed', { items: items.length, pages: pages.length })
       track('send_prompt', { tool: 'sign-pdf' })
+      const mail = $('#sp-mail')
+      if (mail) mail.hidden = false
     } catch (e) {
       console.error(e); msg(t('Something went wrong creating the PDF. Please try again.', 'No se pudo crear el PDF. Inténtelo de nuevo.'), true)
     } finally { btn.disabled = false }
@@ -429,6 +431,22 @@
   ;['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over') }))
   ;['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')))
   drop.addEventListener('drop', e => { e.preventDefault(); openFile(e.dataTransfer.files[0]) })
+  const mailForm = $('#sp-mail')
+  if (mailForm) mailForm.addEventListener('submit', async e => {
+    e.preventDefault()
+    const note = $('#sp-mail-msg')
+    const email = $('#sp-mail-email').value.trim()
+    if (!$('#sp-mail-consent').checked) { note.textContent = t('Tick the box to get the PDF by email.', 'Marque la casilla para recibir el PDF por correo.'); return }
+    if (!window.__spLastPdf) { note.textContent = t('Download the signed PDF first.', 'Descargue primero el PDF firmado.'); return }
+    note.textContent = t('Sending…', 'Enviando…')
+    const bytes = window.__spLastPdf
+    let bin = ''
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+    const res = await fetch('/api/signed-pdf-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, consent: true, company: $('#sp-mail-hp').value, pdf: btoa(bin) }) })
+    const body = await res.json().catch(() => ({}))
+    note.textContent = res.ok ? t('Sent. Check your inbox for the signed PDF.', 'Enviado. Revise su correo para el PDF firmado.') : (body.message || t('Could not send the email.', 'No se pudo enviar el correo.'))
+  })
+
   $('#sp-sample').addEventListener('click', async () => {
     msg('Loading a sample PDF…')
     try { await libs(); const { PDFDocument, StandardFonts } = window.PDFLib; const d = await PDFDocument.create(); const f = await d.embedFont(StandardFonts.Helvetica); const pg = d.addPage([612, 792])

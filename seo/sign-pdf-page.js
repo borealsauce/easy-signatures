@@ -31,6 +31,9 @@ export const SIGN_PDF_CSS = `<style>
 .sp-page{position:relative;width:100%;max-width:880px;background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.15);user-select:none;-webkit-user-select:none}
 .sp-page canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sp-pn{position:absolute;right:6px;bottom:6px;font-size:11px;color:#64748B;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px;pointer-events:none}
+.sp-mail{display:grid;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid #E2E8F0}
+.sp-mail input[type=email]{font:16px Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px}
+.sp-mail label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
 .sp-item{position:absolute;touch-action:none;cursor:move;outline:1px dashed transparent;border-radius:3px;z-index:2}
 .sp-item.sel,.sp-item:hover{outline-color:#14B8A6;background:rgba(20,184,166,.06)}
 .sp-item.drag{opacity:.85}
@@ -79,7 +82,7 @@ export const SIGN_PDF_TOOL = `<section class="card sp-tool" id="tool" aria-label
     <p>Drop a PDF here, or choose one from your device.</p>
     <label class="sp-pick"><span class="s-btn big">Choose a PDF to sign</span><input id="sp-file" type="file" accept="application/pdf,.pdf" aria-label="Choose a PDF to sign"></label>
     <p style="font-size:14px">No account. No watermark. No email required. <button type="button" class="sp-linkbtn" id="sp-sample">Try a sample PDF</button></p>
-    <div class="sp-priv">${LOCK}<span><b>Your file never leaves your browser.</b> The PDF is opened, signed, and saved on your own device. It isn’t uploaded to our servers, and we never see it.</span></div>
+    <div class="sp-priv">${LOCK}<span><b>Your file stays on your device.</b> The PDF is opened, signed, and saved in your browser. It is uploaded only if you ask us to email you the signed copy, and we do not keep that copy.</span></div>
   </div>
 </div>
 <div id="sp-editor" hidden>
@@ -103,6 +106,15 @@ export const SIGN_PDF_TOOL = `<section class="card sp-tool" id="tool" aria-label
   <p><b>Send this to someone else to sign?</b> They get a secure link and sign on any device, with no account. You get the finished PDF with an audit certificate.</p>
   <p>Your first document is free. After that it is $1, 10 for $5, or 50 for $10. No subscription.</p>
   <a class="s-btn" href="/#/signup" data-cta="pdf-tool-done">Send this to someone else to sign</a>
+  <form id="sp-mail" class="sp-mail" novalidate>
+    <b>Email me this signed PDF</b>
+    <p>Optional. The signed PDF is uploaded only to send this one email. We do not keep a copy.</p>
+    <input id="sp-mail-email" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address">
+    <label><input type="checkbox" id="sp-mail-consent"> Yes, email me this signed PDF once. Do not add me to a list.</label>
+    <input type="text" id="sp-mail-hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <button type="submit" class="s-btn">Email me this signed PDF</button>
+    <p id="sp-mail-msg" role="status"></p>
+  </form>
 </div>
 </section>
 <div class="sp-dlg" id="sp-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="sp-dlg-title">
@@ -135,7 +147,7 @@ export const SIGN_PDF_FAQS = [
 export const SIGN_PDF_PAGE = {
   path: '/sign-pdf-online',
   title: 'Sign PDF Online Free: Fill & Sign PDFs, No Sign-Up',
-  description: 'Sign a PDF online free. Draw, type, or upload your signature, fill in text and dates, and download the signed PDF. No account, and your file never leaves your browser.',
+  description: 'Sign a PDF online free. Draw, type, or upload your signature, fill in text and dates, and download the signed PDF. No account. The file stays in your browser.',
   eyebrow: 'Free PDF signer', crumb: 'Sign PDF online free',
   h1: 'Sign PDF online free',
   lede: 'Fill and sign any PDF in your browser. Add your signature, initials, text, and dates, then download. No sign-up, and your file is never uploaded.',
