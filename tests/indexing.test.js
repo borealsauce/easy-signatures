@@ -16,7 +16,7 @@ test('sitemap lastmod, template PDFs, IndexNow key, and no accidental noindex', 
   try {
     const sitemap = await (await fetch(base + '/sitemap.xml')).text()
     assert.match(sitemap, /<loc>https:\/\/easydigitalsignatures.com\/<\/loc><lastmod>2026-12-30<\/lastmod>/)
-    assert.match(sitemap, /<loc>https:\/\/easydigitalsignatures.com\/blog\/how-to-sign-a-pdf<\/loc><lastmod>2026-11-14<\/lastmod>/)
+    assert.match(sitemap, /<loc>https:\/\/easydigitalsignatures.com\/blog\/how-to-sign-a-pdf<\/loc><lastmod>2026-12-30<\/lastmod>/)
     assert.doesNotMatch(sitemap, /embed-badge/)
     assert.doesNotMatch(sitemap, /\/login</)
     for (const path of ['/free-templates', '/sign-hebrew-documents', '/faq', '/sign-pdf-online', '/best-free-e-signature-software', '/pay-per-document-e-signature', '/blog/e-signature-cost-comparison']) {
