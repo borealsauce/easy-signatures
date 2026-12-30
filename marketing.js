@@ -91,7 +91,7 @@ export function marketingHtml({ loggedIn, smsEnabled = true }) {
         <div class="cost"><span class="n">60 documents a year</span><b>$15</b><span class="vs">vs $132 on DocuSign Personal</span></div>
         <div class="cost"><span class="n">200 documents a year</span><b>$40</b><span class="vs">vs $720 on DocuSign Standard (2 users)</span></div>
       </div>
-      <p class="cost-link"><a href="/esignature-cost-calculator" data-cta="home-calc">Try the cost calculator</a> · <a href="/compare" data-cta="home-compare">Compare all e-signature tools</a></p>
+      <p class="cost-link"><a href="/esignature-cost-calculator" data-cta="home-calc">Try the cost calculator</a> · <a href="/compare" data-cta="home-compare">Compare all e-signature tools</a> · <a href="/pay-per-document-e-signature" data-cta="home-paygo">Pay per document</a> · <a href="/best-free-e-signature-software" data-cta="home-best-free">Best free e-signature software</a></p>
     </div>
   </section>
   <section class="workspace">

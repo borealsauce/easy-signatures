@@ -18,6 +18,7 @@ export const FOOTER_GROUPS = [
     ['/developers', 'API, webhooks, and embedding'],
     ['/free-tools', 'All free tools'],
     ['/free-templates', 'Free templates'],
+    ['/real-estate-templates', 'Real estate templates'],
     ['/jpg-to-pdf', 'JPG to PDF'],
     ['/split-pdf', 'Split PDF'],
     ['/rotate-pdf', 'Rotate PDF'],

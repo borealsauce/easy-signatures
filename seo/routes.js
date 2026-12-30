@@ -55,7 +55,10 @@ import { HOME_FAQ } from '../shared/home-faq.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const LASTMOD = '2026-12-16'
+const TODAY = '2026-12-30'
 export const INDEXNOW_KEY = '9c0f7c0d74dd681b044655de2b7164e1'
+// Pages whose public content changed on Dec 30, 2026. Everything else keeps the prior sitemap date.
+const UPDATED = new Set(['/', '/free-templates', '/free-tools', '/sign-pdf-online', '/signature-generator', '/transparent-signature-png', '/fill-pdf-online', '/merge-pdf', '/jpg-to-pdf', '/split-pdf', '/rotate-pdf', '/make-pdf-signable'])
 const HTML_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
 const ASSET_CACHE = 'public, max-age=86400, s-maxage=604800'
 
@@ -91,11 +94,24 @@ export function relatedFor(page) {
   return out.length ? { name: c[0], links: out.map(p => [p.path, p.crumb || p.h1]) } : null
 }
 
+function lastmodFor(path) {
+  if (UPDATED.has(path)) return TODAY
+  const page = SEO_PAGES.find(p => p.path === path)
+  if (page?.lastmod) return page.lastmod
+  if (page?.published) return page.published
+  return LASTMOD
+}
+
+function templatePdfPaths() {
+  return Object.keys(ASSETS).filter(p => p.startsWith('/templates/') && p.endsWith('.pdf'))
+}
+
 function sitemapXml() {
-  const urls = ['/', ...SEO_PAGES.filter(p => !/noindex/.test(p.robots || '')).map(p => p.path)]
+  const pages = ['/', ...SEO_PAGES.filter(p => !/noindex/.test(p.robots || '')).map(p => p.path)]
+  const urls = [...pages, ...templatePdfPaths()]
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${LASTMOD}</lastmod></url>`).join('\n')}
+${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${lastmodFor(u)}</lastmod></url>`).join('\n')}
 </urlset>
 `
 }
