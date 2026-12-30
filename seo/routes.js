@@ -234,6 +234,8 @@ export function registerSeo(app, { root, config }) {
   app.get('/realtors', (req, res) => res.redirect(301, '/real-estate-agents'))
   for (const alias of ['/hellosign-alternative', '/hello-sign-alternative']) app.get(alias, (req, res) => res.redirect(301, '/dropbox-sign-alternative'))
   app.get('/hello-sign-alternatives', (req, res) => res.redirect(301, '/hellosign-alternatives'))
+  app.get('/merge-pdfs', (req, res) => res.redirect(301, '/merge-pdf'))
+  app.get('/rotate-reorder-pdf', (req, res) => res.redirect(301, '/reorder-pdf-pages'))
   for (const alias of ['/signature-png', '/create-signature-png', '/signature-png-maker']) app.get(alias, (req, res) => res.redirect(301, '/transparent-signature-png'))
   for (const alias of ['/initials-maker', '/make-initials', '/initials-png']) app.get(alias, (req, res) => res.redirect(301, '/initials-generator'))
   for (const alias of ['/signature-fonts', '/handwritten-signature-maker', '/cursive-signature-generator']) app.get(alias, (req, res) => res.redirect(301, '/signature-font-picker'))
