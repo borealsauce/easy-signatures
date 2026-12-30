@@ -125,6 +125,7 @@
     $('#png-msg').textContent = 'Downloaded signature.png (transparent background).'
     $('#png-next').hidden = false
     window.edsTrack && window.edsTrack('signature_download', { mode, tool: 'png', scale })
+    window.edsTrack && window.edsTrack('send_prompt', { tool: 'png' })
   })
 
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {

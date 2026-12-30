@@ -49,7 +49,7 @@
   // Anonymous per-tab id for the first-party funnel (sessionStorage, not a cookie).
   let sid = ''
   try { sid = sessionStorage.getItem('eds_sid') || ''; if (!sid) { sid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem('eds_sid', sid) } } catch {}
-  const FUNNEL = ['page_view', 'landing_view', 'cta_click', 'signup_view', 'signup_started', 'pdf_tool_open', 'pdf_signed', 'begin_checkout']
+  const FUNNEL = ['page_view', 'landing_view', 'cta_click', 'signup_view', 'signup_started', 'pdf_tool_open', 'pdf_signed', 'signature_download', 'send_prompt', 'begin_checkout']
   function beacon(name, data) {
     if (!sid || !FUNNEL.includes(name) || (navigator.webdriver && !localStorage.getItem('eds_track_test'))) return
     const body = JSON.stringify({ name, sid, vid, internal, path: location.pathname + (location.hash.startsWith('#/') ? location.hash.split('?')[0] : ''), data: { ...data, utm_source: touch.utm_source, utm_medium: touch.utm_medium, utm_campaign: touch.utm_campaign, ref: touch.ref, landing: touch.landing } })

@@ -88,7 +88,8 @@
     document.body.appendChild(a); a.click(); a.remove()
     $('#sg-msg').textContent = 'Downloaded signature.png (transparent background).'
     $('#sg-next').hidden = false
-    window.edsTrack && window.edsTrack('signature_download', { mode })
+    window.edsTrack && window.edsTrack('signature_download', { mode, tool: 'generator' })
+    window.edsTrack && window.edsTrack('send_prompt', { tool: 'generator' })
   })
 
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {

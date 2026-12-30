@@ -85,5 +85,6 @@
     $('#sfp-msg').textContent = 'Downloaded signature.png in ' + font + '. The background is transparent, and nothing was uploaded.'
     $('#sfp-next').hidden = false
     window.edsTrack && window.edsTrack('signature_download', { tool: 'font-picker', font })
+    window.edsTrack && window.edsTrack('send_prompt', { tool: 'font-picker' })
   })
 })()

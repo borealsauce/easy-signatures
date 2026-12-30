@@ -413,6 +413,7 @@
       msg(raster ? 'Downloaded. This PDF was protected, so the signed copy is saved as page images.' : 'Downloaded ' + a.download + '.')
       $('#sp-done').hidden = false
       track('pdf_signed', { items: items.length, pages: pages.length })
+      track('send_prompt', { tool: 'sign-pdf' })
     } catch (e) {
       console.error(e); msg('Something went wrong creating the PDF. Please try again.', true)
     } finally { btn.disabled = false }

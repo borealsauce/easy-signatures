@@ -96,5 +96,6 @@
     $('#ini-msg').textContent = 'Downloaded initials.png. The background is transparent, and nothing was uploaded.'
     $('#ini-next').hidden = false
     window.edsTrack && window.edsTrack('signature_download', { tool: 'initials' })
+    window.edsTrack && window.edsTrack('send_prompt', { tool: 'initials' })
   })
 })()
