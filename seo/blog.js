@@ -1,5 +1,6 @@
 import { SITE, BRAND, checklist, howToLd } from './layout.js'
 import { competitorTable, PRICING_BLOCK } from './shared-blocks.js'
+import { IN_DEPTH_POSTS, IN_DEPTH_FAQS } from './blog-in-depth-2026-12-30.js'
 
 const PUBLISHED = '2026-11-14'
 const BLOG_FAQS = {
@@ -19,7 +20,8 @@ const BLOG_FAQS = {
   'how-to-sign-a-lease-on-an-iphone': [['Can I sign a lease on an iPhone?', 'Yes. Open the signing link in Safari, or sign the PDF in the free browser signer.'], ['Do I need to print the lease?', 'No. You can sign the lease on the iPhone and keep the PDF.']],
   'how-to-sign-a-contract-on-a-mac': [['Can I sign a contract on a Mac without Adobe?', 'Yes. Preview and the free browser signer both work without Acrobat.'], ['Does Preview collect the other signature?', 'No. Send a signing link when someone else must sign.']],
   'how-to-sign-an-nda-on-windows': [['Can I sign an NDA on Windows without Adobe?', 'Yes. Use the signing link or the free browser signer.'], ['Should I read the NDA before signing?', 'Yes. Check the parties, how long it lasts, and which law applies.']],
-  'how-to-sign-an-offer-letter-on-an-iphone': [['Can I sign an offer letter on an iPhone?', 'Yes. Open the link in Safari, or sign the PDF and return it.'], ['What if the offer deadline has passed?', 'Ask the employer before you sign. An expired link may no longer open.']]
+  'how-to-sign-an-offer-letter-on-an-iphone': [['Can I sign an offer letter on an iPhone?', 'Yes. Open the link in Safari, or sign the PDF and return it.'], ['What if the offer deadline has passed?', 'Ask the employer before you sign. An expired link may no longer open.']],
+  ...IN_DEPTH_FAQS
 }
 const art = (inner, date = 'November 14, 2026') => `<article class="card"><div class="prose"><p class="byline">By the Easy Digital Signatures team · Published ${date}</p>${inner}<p class="src">This article is general information, not legal advice. Laws change and differ by state and document type; ask a lawyer about your situation.</p></div></article>`
 
@@ -363,7 +365,8 @@ ${checklist(['The work, the deliverables, and the deadline', 'The price and when
 <h2>If you are sending the offer</h2>
 <p>Send a signing link and set it to expire when the offer expires. See <a href="/offer-letter-e-signature">offer letter e-signature</a>.</p>
 <p><a class="s-btn" href="/#/signup" data-cta="blog-offer-iphone">Send an offer letter free</a></p>`, 'December 30, 2026')
-  }
+  },
+  ...IN_DEPTH_POSTS
 ].map(p => ({
   ...p,
   howTo: p.slug.startsWith('how-to-') ? firstHowTo(p) : null,
