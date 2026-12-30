@@ -56,6 +56,7 @@ import { FONT_PICKER_PAGE } from './signature-font-picker-page.js'
 import { LONGTAIL_BATCH2 } from './longtail-batch2-2026-12-30.js'
 import { PHOTO_SIGNATURE_PAGE } from './signature-from-photo-page.js'
 import { VS_US_PAGES } from './vs-us-2026-12-30.js'
+import { ogImagePath } from './og-slug.js'
 import { marketingHtml } from '../marketing.js'
 import { HOME_FAQ } from '../shared/home-faq.js'
 
@@ -164,7 +165,7 @@ const ASSETS = {
 }
 
 // Inject SEO head tags (and optionally the prerendered homepage) into the SPA's index.html.
-function shellHtml(indexHtml, { path, title, description, robots, canonical, jsonld = [], body = '', pre = '' }, css = {}) {
+function shellHtml(indexHtml, { path, title, description, robots, canonical, jsonld = [], body = '', pre = '', image }, css = {}) {
   let html = indexHtml
     // Inline the app's own stylesheets so first paint doesn't wait on three extra requests.
     .replace(/<link rel="stylesheet" href="\/(app|home|help)\.css">/g, (m, name) => css[name] ? `<style>${css[name]}</style>` : m)
@@ -172,7 +173,7 @@ function shellHtml(indexHtml, { path, title, description, robots, canonical, jso
     .replace(/<script src="(https:\/\/[^"]+)"><\/script>/g, '<script defer src="$1"></script>')
     // Google Fonts CSS shouldn't block first paint of the prerendered page (fonts use display=swap).
     .replace(/<link href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)" rel="stylesheet" media="print" onload="this\.media='all'">/, '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="$1" rel="stylesheet" media="print" onload="this.media=\'all\'">')
-    .replace(/<title>[^<]*<\/title>/, headTags({ path: canonical || path, title, description, robots, jsonld }))
+    .replace(/<title>[^<]*<\/title>/, headTags({ path: canonical || path, title, description, robots, jsonld, ...(image ? { image } : {}) }))
   if (body) {
     html = html.replace('<body>', '<body class="marketing">').replace('<main id="view"></main>', `<main id="view"${pre !== '' ? ` data-pre="${pre}"` : ''}>${body}</main>`)
   }
@@ -186,7 +187,7 @@ export function registerSeo(app, { root, config }) {
   const homeLd = [ORG_LD, WEBSITE_LD, APP_LD, faqLd(HOME_FAQ)]
   const css = {}
   for (const name of ['app', 'home', 'help']) { try { css[name] = readFileSync(join(root, name + '.css'), 'utf8').replace(/<\/style/gi, '') } catch {} }
-  const homeHtml = shellHtml(indexHtml, { ...HOME, jsonld: homeLd, body: homeBody, pre: smsEnabled ? '1' : '0' }, css)
+  const homeHtml = shellHtml(indexHtml, { ...HOME, jsonld: homeLd, body: homeBody, pre: smsEnabled ? '1' : '0', image: ogImagePath('/') }, css)
 
   const send = (res, html, type = 'text/html; charset=utf-8', cache = HTML_CACHE) => {
     res.setHeader('Content-Type', type)
@@ -218,7 +219,7 @@ export function registerSeo(app, { root, config }) {
   }
   for (const page of SEO_PAGES) {
     const rel = page.related || relatedFor(page)
-    const html = renderPage({ ...page, related: rel, image: page.image || (rel && OG_BY_CLUSTER[rel.name]) || undefined })
+    const html = renderPage({ ...page, related: rel, image: ogImagePath(page.path) })
     app.get(page.path, (req, res) => send(res, html))
   }
   const sitemap = sitemapXml()
@@ -226,6 +227,15 @@ export function registerSeo(app, { root, config }) {
   // IndexNow ownership key (public by design; Bing/Yandex fetch it to verify URL submissions).
   app.get('/9c0f7c0d74dd681b044655de2b7164e1.txt', (req, res) => send(res, '9c0f7c0d74dd681b044655de2b7164e1', 'text/plain; charset=utf-8'))
   app.get('/robots.txt', (req, res) => send(res, ROBOTS, 'text/plain; charset=utf-8'))
+  app.get('/og/p/:file', (req, res, next) => {
+    const file = String(req.params.file || '')
+    if (!/^[a-z0-9-]+\.png$/.test(file)) return next()
+    const full = join(here, 'assets', 'og', 'p', file)
+    if (!existsSync(full)) return next()
+    res.setHeader('Content-Type', 'image/png')
+    res.setHeader('Cache-Control', ASSET_CACHE)
+    res.send(readFileSync(full))
+  })
   for (const [route, [file, type]] of Object.entries(ASSETS)) {
     const full = join(here, 'assets', file)
     app.get(route, (req, res, next) => {

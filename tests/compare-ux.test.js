@@ -16,7 +16,7 @@ test('head-to-head pages, blog FAQ schema, and non-blocking fonts', async () => 
       assert.match(html, /<meta name="robots" content="index,follow">/, path)
       assert.match(html, /"@type":"FAQPage"/, path)
       assert.match(html, /"@type":"SoftwareApplication"/, path)
-      assert.match(html, /property="og:image" content="https:\/\/easydigitalsignatures.com\/og\/compare.png"/, path)
+      assert.match(html, /property="og:image" content="https:\/\/easydigitalsignatures.com\/og\/p\/[a-z0-9-]+\.png"/, path)
       assert.match(html, /Send your first document free/, path)
       assert.doesNotMatch(html, /VIP10|VIP50|VIP100|referral/i)
       assert.ok(sitemap.includes(`<loc>https://easydigitalsignatures.com${path}</loc><lastmod>2026-12-30</lastmod>`), path)
