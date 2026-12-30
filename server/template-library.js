@@ -6324,5 +6324,449 @@ export const TEMPLATE_LIBRARY = [
    }
   ],
   "bottom": 279
+ },
+ {
+  "key": "lot-rules-acknowledgment",
+  "file": "lot-rules-acknowledgment.pdf",
+  "title": "Lot or site rules acknowledgment",
+  "category": "Housing",
+  "blurb": "Resident confirms they received the written park or site rules.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2576,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.2753,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.3056,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 518
+ },
+ {
+  "key": "staffing-assignment-acknowledgment",
+  "file": "staffing-assignment-acknowledgment.pdf",
+  "title": "Staffing assignment acknowledgment",
+  "category": "HR",
+  "blurb": "Worker confirms they received the assignment details.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2576,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.2753,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.3056,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 518
+ },
+ {
+  "key": "clinic-intake-acknowledgment",
+  "file": "clinic-intake-acknowledgment.pdf",
+  "title": "Clinic intake acknowledgment",
+  "category": "Office",
+  "blurb": "Blank acknowledgment with no medical fields.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2323,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.25,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2803,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 538
+ },
+ {
+  "key": "vehicle-delivery-acknowledgment",
+  "file": "vehicle-delivery-acknowledgment.pdf",
+  "title": "Vehicle delivery acknowledgment",
+  "category": "Sales",
+  "blurb": "Buyer confirms delivery of the vehicle and listed documents.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2576,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.2753,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.3056,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 518
+ },
+ {
+  "key": "engagement-letter-acknowledgment",
+  "file": "engagement-letter-acknowledgment.pdf",
+  "title": "Engagement letter acknowledgment",
+  "category": "Professional",
+  "blurb": "Client confirms they received the engagement letter.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2247,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.2424,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2727,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 544
+ },
+ {
+  "key": "tax-authorization-acknowledgment",
+  "file": "tax-authorization-acknowledgment.pdf",
+  "title": "Tax form receipt acknowledgment",
+  "category": "Professional",
+  "blurb": "Client confirms receipt of tax forms. This is not IRS Form 8879.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2247,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.2424,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2727,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 544
+ },
+ {
+  "key": "event-planning-acknowledgment",
+  "file": "event-planning-acknowledgment.pdf",
+  "title": "Event planning acknowledgment",
+  "category": "Events",
+  "blurb": "Client confirms they received the event plan.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2247,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.2424,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2727,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 544
+ },
+ {
+  "key": "landscaping-service-acknowledgment",
+  "file": "landscaping-service-acknowledgment.pdf",
+  "title": "Landscaping service acknowledgment",
+  "category": "Services",
+  "blurb": "Client confirms the landscaping scope and price.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2247,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.2424,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2727,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 544
+ },
+ {
+  "key": "permission-slip-shell",
+  "file": "permission-slip-shell.pdf",
+  "title": "Permission slip shell",
+  "category": "Education",
+  "blurb": "Parent or guardian permission for a named activity.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2247,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.2424,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2727,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 544
+ },
+ {
+  "key": "msp-service-acknowledgment",
+  "file": "msp-service-acknowledgment.pdf",
+  "title": "IT service acknowledgment",
+  "category": "Services",
+  "blurb": "Client confirms the IT service scope. No passwords on the page.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2247,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.2424,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2727,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 544
+ },
+ {
+  "key": "moving-estimate-acknowledgment",
+  "file": "moving-estimate-acknowledgment.pdf",
+  "title": "Moving estimate acknowledgment",
+  "category": "Services",
+  "blurb": "Customer confirms they received the written moving estimate.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2247,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.2424,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2727,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 544
+ },
+ {
+  "key": "salon-service-acknowledgment",
+  "file": "salon-service-acknowledgment.pdf",
+  "title": "Salon service acknowledgment",
+  "category": "Services",
+  "blurb": "Client confirms the salon service and price.",
+  "roles": [
+   "Signer"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2247,
+    "w": 0.3987,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.5556,
+    "y": 0.2424,
+    "w": 0.3268,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0915,
+    "y": 0.2727,
+    "w": 0.3987,
+    "h": 0.0202
+   }
+  ],
+  "bottom": 544
  }
 ]
