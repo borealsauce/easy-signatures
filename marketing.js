@@ -92,6 +92,8 @@ export function marketingHtml({ loggedIn, smsEnabled = true }) {
         <div class="cost"><span class="n">60 documents a year</span><b>$15</b><span class="vs">vs $132 on DocuSign Personal</span></div>
         <div class="cost"><span class="n">200 documents a year</span><b>$40</b><span class="vs">vs $720 on DocuSign Standard (2 users)</span></div>
       </div>
+      <div id="price-widget" class="price-widget"><label for="price-widget-n">Documents you send per month</label><input id="price-widget-n" type="number" min="0" max="500" step="1" value="4" inputmode="numeric"><div id="price-widget-out" aria-live="polite"></div><p class="src">Yearly estimate from list prices read on December 14, 2026. DocuSign: Personal at $11/month on an annual plan up to 5 envelopes a month; above that, Standard at $30/user/month on an annual plan. Dropbox Sign Essentials: $10.05/month billed yearly. Easy Digital Signatures: first document free, then the cheapest mix of $1, 10 for $5, and 50 for $10. Taxes excluded. Check each vendor’s page before you decide.</p></div>
+      <script defer src="/pricing-widget.js"></script>
       <p class="cost-link"><a href="/esignature-cost-calculator" data-cta="home-calc">Try the cost calculator</a> · <a href="/compare" data-cta="home-compare">Compare all e-signature tools</a> · <a href="/pay-per-document-e-signature" data-cta="home-paygo">Pay per document</a> · <a href="/best-free-e-signature-software" data-cta="home-best-free">Best free e-signature software</a></p>
     </div>
   </section>
