@@ -17,5 +17,8 @@
     })
   }
   window.edsSortTables = function (root) { (root || document).querySelectorAll('table').forEach(make) }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { window.edsSortTables() }); else window.edsSortTables()
+  var start = function () { if (document.querySelector('table')) window.edsSortTables() }
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1500 })
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start)
+  else start()
 })()
