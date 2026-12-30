@@ -15,6 +15,16 @@ export const CHANGELOG_PAGE = {
   jsonld: [APP_LD],
   body: [
     card(`<h2>December 30, 2026</h2><ul>
+${item('Signer completion email', 'Signer completion emails include a line to send your own document free. The line is omitted when the sender uses a custom logo or company name.')}
+${item('After a signer finishes', 'The thank-you screen offers “Send your own document free.”')}
+${item('Why pay per document', 'A page compares pay per document with a subscription and includes the yearly cost widget. <a href="/why-eds">Why EDS</a>.')}
+${item('Screenshot guides', 'Step guides with screenshots for signing a PDF, sending for signature, multiple signers, signing order, and the audit trail. <a href="/guides/sign-a-pdf">Sign a PDF</a>.')}
+${item('Spanish industry pages and glossary', 'Spanish versions of the 19 industry pages, plus a Spanish glossary hub and the top 15 terms. <a href="/es/glossary">Glosario</a>.')}
+${item('Spanish signup button', 'The Spanish signup button says “Empezar gratis: firmar un PDF.”')}
+${item('Email a signed PDF', 'After download, the free signer can email the signed PDF once. The file is uploaded only for that email and is not kept.')}
+${item('Guides by topic', 'A hub groups the blog guides by topic. <a href="/guides">Guides by topic</a>.')}
+${item('Template picker', 'A logged-in user can start a send from every public template in one click.')}
+${item('More industry pages', 'Industry pages for law offices, CPAs, photography studios, event planners, landscapers, cleaning services, gyms, PTA permission slips, volunteer forms, agencies, IT providers, property inspectors, movers, tutors, and salons.')}
 ${item('Signature generator', 'More handwriting fonts, more ink colors, a size control, and SVG download, alongside the transparent PNG. <a href="/signature-generator">Open the generator</a>.')}
 ${item('Industry pages', 'Landing pages for <a href="/e-signature-for-mobile-home-parks">mobile home and RV parks</a>, <a href="/e-signature-for-staffing-agencies">staffing agencies</a>, <a href="/e-signature-for-healthcare-intake">clinic intake acknowledgments</a>, and <a href="/e-signature-for-auto-dealers">auto dealers</a>, each with a blank starting template. The healthcare page does not claim HIPAA compliance.')}
 ${item('How to sign a file from Dropbox', 'A guide that says to download the PDF, then sign it or upload it. <a href="/sign-pdf-from-dropbox">Read the Dropbox guide</a>.')}
