@@ -17,7 +17,7 @@ export const EMAIL_HOWTO_PAGES = [
     lede: 'Gmail doesn’t sign PDFs itself. The quickest free way: download the attachment, sign it in your browser, and reply with the signed copy.',
     body: { steps: gmailSteps, cards: [
       card('<h2>Steps</h2>' + steps(gmailSteps)),
-      card('<h2>Sending one for someone else to sign?</h2><p>Instead of emailing a PDF back and forth, upload it to Easy Digital Signatures and send each person a secure signing link. You get a sealed PDF with an audit certificate when everyone is done.</p>' + steps(SEND_STEPS)),
+      card('<h2>Sending one for someone else to sign?</h2><p>Gmail does not connect to Easy Digital Signatures. Download the PDF, then upload that file. Each person gets a secure signing link. You get a sealed PDF with an audit certificate when everyone is done.</p>' + steps(SEND_STEPS)),
       card('<h2>Tips</h2>' + checklist(['If the PDF opens in Google Drive’s preview, use the download button at the top right.', 'Scanned PDFs work too: the signer places your signature on top of the page.', 'Keep the original email thread so the signed copy sits next to the request.']))
     ] },
     faqs: [['Can I sign a PDF inside Gmail?', 'Not directly. Download it, sign it with a free tool, and attach the signed copy to your reply.'], ['Is the free signer safe for private documents?', 'Yes. It runs in your browser and the file isn’t uploaded to our servers.']]
@@ -30,7 +30,7 @@ export const EMAIL_HOWTO_PAGES = [
     lede: 'Save the attachment, sign it in your browser for free, and reply with the signed PDF. No Adobe subscription and no account.',
     body: { steps: outlookSteps, cards: [
       card('<h2>Steps</h2>' + steps(outlookSteps)),
-      card('<h2>Need a client or colleague to sign?</h2><p>Send it with Easy Digital Signatures instead of as an attachment: each signer gets a link, reminders go out automatically, and you get a sealed PDF with an audit certificate.</p>' + steps(SEND_STEPS)),
+      card('<h2>Need a client or colleague to sign?</h2><p>Outlook does not connect to Easy Digital Signatures. Download the PDF, then upload that file. Each signer gets a link, and you get a sealed PDF with an audit certificate.</p>' + steps(SEND_STEPS)),
       card('<h2>Tips</h2>' + checklist(['If the attachment opens in a preview pane, use Download rather than Save to OneDrive so you have a local copy.', 'On Windows you can also follow our guide for <a href="/sign-pdf-on-windows">signing a PDF on Windows</a>; on a Mac, <a href="/sign-pdf-on-mac">signing on a Mac</a>.']))
     ] },
     faqs: [['Can Outlook sign PDFs?', 'Outlook has email signatures, not PDF signatures. Save the PDF, sign it with a free tool, and attach the signed copy.'], ['Does this work in the Outlook phone app?', 'Yes. Save the attachment to Files, open the free signer in your phone’s browser, sign, and attach the result to your reply.']]
@@ -50,7 +50,7 @@ export const MORE_HOWTO_PAGES = [
     lede: 'Drive can preview a PDF but can’t sign it. Download it, sign it free in your browser, and put the signed copy back in Drive.',
     body: { steps: driveSteps, cards: [
       card('<h2>Steps</h2>' + steps(driveSteps)),
-      card('<h2>Need someone else to sign a Drive file?</h2><p>Download it from Drive and upload it to Easy Digital Signatures. Each signer gets a secure link; you get a sealed PDF with an audit certificate.</p>' + steps(SEND_STEPS)),
+      card('<h2>Need someone else to sign a Drive file?</h2><p>Google Drive does not connect to Easy Digital Signatures. Download the PDF from Drive, then upload that file. Each signer gets a secure link; you get a sealed PDF with an audit certificate.</p>' + steps(SEND_STEPS)),
       card('<h2>Tips</h2>' + checklist(['A Google Doc needs to be downloaded as PDF first: File → Download → PDF Document. Or see <a href="/sign-google-doc">how to sign a Google Doc</a>.', 'Shared “view only” files can still be downloaded unless the owner turned downloads off.']))
     ] },
     faqs: [['Can I sign directly inside Google Drive?', 'Not on its own. Download the file, sign it with a free tool, and upload the result.'], ['Is my file uploaded to your servers?', 'Not with the free signer. It runs in your browser.']]
@@ -67,5 +67,36 @@ export const MORE_HOWTO_PAGES = [
       card('<h2>More phone guides</h2><p><a href="/sign-pdf-on-iphone">Sign a PDF on iPhone</a> · <a href="/sign-pdf-on-android">Sign a PDF on Android</a></p>')
     ] },
     faqs: [['Can I sign inside the Messages app?', 'On some iPhones you can mark up a PDF in Messages. For a clean signature field and date, the free signer in your browser is easier.'], ['How do I send the signed PDF back by text?', 'Download it, then attach it from Files or Downloads in a new message.']]
+  }),
+  howPage({
+    path: '/sign-pdf-from-dropbox',
+    lastmod: '2026-12-30',
+    title: 'How to Sign a PDF From Dropbox, Free (Download, Then Sign)',
+    description: 'Sign a PDF from Dropbox: download it, sign it free in your browser, and upload the signed copy. To ask others to sign, upload the downloaded PDF.',
+    crumb: 'Sign a PDF from Dropbox', h1: 'How to sign a PDF stored in Dropbox',
+    lede: 'Dropbox can store and preview a PDF. It does not sign the PDF for you, and it does not connect to Easy Digital Signatures. Download the file, then sign it or upload it.',
+    body: { steps: [
+      'In Dropbox, open the PDF and download it to your computer or phone.',
+      'If you only need your own signature, open the <a href="/sign-pdf-online">free PDF signer</a> and choose the downloaded PDF. The file stays on your device.',
+      'Add your signature, initials, and date, then download the signed PDF.',
+      'Upload the signed copy back to Dropbox, or send it to whoever asked for it.',
+      'If other people must sign, upload the downloaded PDF to Easy Digital Signatures instead of emailing it around.'
+    ], cards: [
+      card('<h2>Steps</h2>' + steps([
+        'In Dropbox, open the PDF and download it to your computer or phone.',
+        'If you only need your own signature, open the <a href="/sign-pdf-online">free PDF signer</a> and choose the downloaded PDF. The file stays on your device.',
+        'Add your signature, initials, and date, then download the signed PDF.',
+        'Upload the signed copy back to Dropbox, or send it to whoever asked for it.',
+        'If other people must sign, upload the downloaded PDF to Easy Digital Signatures instead of emailing it around.'
+      ])),
+      card('<h2>Need someone else to sign a Dropbox file?</h2><p>Download the PDF from Dropbox, then upload that file to Easy Digital Signatures. There is no Dropbox button that sends the file for signature. Each signer gets a secure link, and you get a sealed PDF with an audit certificate.</p>' + steps(SEND_STEPS)),
+      card('<h2>Tips</h2>' + checklist(['A shared link can still be downloaded if the owner allowed downloads.', 'Keep the original Dropbox file. Upload the signed copy as a new file so the unsigned version stays available.', 'The same download-then-upload steps work for <a href="/sign-pdf-from-google-drive">Google Drive</a>, <a href="/sign-pdf-from-gmail">Gmail</a>, and <a href="/sign-pdf-from-outlook">Outlook</a>.']))
+    ] },
+    faqs: [
+      ['Can I sign a PDF inside Dropbox?', 'Dropbox can preview a PDF. To add a signature, download the file, sign it, and upload the signed copy.'],
+      ['Does Easy Digital Signatures open files from Dropbox?', 'No. Download the PDF first, then upload that file if you want other people to sign it.'],
+      ['Is the free signer uploading my Dropbox file?', 'No. After you download the PDF, the free signer opens it in your browser.']
+    ]
   })
 ]
+

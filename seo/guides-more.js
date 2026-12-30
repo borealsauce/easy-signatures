@@ -69,7 +69,8 @@ const ANDROID = deviceGuide({
   faqs: [
     ['Does Android have a built-in PDF signature tool?', 'Not a dedicated one. The Google Drive app can draw on PDFs, and some phone makers add markup tools. For a typed or movable signature, use our <a href="/sign-pdf-online">free PDF signer</a> in Chrome.'],
     ['Can I fill in form fields on Android?', 'Google Drive can fill PDFs that have real form fields. Our free signer adds text boxes, dates, and checkmarks anywhere, including on scanned forms without fields.'],
-    ['Will my PDF be uploaded?', 'Not with our free signer: the PDF is opened and saved by your browser on your phone. When you send a document for others to sign, it’s stored securely on our servers so signers can open it.']
+    ['Will my PDF be uploaded?', 'Not with our free signer: the PDF is opened and saved by your browser on your phone. When you send a document for others to sign, it’s stored securely on our servers so signers can open it.'],
+    ['How do I get someone else to sign a PDF on Android?', 'Download the PDF to the phone, then upload that file to Easy Digital Signatures. There is no direct connection from Gmail, Drive, or Dropbox. Each signer gets a link.']
   ]
 })
 
