@@ -12,7 +12,7 @@ const tool = ({ path, name, title, description, h1, lede, crumb, ui, about, faqs
   path, title, description, h1, lede, crumb, eyebrow: 'Free tool', noHeroCta: true,
   head: CSS, scripts: '<script src="/pdf-tools.js" defer><\/script>',
   jsonld: [appLd(path, name), APP_LD],
-  body: [card(ui + '<p class="pt-msg" role="status"></p>' + NEXT + PRIV), about, card('<h2>When others need to sign</h2>' + PRICING_BLOCK + '<p>More free tools: <a href="/sign-pdf-online">sign PDF</a> · <a href="/fill-pdf-online">fill PDF</a> · <a href="/merge-pdf">merge PDF</a> · <a href="/split-pdf">split PDF</a> · <a href="/rotate-pdf">rotate PDF</a> · <a href="/make-pdf-signable">make a PDF signable</a> · <a href="/transparent-signature-png">signature PNG</a> · <a href="/esignature-cost-calculator">e-signature cost calculator</a>.</p>')].join('\n'),
+  body: [card(ui + '<p class="pt-msg" role="status"></p>' + NEXT + PRIV), about, card('<h2>When others need to sign</h2>' + PRICING_BLOCK + '<p>More free tools: <a href="/sign-pdf-online">sign PDF</a> · <a href="/fill-pdf-online">fill PDF</a> · <a href="/merge-pdf">merge PDF</a> · <a href="/split-pdf">split PDF</a> · <a href="/rotate-pdf">rotate PDF</a> · <a href="/reorder-pdf-pages">reorder PDF pages</a> · <a href="/make-pdf-signable">make a PDF signable</a> · <a href="/transparent-signature-png">signature PNG</a> · <a href="/esignature-cost-calculator">e-signature cost calculator</a>.</p>')].join('\n'),
   faqs: [...faqs, ['Is it really free?', 'Yes. The tool is free with no account and no watermark. We charge only when you send a document for other people to sign: first one free, then $1, or 20¢ each in a 50-pack.'], ['Are my files uploaded?', 'No. Everything happens in your browser with pdf-lib. Your files stay on your device.']]
 })
 
@@ -29,9 +29,9 @@ export const TOOL_PAGES_4 = [
   }),
   tool({
     path: '/merge-pdf', name: 'Merge PDF', crumb: 'Merge PDF',
-    title: 'Merge PDF Free: Combine PDFs and Images in Your Browser',
-    description: 'Combine PDFs and JPG or PNG images into one PDF for free. Reorder files, merge, and download. Runs in your browser; nothing is uploaded.',
-    h1: 'Merge PDF files free',
+    title: 'Merge PDFs Free: Combine PDF Files in Your Browser',
+    description: 'Merge PDFs and JPG or PNG images into one PDF for free. Reorder files, merge, and download. Runs in your browser; nothing is uploaded.',
+    h1: 'Merge PDFs free',
     lede: 'Combine several PDFs, photos, or scans into a single PDF, in the order you choose. Nothing is uploaded.',
     ui: '<div class="pt" data-pdf-tool="merge"><div class="pt-drop"><label for="pt-file">Add PDFs, JPGs, or PNGs</label><input id="pt-file" class="pt-file" type="file" multiple accept="application/pdf,.pdf,image/jpeg,image/png"></div><ul class="pt-list"></ul><button type="button" class="s-btn big pt-go" hidden>Merge and download</button></div>',
     about: card('<h2>How to merge PDFs</h2><ol class="steps"><li>Add your files. You can add more in several batches.</li><li>Use the arrows to put them in order, or ✕ to remove one.</li><li>Click Merge and download.</li></ol><p>Photos are placed one per letter-size page. Password-protected PDFs may not merge; remove the password first.</p>'),
@@ -82,16 +82,28 @@ export const TOOL_PAGES_5 = [
     faqs: [['Can I split every page into its own file?', 'Yes. Type each page separated by commas, like 1, 2, 3, and tick “Save each range as its own PDF.” Your browser may ask once to allow several downloads.'], ['Does splitting keep form fields and links?', 'Page content is copied as is. Some interactive form fields may not carry over; flatten the form first with the fill PDF tool if that matters.']]
   }),
   tool({
-    path: '/rotate-pdf', name: 'Rotate and Delete PDF Pages', crumb: 'Rotate PDF',
-    title: 'Rotate PDF Pages Free: Rotate or Delete Pages, No Upload',
-    description: 'Rotate PDF pages 90° at a time, or delete pages you don’t need, and download the fixed PDF. Free, no account, no watermark, and nothing is uploaded.',
-    h1: 'Rotate or delete PDF pages, free',
-    lede: 'Fix sideways scans and remove blank or extra pages before you sign or send. It runs in your browser, so the file stays on your device.',
+    path: '/rotate-pdf', name: 'Rotate, Reorder, and Delete PDF Pages', crumb: 'Rotate PDF',
+    title: 'Rotate and Reorder PDF Pages Free: No Upload',
+    description: 'Rotate PDF pages, move them into a new order, or delete pages you don’t need, then download the fixed PDF. Free, no account, and nothing is uploaded.',
+    h1: 'Rotate, reorder, or delete PDF pages, free',
+    lede: 'Fix sideways scans, put pages in the right order, and remove blank pages before you sign or send. It runs in your browser, so the file stays on your device.',
     ui: '<div class="pt" data-pdf-tool="rotate"><div class="pt-drop"><label for="pt-file">Choose a PDF</label><input id="pt-file" class="pt-file" type="file" accept="application/pdf,.pdf"></div><p style="margin:0"><button type="button" class="pt-all" style="border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer">↻ Rotate all pages 90°</button></p><ul class="pt-list pt-pages"></ul><button type="button" class="s-btn big pt-go" hidden>Download PDF</button></div>',
-    about: card('<h2>How to rotate PDF pages</h2><ol class="steps"><li>Choose the PDF. Each page gets a row.</li><li>Click ↻ to turn a page 90° clockwise (click again for 180° or 270°), or ✕ to delete it. “Rotate all” turns every page.</li><li>Download the fixed PDF.</li></ol><p>To keep only some pages, you can also <a href="/split-pdf">extract pages</a>.</p>'),
-    faqs: [['Is the rotation permanent?', 'Yes. The downloaded PDF opens with the new orientation in any viewer.'], ['Can I undo a delete?', 'Before you download, click Keep on that page. After downloading, your original file is unchanged.']]
+    about: card('<h2>How to rotate or reorder PDF pages</h2><ol class="steps"><li>Choose the PDF. Each page gets a row.</li><li>Use ↑ and ↓ to change the order, ↻ to turn a page 90° clockwise, or ✕ to delete it. “Rotate all” turns every page.</li><li>Download the fixed PDF.</li></ol><p>To keep only some pages, you can also <a href="/split-pdf">extract pages</a>. To change page order only, see <a href="/reorder-pdf-pages">reorder PDF pages</a>.</p>'),
+    faqs: [['Is the rotation permanent?', 'Yes. The downloaded PDF opens with the new orientation and page order in any viewer.'], ['Can I undo a delete?', 'Before you download, click Keep on that page. After downloading, your original file is unchanged.'], ['Can I move a page to the front?', 'Yes. Use the up arrow until that page is first. The downloaded PDF uses the order shown in the list.']]
   })
 ]
+
+TOOL_PAGES_5.push(tool({
+  path: '/reorder-pdf-pages', name: 'Reorder PDF Pages', crumb: 'Reorder PDF pages',
+  title: 'Reorder PDF Pages Free: Change Page Order, No Upload',
+  description: 'Reorder PDF pages in your browser. Move pages up or down, rotate or delete a page if needed, and download the new PDF. Free, no account, nothing uploaded.',
+  h1: 'Reorder PDF pages, free',
+  lede: 'Put a scanned packet back in order before you sign or send it. Move pages up or down, then download. The file stays on your device.',
+  ui: '<div class="pt" data-pdf-tool="rotate"><div class="pt-drop"><label for="pt-file">Choose a PDF</label><input id="pt-file" class="pt-file" type="file" accept="application/pdf,.pdf"></div><p style="margin:0"><button type="button" class="pt-all" style="border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer">↻ Rotate all pages 90°</button></p><ul class="pt-list pt-pages"></ul><button type="button" class="s-btn big pt-go" hidden>Download PDF</button></div>',
+  about: card('<h2>How to reorder PDF pages</h2><ol class="steps"><li>Choose the PDF. Each page gets a row, in the current order.</li><li>Click ↑ or ↓ to move a page. You can also rotate or delete a page from the same row.</li><li>Download. The new PDF follows the order in the list.</li></ol><p>Need to combine separate files first? Use <a href="/merge-pdf">merge PDF</a>. To turn pages only, see <a href="/rotate-pdf">rotate PDF</a>.</p>'),
+  faqs: [['Does reordering change the original file?', 'No. Your original file stays as it was. The tool downloads a new PDF in the order you chose.'], ['Can I reorder and rotate in the same download?', 'Yes. Move pages, rotate any that are sideways, and download once.'], ['Is there a page limit?', 'No fixed limit. Very large PDFs depend on your device’s memory, since the work happens in the browser.']]
+}))
+TOOL_PAGES_5.find(p => p.path === '/reorder-pdf-pages').lastmod = '2026-12-30'
 
 TOOL_PAGES_5.push(tool({
   path: '/jpg-to-pdf', name: 'JPG to PDF', crumb: 'JPG to PDF',

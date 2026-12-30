@@ -16,7 +16,7 @@ test('free tools offer a paid send only after the free download, with clear pric
     assert.match(sign, /\$1, 10 for \$5, or 50 for \$10/)
     assert.match(sign, /data-cta="pdf-tool-done"/)
     assert.doesNotMatch(sign, /VIP10|VIP50|VIP100/)
-    for (const path of ['/merge-pdf', '/fill-pdf-online', '/jpg-to-pdf', '/split-pdf', '/rotate-pdf', '/make-pdf-signable']) {
+    for (const path of ['/merge-pdf', '/fill-pdf-online', '/jpg-to-pdf', '/split-pdf', '/rotate-pdf', '/reorder-pdf-pages', '/make-pdf-signable']) {
       const html = await (await fetch(base + path)).text()
       assert.match(html, /class="pt-next" hidden/, path)
       assert.match(html, /Send this to someone else to sign/, path)

@@ -132,24 +132,30 @@
     return out
   }
   if (mode === 'split' || mode === 'rotate') {
-    var src = null, sname = '', rot = [], del = []
+    var src = null, sname = '', rot = [], del = [], order = []
     var drawPages = function () {
-      $('.pt-pages').innerHTML = rot.map(function (r, i) { return '<li' + (del[i] ? ' class="del"' : '') + '><span>Page ' + (i + 1) + (r ? ' · rotated ' + r + '°' : '') + (del[i] ? ' · will be deleted' : '') + '</span><button type="button" data-rot="' + i + '" aria-label="Rotate page ' + (i + 1) + '">↻ 90°</button><button type="button" data-del="' + i + '" aria-label="' + (del[i] ? 'Keep' : 'Delete') + ' page ' + (i + 1) + '">' + (del[i] ? 'Keep' : '✕ Delete') + '</button></li>' }).join('')
+      $('.pt-pages').innerHTML = order.map(function (i, pos) {
+        var r = rot[i]
+        return '<li' + (del[i] ? ' class="del"' : '') + '><span>Page ' + (i + 1) + (pos !== i ? ' · now #' + (pos + 1) : '') + (r ? ' · rotated ' + r + '°' : '') + (del[i] ? ' · will be deleted' : '') + '</span><button type="button" data-up="' + pos + '" aria-label="Move page ' + (i + 1) + ' up"' + (pos === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-down="' + pos + '" aria-label="Move page ' + (i + 1) + ' down"' + (pos === order.length - 1 ? ' disabled' : '') + '>↓</button><button type="button" data-rot="' + i + '" aria-label="Rotate page ' + (i + 1) + '">↻ 90°</button><button type="button" data-del="' + i + '" aria-label="' + (del[i] ? 'Keep' : 'Delete') + ' page ' + (i + 1) + '">' + (del[i] ? 'Keep' : '✕ Delete') + '</button></li>'
+      }).join('')
     }
     $('.pt-file').addEventListener('change', async function (e) {
       var f = e.target.files[0]; if (!f) return
       sname = baseName(f.name); msg('Opening…'); track('pdf_tool_open', { tool: mode })
       try {
         var L = await lib(); src = await L.PDFDocument.load(await readBuf(f), { ignoreEncryption: true })
-        var n = src.getPageCount(); rot = []; del = []; for (var i = 0; i < n; i++) { rot.push(0); del.push(false) }
+        var n = src.getPageCount(); rot = []; del = []; order = []; for (var i = 0; i < n; i++) { rot.push(0); del.push(false); order.push(i) }
         if (mode === 'rotate') drawPages()
-        $('.pt-go').hidden = false; msg(n + ' page' + (n === 1 ? '' : 's') + '. ' + (mode === 'split' ? 'Enter the pages to extract.' : 'Rotate or delete pages, then download.'))
+        $('.pt-go').hidden = false; msg(n + ' page' + (n === 1 ? '' : 's') + '. ' + (mode === 'split' ? 'Enter the pages to extract.' : 'Reorder, rotate, or delete pages, then download.'))
       } catch (err) { msg(String(err.message || err), true) }
     })
     if (mode === 'rotate') {
       $('.pt-pages').addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return
-        if (b.dataset.rot != null) { var i = +b.dataset.rot; rot[i] = (rot[i] + 90) % 360 } else { var j = +b.dataset.del; del[j] = !del[j] }
+        if (b.dataset.up != null) { var u = +b.dataset.up; if (u > 0) { var t = order[u - 1]; order[u - 1] = order[u]; order[u] = t } }
+        else if (b.dataset.down != null) { var d = +b.dataset.down; if (d < order.length - 1) { var s = order[d + 1]; order[d + 1] = order[d]; order[d] = s } }
+        else if (b.dataset.rot != null) { var i = +b.dataset.rot; rot[i] = (rot[i] + 90) % 360 }
+        else { var j = +b.dataset.del; del[j] = !del[j] }
         drawPages()
       })
       $('.pt-all').addEventListener('click', function () { if (!src) return; rot = rot.map(function (r) { return (r + 90) % 360 }); drawPages() })
@@ -168,7 +174,7 @@
           }
           msg('Downloaded ' + sets.length + ' file' + (sets.length === 1 ? '' : 's') + '. Your file never left this device.')
         } else {
-          var keep = []; for (var i = 0; i < n; i++) if (!del[i]) keep.push(i)
+          var keep = order.filter(function (i) { return !del[i] })
           if (!keep.length) throw new Error('Keep at least one page.')
           var o2 = await L.PDFDocument.create(), cp = await o2.copyPages(src, keep)
           cp.forEach(function (p, x) { var r = rot[keep[x]]; if (r) p.setRotation(L.degrees((p.getRotation().angle + r) % 360)); o2.addPage(p) })
