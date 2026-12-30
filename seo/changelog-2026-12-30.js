@@ -15,6 +15,8 @@ export const CHANGELOG_PAGE = {
   jsonld: [APP_LD],
   body: [
     card(`<h2>December 30, 2026</h2><ul>
+${item('Spanish guides and Why EDS', 'Spanish versions of the five screenshot guides and the Why EDS page. The cost widget uses Spanish labels on those pages. <a href="/es/why-eds">Por qué pagar por documento</a>.')}
+${item('Sitemap and link check', 'The sitemap lists today’s English and Spanish pages with the December 30 date, and a crawl of the live site found no broken internal links.')}
 ${item('Signer completion email', 'Signer completion emails include a line to send your own document free. The line is omitted when the sender uses a custom logo or company name.')}
 ${item('After a signer finishes', 'The thank-you screen offers “Send your own document free.”')}
 ${item('Why pay per document', 'A page compares pay per document with a subscription and includes the yearly cost widget. <a href="/why-eds">Why EDS</a>.')}
