@@ -77,7 +77,7 @@ const ES_PAGES_RAW = [
     lede: 'Suba un PDF, coloque los campos de firma y envíe un enlace seguro. Quien firma no necesita una cuenta. El primer documento es gratis.',
     body: [
       card(`<h2>Cómo funciona</h2><ol class="steps"><li>Suba el PDF.</li><li>Coloque firma, fecha e iniciales para cada persona.</li><li>Envíe el enlace. Cada firmante abre el correo y firma en el navegador.</li><li>Todos reciben el PDF firmado y un certificado de auditoría.</li></ol>${send}`),
-      card(`<h2>Precio</h2>${price}<p><a href="/es/e-signature-pricing">Ver precios</a> · <a href="/es/sign-pdf-online">Firmar un PDF gratis</a></p>`),
+      card(`<h2>Precio</h2>${price}<p><a href="/es/e-signature-pricing">Ver precios</a> · <a href="/es/sign-pdf-online">Firmar un PDF gratis</a> · <a href="/es/why-eds">Por qué pagar por documento</a></p>`),
       card(`<h2>Para quién es</h2><p>Para quien envía contratos, arrendamientos, acuerdos de confidencialidad o formularios y no quiere pagar una suscripción mensual. Si solo necesita firmar su propio PDF, use el <a href="/es/sign-pdf-online">firmador gratuito</a>.</p>`)
     ].join('\n'),
     faqs: [
@@ -123,7 +123,7 @@ const ES_PAGES_RAW = [
     h1: 'Precios de firma electrónica: pague por documento',
     lede: 'El primer documento es gratis. Después, $1 cada uno, 10 por $5 o 50 por $10. Sin suscripción y sin límite de sobres.',
     body: [
-      card(`<h2>Nuestros precios</h2>${price}${send}<p>Quien firma no paga y no necesita una cuenta. Si solo firma su propio PDF, el <a href="/es/sign-pdf-online">firmador gratuito</a> no usa un crédito.</p>`),
+      card(`<h2>Nuestros precios</h2>${price}${send}<p>Quien firma no paga y no necesita una cuenta. Si solo firma su propio PDF, el <a href="/es/sign-pdf-online">firmador gratuito</a> no usa un crédito.</p><p><a href="/es/why-eds">Por qué pagar por documento</a></p>`),
       card(`<h2>Qué cubre un crédito</h2><ul><li>Un documento enviado para firma, con todos los firmantes que necesite</li><li>El envío del enlace y los recordatorios</li><li>El PDF firmado y su certificado de auditoría</li></ul>`)
     ].join('\n'),
     faqs: [
@@ -219,7 +219,7 @@ const ES_PAGES_RAW = [
     h1: 'Herramientas PDF y de firma gratis',
     lede: 'Sin cuenta y sin marca de agua. Los archivos se quedan en su dispositivo. Si otra persona debe firmar, el primer envío es gratis.',
     body: [
-      card(`<h2>Herramientas</h2><ul><li><a href="/es/sign-pdf-online">Firmar PDF en línea</a></li><li><a href="/es/fill-pdf-online">Completar formularios PDF</a></li><li><a href="/es/merge-pdf">Unir PDF</a></li><li><a href="/es/rotate-pdf">Rotar páginas PDF</a></li><li><a href="/es/reorder-pdf-pages">Reordenar páginas PDF</a></li><li><a href="/es/signature-generator">Generador de firmas</a></li><li><a href="/es/add-text-and-date-to-pdf">Agregar texto y fecha a un PDF</a></li><li><a href="/es/split-pdf">Dividir PDF</a></li><li><a href="/es/jpg-to-pdf">JPG a PDF</a></li></ul><p><a href="/es/glossary">Glosario de firma electrónica</a> · <a href="/es/e-signature-for-law-offices">Despachos de abogados</a> · <a href="/es/e-signature-for-cpas">Contadores CPA</a></p>`),
+      card(`<h2>Herramientas</h2><ul><li><a href="/es/sign-pdf-online">Firmar PDF en línea</a></li><li><a href="/es/fill-pdf-online">Completar formularios PDF</a></li><li><a href="/es/merge-pdf">Unir PDF</a></li><li><a href="/es/rotate-pdf">Rotar páginas PDF</a></li><li><a href="/es/reorder-pdf-pages">Reordenar páginas PDF</a></li><li><a href="/es/signature-generator">Generador de firmas</a></li><li><a href="/es/add-text-and-date-to-pdf">Agregar texto y fecha a un PDF</a></li><li><a href="/es/split-pdf">Dividir PDF</a></li><li><a href="/es/jpg-to-pdf">JPG a PDF</a></li></ul><p><a href="/es/glossary">Glosario de firma electrónica</a> · <a href="/es/e-signature-for-law-offices">Despachos de abogados</a> · <a href="/es/e-signature-for-cpas">Contadores CPA</a> · <a href="/es/guides/sign-a-pdf">Cómo firmar un PDF</a> · <a href="/es/why-eds">Por qué pagar por documento</a></p>`),
       card(`<h2>Cuando otras personas deben firmar</h2>${price}${send}`)
     ].join('\n'),
     faqs: [
