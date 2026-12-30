@@ -1,5 +1,6 @@
 import { APP_LD } from './layout.js'
 import { SIGN_PDF_CSS, SIGN_PDF_TOOL } from './sign-pdf-page.js'
+import { TOOL_PAGE } from './tool-page.js'
 
 const card = inner => `<section class="card"><div class="prose">${inner}</div></section>`
 const send = '<p><a class="s-btn" href="/#/signup" data-cta="es-send">Enviar el primer documento gratis</a></p>'
@@ -191,8 +192,13 @@ const ES_PAGES_RAW = [
     crumb: 'Generador de firmas', eyebrow: 'Herramienta gratis',
     h1: 'Generador de firmas',
     lede: 'Escriba su nombre, elija un estilo y descargue la firma. Luego puede colocarla en un PDF.',
+    noHeroCta: true,
+    head: TOOL_PAGE.head,
+    scripts: TOOL_PAGE.scripts,
+    jsonld: TOOL_PAGE.jsonld,
     body: [
-      card(`<h2>Crear la firma</h2><p>Abra el <a href="/signature-generator">generador de firmas</a>. La herramienta funciona en el navegador. Escriba su nombre, compare los estilos y descargue la imagen.</p><p>Para firmar un PDF, use <a href="/es/sign-pdf-online">firmar PDF en línea</a>. Si otra persona debe firmar, envíe el documento.</p>${send}`),
+      TOOL_PAGE.body.split('<section class="card"><div class="prose">')[0].replaceAll('Your name', 'Su nombre').replaceAll('>Type<', '>Escribir<').replaceAll('>Draw<', '>Dibujar<').replaceAll('Download PNG', 'Descargar PNG').replaceAll('Undo', 'Deshacer').replaceAll('Clear', 'Borrar').replaceAll('>Style<', '>Estilo<').replaceAll('>Ink<', '>Tinta<').replaceAll('Your Name', 'Su nombre').replaceAll('By using this tool you agree to our <a href="/terms">Terms</a>.', 'Al usar esta herramienta acepta los <a href="/terms">Términos</a>.'),
+      card(`<h2>Crear la firma</h2><p>Escriba su nombre, compare los estilos y descargue la imagen. La herramienta funciona en el navegador.</p><p>Para firmar un PDF, use <a href="/es/sign-pdf-online">firmar PDF en línea</a>. Si otra persona debe firmar, envíe el documento.</p>${send}`),
       card(`<h2>Cuide la imagen de su firma</h2><p>Quien tenga la imagen puede pegarla en un documento. Si necesita un registro de quién firmó y cuándo, envíe una solicitud de firma en lugar de compartir la imagen.</p>`)
     ].join('\n'),
     faqs: [
@@ -210,7 +216,7 @@ const ES_PAGES_RAW = [
     h1: 'Herramientas PDF y de firma gratis',
     lede: 'Sin cuenta y sin marca de agua. Los archivos se quedan en su dispositivo. Si otra persona debe firmar, el primer envío es gratis.',
     body: [
-      card(`<h2>Herramientas</h2><ul><li><a href="/es/sign-pdf-online">Firmar PDF en línea</a></li><li><a href="/fill-pdf-online">Completar formularios PDF</a></li><li><a href="/merge-pdf">Unir PDF</a></li><li><a href="/rotate-pdf">Rotar páginas PDF</a></li><li><a href="/signature-generator">Generador de firmas</a></li><li><a href="/add-text-and-date-to-pdf">Agregar texto y fecha a un PDF</a></li></ul><p><a href="/free-tools">Ver todas las herramientas</a></p>`),
+      card(`<h2>Herramientas</h2><ul><li><a href="/es/sign-pdf-online">Firmar PDF en línea</a></li><li><a href="/es/fill-pdf-online">Completar formularios PDF</a></li><li><a href="/es/merge-pdf">Unir PDF</a></li><li><a href="/es/rotate-pdf">Rotar páginas PDF</a></li><li><a href="/es/reorder-pdf-pages">Reordenar páginas PDF</a></li><li><a href="/es/signature-generator">Generador de firmas</a></li><li><a href="/es/add-text-and-date-to-pdf">Agregar texto y fecha a un PDF</a></li><li><a href="/es/split-pdf">Dividir PDF</a></li><li><a href="/es/jpg-to-pdf">JPG a PDF</a></li></ul>`),
       card(`<h2>Cuando otras personas deben firmar</h2>${price}${send}`)
     ].join('\n'),
     faqs: [
