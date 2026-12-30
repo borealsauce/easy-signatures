@@ -379,6 +379,7 @@ ${checklist(['The work, the deliverables, and the deadline', 'The price and when
   eyebrow: 'Guide',
   noHeroCta: true,
   compactHero: true,
+  scripts: '<div id="blog-cta" class="blog-cta" hidden role="complementary" aria-label="Send your first document free"><p>Send your first document free. Signers do not need an account.</p><a class="s-btn" href="/#/signup" data-cta="blog-scroll">Start free</a><button type="button" class="blog-cta-close" data-blog-cta-close aria-label="Dismiss">Close</button></div><script defer src="/blog-cta.js"></script>',
   jsonld: [{
     '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.h1, description: p.description,
     datePublished: p.published || PUBLISHED, dateModified: p.published || PUBLISHED, mainEntityOfPage: SITE + '/blog/' + p.slug,
