@@ -12,7 +12,8 @@
     "test": "node --test --test-concurrency=1 tests/*.test.js",
     "screenshot": "node scripts/screenshot-layouts.js",
     "a11y": "node scripts/a11y-audit.js --strict",
-    "indexnow": "node scripts/indexnow-ping.js"
+    "indexnow": "node scripts/indexnow-ping.js",
+    "og": "node scripts/build-page-og.js"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.3.14",
