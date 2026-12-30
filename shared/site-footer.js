@@ -26,6 +26,7 @@ export const FOOTER_GROUPS = [
     ['/transparent-signature-png', 'Transparent signature PNG'],
     ['/initials-generator', 'Initials generator'],
     ['/signature-font-picker', 'Signature font picker'],
+    ['/signature-from-photo', 'Signature from photo'],
     ['/contact', 'Contact']
   ]],
   ['Compare', [

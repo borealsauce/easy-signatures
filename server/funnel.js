@@ -3,7 +3,7 @@
 // plus signups, email confirmations, first sends, checkouts, and purchases from the app's own tables.
 import crypto from 'node:crypto'
 
-export const CLIENT_EVENTS = new Set(['page_view', 'landing_view', 'cta_click', 'signup_view', 'signup_started', 'pdf_tool_open', 'pdf_signed', 'begin_checkout'])
+export const CLIENT_EVENTS = new Set(['page_view', 'landing_view', 'cta_click', 'signup_view', 'signup_started', 'pdf_tool_open', 'pdf_signed', 'signature_download', 'send_prompt', 'begin_checkout'])
 const BOT_UA = /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|bingpreview|curl|wget|python-requests/i
 const clip = (v, n) => (v == null ? null : String(v).slice(0, n))
 
@@ -28,7 +28,7 @@ export function cleanClientEvent(body, ua = '') {
   const sid = String(body.sid || '')
   if (!/^[A-Za-z0-9_-]{8,40}$/.test(sid)) return null
   const meta = {}
-  for (const k of ['cta', 'landing', 'ref', 'utm_medium', 'utm_campaign', 'pack', 'pages', 'items']) {
+  for (const k of ['cta', 'landing', 'ref', 'utm_medium', 'utm_campaign', 'pack', 'pages', 'items', 'tool']) {
     const v = body.data && body.data[k]
     if (v != null && v !== '') meta[k] = typeof v === 'number' ? v : clip(v, 100)
   }
@@ -69,7 +69,7 @@ export async function funnelReport(ctx, { days = 30, excludeEmails = [] } = {}) 
   const landings = await top(`select path, count(distinct sid)::int as n from funnel_events where name='landing_view' and created_at >= ${since} group by path order by n desc limit 15`)
   const sources = await top(`select source, count(distinct sid)::int as n from funnel_events where name='landing_view' and created_at >= ${since} group by source order by n desc limit 15`)
   const ctas = await top(`select meta->>'cta' as cta, count(*)::int as n from funnel_events where name='cta_click' and created_at >= ${since} group by 1 order by n desc limit 15`)
-  const tool = await top(`select name, count(distinct sid)::int as n from funnel_events where name in ('pdf_tool_open','pdf_signed') and created_at >= ${since} group by name`)
+  const tool = await top(`select name, count(distinct sid)::int as n from funnel_events where name in ('pdf_tool_open','pdf_signed','signature_download','send_prompt') and created_at >= ${since} group by name`)
   const daily = await top(`select to_char(date_trunc('day', created_at at time zone 'America/Los_Angeles'), 'YYYY-MM-DD') as day, name, count(distinct coalesce(sid, user_id::text))::int as n
       from funnel_events where created_at >= ${since} group by 1, 2 order by 1 desc`)
   return { days: d, steps, landings, sources, ctas, tool: Object.fromEntries(tool.map(r => [r.name, r.n])), daily }
