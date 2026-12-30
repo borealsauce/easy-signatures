@@ -312,6 +312,7 @@ function meter() {
   if (u.credits) bits.push(`${u.credits} credit${u.credits === 1 ? '' : 's'}`)
   if (u.teamCredits) bits.push(`${u.teamCredits} team credit${u.teamCredits === 1 ? '' : 's'}`)
   if (u.freeAvailable) bits.push('1 free document')
+  if (!bits.length && S.smsEnabled && u.emailVerified && !u.phoneVerified) return `<a class="meter" href="#/phone">Verify phone to unlock 1 free document</a>`
   if (!bits.length) return `<a class="meter out" href="#/pricing" data-cta="meter-buy">0 documents left · Buy from 20¢</a>`
   return `<a class="meter" href="#/pricing">${bits.join(' · ')}</a>`
 }
@@ -445,17 +446,22 @@ function resetPw(token) {
   }
 }
 
+function signupSteps(current) {
+  const steps = ['Create account', 'Confirm email', 'Send a document']
+  return `<ol class="signup-steps" aria-label="Signup progress">${steps.map((label, i) => `<li class="${i + 1 === current ? 'on' : i + 1 < current ? 'done' : ''}"><span>${i + 1}</span>${label}</li>`).join('')}</ol>`
+}
 function signup() {
   const track = (n, d) => { try { window.edsTrack && window.edsTrack(n, d) } catch {} }
-  V.innerHTML = `<div class="card auth"><h1>Create your free account</h1>
+  V.innerHTML = `<div class="card auth">${signupSteps(1)}<h1>Create your free account</h1>
   <p class="free-note"><b>Your first document is free.</b> No credit card. After that it’s $1 each, 10 for $5, or 50 for $10.</p>
   <form id="sf" novalidate>
-  <label class="f" for="nm">Your name <span class="note">(signers see this)</span></label><input id="nm" autocomplete="name" required style="width:100%">
-  <label class="f" for="em">Email</label><input id="em" type="email" autocomplete="email" inputmode="email" required style="width:100%">
-  <label class="f" for="pw">Password <span class="note">(8+ characters)</span></label><input id="pw" type="password" autocomplete="new-password" minlength="8" required style="width:100%">
+  <label class="f" for="nm">Your name <span class="note">(optional — signers see this)</span></label><input id="nm" autocomplete="name" style="width:100%" aria-describedby="nmerr"><p class="field-err" id="nmerr" hidden></p>
+  <label class="f" for="em">Email</label><input id="em" type="email" autocomplete="email" inputmode="email" required style="width:100%" aria-describedby="emerr"><p class="field-err" id="emerr" hidden></p>
+  <label class="f" for="pw">Password <span class="note">(8+ characters)</span></label><input id="pw" type="password" autocomplete="new-password" minlength="8" required style="width:100%" aria-describedby="pwerr"><p class="field-err" id="pwerr" hidden></p>
   <p style="margin:10px 0 0"><button type="button" id="pcl" class="tap" style="background:none;border:0;padding:5px 0;color:var(--teal,#0f766e);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer">Have a promo code?</button></p>
   <div id="pcw" class="hidden"><label class="f" for="pc">Promo code</label><input id="pc" autocomplete="off" style="width:100%;text-transform:uppercase" placeholder="Enter code"></div>
-  <label for="tos" style="margin-top:14px;display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;font-size:14px"><input type="checkbox" id="tos" style="margin:1px 0 0;width:20px;height:20px;flex-shrink:0;padding:0"> <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> (including binding arbitration), <a href="/acceptable-use" target="_blank" rel="noopener">Acceptable Use Policy</a>, and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> of Boreal MT LLC</span></label>
+  <label for="tos" style="margin-top:14px;display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;font-size:14px"><input type="checkbox" id="tos" style="margin:1px 0 0;width:20px;height:20px;flex-shrink:0;padding:0" aria-describedby="toserr"> <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> (including binding arbitration), <a href="/acceptable-use" target="_blank" rel="noopener">Acceptable Use Policy</a>, and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> of Boreal MT LLC</span></label>
+  <p class="field-err" id="toserr" hidden></p>
   <br><button class="p" id="go" type="submit" style="width:100%">Create free account</button><div id="smsg" role="alert"></div>
   </form>
   <ul class="trust"><li>Signers don’t need an account or app</li><li>Every signed PDF comes with an audit certificate</li><li>No subscription. Pay only when you send</li></ul>
@@ -463,24 +469,52 @@ function signup() {
   <p><a href="#/login" class="tap">I already have an account</a></p></div>`
   track('signup_view', {})
   let started = false
-  $('#sf').addEventListener('input', () => { if (!started) { started = true; track('signup_started', {}) } })
+  $('#sf').addEventListener('input', () => {
+    if (!started) { started = true; track('signup_started', {}) }
+    for (const id of ['nmerr', 'emerr', 'pwerr', 'toserr']) { const el = $('#' + id); if (el) { el.hidden = true; el.textContent = '' } }
+    for (const id of ['nm', 'em', 'pw', 'tos']) $('#' + id)?.removeAttribute('aria-invalid')
+    $('#smsg').innerHTML = ''
+  })
+  $('#tos').addEventListener('change', () => { $('#toserr').hidden = true; $('#tos').removeAttribute('aria-invalid'); $('#smsg').innerHTML = '' })
   $('#pcl').onclick = () => { $('#pcw').classList.remove('hidden'); $('#pcl').remove(); $('#pc').focus() }
   if (new URLSearchParams(location.search).get('promo')) { $('#pcl').click(); $('#pc').value = new URLSearchParams(location.search).get('promo') }
   $('#sf').onsubmit = e => { e.preventDefault(); $('#go').click() }
   $('#go').onclick = async e => {
     if (e) e.preventDefault()
     if ($('#go').disabled) return
-    if (!$('#tos').checked) { $('#smsg').innerHTML = '<p class="banner">Please agree to the Terms and Privacy Policy to create your account.</p>'; return }
+    const showErr = (id, text) => {
+      const el = $('#' + id); el.hidden = !text; el.textContent = text || ''
+      const input = $('#' + id.replace('err', ''))
+      if (input) input.setAttribute('aria-invalid', text ? 'true' : 'false')
+    }
+    showErr('nmerr', ''); showErr('emerr', ''); showErr('pwerr', ''); showErr('toserr', ''); $('#smsg').innerHTML = ''
+    const email = $('#em').value.trim()
+    const password = $('#pw').value
+    let bad = false
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr('emerr', 'Enter an email address, like name@example.com.'); bad = true }
+    if (password.length < 8) { showErr('pwerr', 'Use at least 8 characters for the password.'); bad = true }
+    if (!$('#tos').checked) { showErr('toserr', 'Check the box to agree to the Terms and Privacy Policy.'); bad = true }
+    if (bad) { $('#smsg').innerHTML = '<p class="banner">Fix the highlighted fields, then try again.</p>'; return }
+    const name = $('#nm').value.trim() || email.split('@')[0]
     $('#go').disabled = true; $('#go').textContent = 'Creating your account…'
-    const res = await api('/api/auth/signup', { method: 'POST', body: { name: $('#nm').value, email: $('#em').value, password: $('#pw').value, promo: $('#pc').value, acceptTerms: true, termsVersion: TERMS_VERSION } })
+    const res = await api('/api/auth/signup', { method: 'POST', body: { name, email, password, promo: $('#pc').value, acceptTerms: true, termsVersion: TERMS_VERSION } })
     $('#go').disabled = false; $('#go').textContent = 'Create free account'
-    if (!res.ok) { $('#smsg').innerHTML = `<p class="banner">${esc(res.json?.message || 'Could not sign up')}</p>`; return }
-    const em = esc($('#em').value)
+    if (!res.ok) {
+      const field = res.json?.error
+      const message = res.json?.message || 'Could not create the account. Check the email and password, then try again.'
+      if (field === 'email' || field === 'exists' || field === 'exists_unverified') showErr('emerr', message)
+      else if (field === 'password') showErr('pwerr', message)
+      else if (field === 'name') showErr('nmerr', message)
+      else if (field === 'terms') showErr('toserr', message)
+      $('#smsg').innerHTML = `<p class="banner">${esc(message)}</p>`
+      return
+    }
+    const em = esc(email)
     const promo = res.json.promo
     const promoLine = promo ? (promo.ok ? `<p class="banner">${esc(promo.code)} applied: ${promo.granted} free documents are on your account.</p>` : `<p class="banner">${esc(promo.message)} You can enter a code later in Settings.</p>`) : ''
     V.innerHTML = res.json.emailSent === false
-      ? `<div class="card auth"><h1>Account created</h1>${promoLine}<p>We couldn’t send the confirmation email to <b>${em}</b> just now. Go to log in and use <b>Resend confirmation email</b> in a few minutes.</p><a class="btn p" href="#/login">Go to log in</a></div>`
-      : `<div class="card auth"><h1>Check your email</h1>${promoLine}<p>We sent a confirmation link to <b>${em}</b>. Open it, then log in.</p><a class="btn p" href="#/login">Go to log in</a></div>`
+      ? `<div class="card auth">${signupSteps(2)}<h1>Account created</h1>${promoLine}<p>We couldn’t send the confirmation email to <b>${em}</b> just now. Go to log in and use <b>Resend confirmation email</b> in a few minutes.</p><a class="btn p" href="#/login">Go to log in</a></div>`
+      : `<div class="card auth">${signupSteps(2)}<h1>Check your email</h1>${promoLine}<p>We sent a confirmation link to <b>${em}</b>. Open it, then log in. After that you can send a sample document to yourself.</p><p><a class="btn p" href="#/login">Go to log in</a></p></div>`
   }
 }
 
@@ -523,6 +557,7 @@ function packButtons(extra = '') {
 function creditBanner() {
   const u = S.usage
   if (!u || !S.me || !u.emailVerified) return ''
+  if (S.smsEnabled && !u.phoneVerified) return ''
   if (outOfDocs(u)) return `<div class="banner nudge"><b>You’ve used your free document.</b> Keep sending for as little as 20¢ a document. No subscription, and credits don’t reset each month.${packButtons()}<p class="note">Secure checkout by Stripe. Apple Pay and Google Pay work where your device supports them.</p></div>`
   if (u.freeAvailable && !(S.docs || []).some(d => d.sent || d.status !== 'draft')) return `<div class="banner nudge"><b>Your first document is free.</b> Upload a PDF, place the fields, and send it. No card needed. <a class="btn p" href="#/new" data-cta="dash-free-send">Send your free document →</a></div>`
   return ''
@@ -1176,11 +1211,11 @@ function applyLibFilter(h) {
 function newDoc() {
   const pc = pendingContact()
   const pcBar = pc ? `<div class="card row" id="ucbar" role="status" style="margin-bottom:12px;gap:8px;align-items:center"><span>Recipient for your next document: <b>${esc(pc.name ? pc.name + ' (' + pc.email + ')' : pc.email)}</b>. Upload a file or pick a template, and they’ll be added automatically.</span><span class="sp"></span><button id="ucblank">Start from a blank page</button><button id="ucx" aria-label="Don’t use this contact">✕</button></div>` : ''
-  V.innerHTML = pcBar + `<h1>Start a document</h1>${(S.docs || []).length ? '' : '<ol class="steps" style="margin:0 0 14px"><li><b>Upload</b> a PDF, Word file, or photo.</li><li><b>Add signers</b> and place signature fields.</li><li><b>Send.</b> Your first document is free. Signers do not need an account.</li></ol>'}<div id="dz" class="dz"><div class="ic">⬆️</div><h3>Drop PDFs, Word docs, or images here</h3><p>PDF · Word · Excel · CSV · text · JPG · PNG · HEIC · screenshots &amp; more · up to ${MAX_MB} MB each. Several photos become one document.</p>${(S.docs || []).length ? '' : '<p class="note">No file handy? <button id="sample2" class="tap">Try a sample agreement</button> to see how placing fields and sending works.</p>'}<div class="cloud-btns"><label class="btn p lg">Browse files<input type="file" id="up" accept="${ACCEPT}" multiple hidden></label><label class="btn lg camb">📷 Photo or camera<input type="file" id="upcam" accept="image/*" multiple hidden></label>${cloudImportButtons()}</div></div>
+  V.innerHTML = pcBar + `<h1>Start a document</h1>${(S.docs || []).length ? '' : signupSteps(3) + '<ol class="steps" style="margin:0 0 14px"><li><b>Upload</b> a PDF, Word file, or photo.</li><li><b>Add signers</b> and place signature fields.</li><li><b>Send.</b> Your first document is free. Signers do not need an account.</li></ol>'}<div id="dz" class="dz"><div class="ic">⬆️</div><h3>Drop PDFs, Word docs, or images here</h3><p>PDF · Word · Excel · CSV · text · JPG · PNG · HEIC · screenshots &amp; more · up to ${MAX_MB} MB each. Several photos become one document.</p><p class="note">No file handy? <button id="sample2" class="tap">Try a sample and send it to yourself</button>. We’ll add your email as the signer so you can see the signing link.</p><div class="cloud-btns"><label class="btn p lg">Browse files<input type="file" id="up" accept="${ACCEPT}" multiple hidden></label><label class="btn lg camb">📷 Photo or camera<input type="file" id="upcam" accept="image/*" multiple hidden></label>${cloudImportButtons()}</div></div>
   <div class="grid3">${S.templates.map(t => `<div class="card"><div class="ic">📄</div><h3>${esc(t.name)}</h3><p>Your template · roles: ${t.signers.map(s => esc(s.name)).join(', ')}</p><br><button class="p" onclick="fromTemplate('${t.id}')">Use template</button></div>`).join('')}
   <div class="card"><div class="ic">🧩</div><h3>Create a template</h3><p>Upload your own PDF or start from a blank page, then place fields by role. Nothing prebuilt.</p><br><button onclick="tplBuilder()">Create template</button></div>
   <div class="card"><div class="ic">🧾</div><h3>Build a proposal</h3><p>Pricing table → PDF → signature.</p><br><a class="btn" href="#/proposal">Open builder</a></div></div><div id="libstart"></div>`
-  if ($('#sample2')) $('#sample2').onclick = async () => { const sb = $('#sample2'); sb.disabled = true; try { window.edsTrack && window.edsTrack('sample_doc', { from: 'start' }) } catch {} try { const r = await fetch('/samples/sample-agreement.pdf'); const b = await r.blob(); uploadFiles([new File([b], 'Sample Agreement.pdf', { type: 'application/pdf' })]) } catch { sb.disabled = false; toast('Couldn’t load the sample. Try again.') } }
+  if ($('#sample2')) $('#sample2').onclick = async () => { const sb = $('#sample2'); sb.disabled = true; try { window.edsTrack && window.edsTrack('sample_doc', { from: 'start' }) } catch {} try { sessionStorage.setItem('sampleSelf', '1'); const r = await fetch('/samples/sample-agreement.pdf'); const b = await r.blob(); uploadFiles([new File([b], 'Sample Agreement.pdf', { type: 'application/pdf' })]) } catch { sb.disabled = false; toast('Couldn’t load the sample. Try again.') } }
   if ($('#ucblank')) $('#ucblank').onclick = contactBlank
   if ($('#ucx')) $('#ucx').onclick = () => { sessionStorage.removeItem('useContact'); newDoc() }
   renderLibrary('libstart')
@@ -1552,6 +1587,15 @@ let sel = null
 async function editor(id) {
   const d = doc(id)
   if (!d) { V.innerHTML = '<p>Not found</p>'; return }
+  if (sessionStorage.getItem('sampleSelf') && S.me && !d.tpl && d.status === 'draft') {
+    sessionStorage.removeItem('sampleSelf')
+    const mine = (S.me.email || '').toLowerCase()
+    if (mine && !d.signers.some(s => (s.email || '').trim().toLowerCase() === mine)) {
+      const s = d.signers.find(x => x.role !== 'cc' && !(x.email || '').trim()) || d.signers[0]
+      if (s) { s.email = S.me.email; s.name = S.me.name || s.name; await persist(id) }
+      toast('Added you as the signer. Place a signature field, then send it to yourself.')
+    }
+  }
   const pc = pendingContact()
   if (pc && !d.tpl && d.status === 'draft') {
     sessionStorage.removeItem('useContact')
