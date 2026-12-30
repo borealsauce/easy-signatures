@@ -10,13 +10,16 @@
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments) }
   window.dataLayer = window.dataLayer || []
   const prod = /(^|\.)easydigitalsignatures\.com$/.test(location.hostname)
-  const s = prod && document.createElement('script')
-  if (s) { s.defer = true
-  s.src = '/_vercel/insights/script.js'
-  document.head.appendChild(s) }
-  // Vercel Speed Insights (Core Web Vitals from real visits; enabled on the project).
-  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments) }
-  if (prod) { const si = document.createElement('script'); si.defer = true; si.src = '/_vercel/speed-insights/script.js'; document.head.appendChild(si) }
+  const later = fn => { if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: 2000 }); else addEventListener('load', fn) }
+  later(() => {
+    const s = prod && document.createElement('script')
+    if (s) { s.defer = true
+    s.src = '/_vercel/insights/script.js'
+    document.head.appendChild(s) }
+    // Vercel Speed Insights (Core Web Vitals from real visits; enabled on the project).
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments) }
+    if (prod) { const si = document.createElement('script'); si.defer = true; si.src = '/_vercel/speed-insights/script.js'; document.head.appendChild(si) }
+  })
 
   // Internal-traffic flag: open any page once with ?internal=1 on each of your own devices.
   // It sets a first-party cookie (2 years) so this browser's visits are left out of "Real visitors".
@@ -114,9 +117,11 @@
     }
   }
 
-  // First page of this tab's visit.
-  try { window.edsTrack('page_view', { ref: document.referrer ? new URL(document.referrer).hostname : '' }) } catch {}
-  try { if (!sessionStorage.getItem('eds_lv')) { sessionStorage.setItem('eds_lv', '1'); window.edsTrack('landing_view', {}) } } catch {}
+  // First page of this tab's visit. Sent after first paint so it does not compete with rendering.
+  later(() => {
+    try { window.edsTrack('page_view', { ref: document.referrer ? new URL(document.referrer).hostname : '' }) } catch {}
+    try { if (!sessionStorage.getItem('eds_lv')) { sessionStorage.setItem('eds_lv', '1'); window.edsTrack('landing_view', {}) } } catch {}
+  })
 
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('[data-cta]')

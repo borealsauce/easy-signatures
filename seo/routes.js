@@ -2,7 +2,7 @@ import { GUIDE_PAGES } from './guides-more.js'
 import { readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SITE, ORG_LD, APP_LD, faqLd, headTags, renderPage, breadcrumbLd } from './layout.js'
+import { SITE, ORG_LD, APP_LD, faqLd, headTags, renderPage, breadcrumbLd, minifyCss } from './layout.js'
 import { PAGES } from './pages.js'
 import { MORE_PAGES } from './landing-more.js'
 import { POSTS, BLOG_INDEX } from './blog.js'
@@ -167,17 +167,32 @@ const ASSETS = {
 }
 
 // Inject SEO head tags (and optionally the prerendered homepage) into the SPA's index.html.
-function shellHtml(indexHtml, { path, title, description, robots, canonical, jsonld = [], body = '', pre = '', image }, css = {}) {
+function shellHtml(indexHtml, { path, title, description, robots, canonical, jsonld = [], body = '', pre = '', image, deferApp = false }, css = {}) {
   let html = indexHtml
     // Inline the app's own stylesheets so first paint doesn't wait on three extra requests.
     .replace(/<link rel="stylesheet" href="\/(app|home|help)\.css">/g, (m, name) => css[name] ? `<style>${css[name]}</style>` : m)
     .replace(/<link rel="(?:icon|apple-touch-icon)"[^>]*>/g, '')
     .replace(/<script src="(https:\/\/[^"]+)"><\/script>/g, '<script defer src="$1"></script>')
     // Google Fonts CSS shouldn't block first paint of the prerendered page (fonts use display=swap).
-    .replace(/<link href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)" rel="stylesheet" media="print" onload="this\.media='all'">/, '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="$1" rel="stylesheet" media="print" onload="this.media=\'all\'">')
+    .replace(/<link href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)" rel="stylesheet" media="print" onload="this\.media='all'">/, '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="$1"><link href="$1" rel="stylesheet">')
+    .replace('display=swap', 'display=optional')
     .replace(/<title>[^<]*<\/title>/, headTags({ path: canonical || path, title, description, robots, jsonld, ...(image ? { image } : {}) }))
   if (body) {
     html = html.replace('<body>', '<body class="marketing">').replace('<main id="view"></main>', `<main id="view"${pre !== '' ? ` data-pre="${pre}"` : ''}>${body}</main>`)
+  }
+  if (deferApp) {
+    html = html.replace(/<link rel="modulepreload" href="\/[^"]+">/g, '')
+    html = html.replace('<script type="module" src="/app.js"></script>', `<script>
+(function(){
+  function load(){ if (window.__edsApp) return; window.__edsApp = 1; var s = document.createElement('script'); s.type = 'module'; s.src = '/app.js'; document.head.appendChild(s) }
+  if (location.hash) load()
+  else {
+    addEventListener('hashchange', load)
+    addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="/#"], a[href^="#/"]'); if (a) load() }, true)
+    addEventListener('pointerdown', function (e) { var a = e.target.closest && e.target.closest('a[href^="/#"], a[href^="#/"]'); if (a) load() }, true)
+  }
+})()
+</script>`)
   }
   return html
 }
@@ -188,8 +203,8 @@ export function registerSeo(app, { root, config }) {
   const homeBody = marketingHtml({ loggedIn: false, smsEnabled })
   const homeLd = [ORG_LD, WEBSITE_LD, APP_LD, breadcrumbLd([['Home', '/']]), faqLd(HOME_FAQ)]
   const css = {}
-  for (const name of ['app', 'home', 'help']) { try { css[name] = readFileSync(join(root, name + '.css'), 'utf8').replace(/<\/style/gi, '') } catch {} }
-  const homeHtml = shellHtml(indexHtml, { ...HOME, jsonld: homeLd, body: homeBody, pre: smsEnabled ? '1' : '0', image: ogImagePath('/') }, css)
+  for (const name of ['app', 'home', 'help']) { try { css[name] = minifyCss(readFileSync(join(root, name + '.css'), 'utf8')).replace(/<\/style/gi, '') } catch {} }
+  const homeHtml = shellHtml(indexHtml, { ...HOME, jsonld: homeLd, body: homeBody, pre: smsEnabled ? '1' : '0', image: ogImagePath('/'), deferApp: true }, css)
 
   const send = (res, html, type = 'text/html; charset=utf-8', cache = HTML_CACHE) => {
     res.setHeader('Content-Type', type)
