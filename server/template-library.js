@@ -6102,5 +6102,227 @@ export const TEMPLATE_LIBRARY = [
    }
   ],
   "bottom": 343
+ },
+ {
+  "key": "residential-rental-agreement",
+  "file": "residential-rental-agreement.pdf",
+  "title": "Residential rental agreement",
+  "category": "Rentals",
+  "blurb": "Rent, deposit, term, occupants, and notice for a residential rental.",
+  "roles": [
+   "Landlord",
+   "Tenant"
+  ],
+  "fields": [
+   {
+    "type": "signature",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4432,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 0,
+    "x": 0.6438,
+    "y": 0.4609,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 0,
+    "x": 0.0882,
+    "y": 0.4937,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "signature",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.5265,
+    "w": 0.4739,
+    "h": 0.0379
+   },
+   {
+    "type": "date",
+    "signer": 1,
+    "x": 0.6438,
+    "y": 0.5442,
+    "w": 0.2614,
+    "h": 0.0202
+   },
+   {
+    "type": "name",
+    "signer": 1,
+    "x": 0.0882,
+    "y": 0.577,
+    "w": 0.4739,
+    "h": 0.0202
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1637,
+    "y": 0.125,
+    "w": 0.3339,
+    "h": 0.0164,
+    "label": "Landlord",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.591,
+    "y": 0.125,
+    "w": 0.2766,
+    "h": 0.0164,
+    "label": "Tenant(s)",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2282,
+    "y": 0.1515,
+    "w": 0.6105,
+    "h": 0.0164,
+    "label": "Property address",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.172,
+    "y": 0.178,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Start date",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.6003,
+    "y": 0.178,
+    "w": 0.2289,
+    "h": 0.0164,
+    "label": "End date or month-to-month",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2009,
+    "y": 0.2323,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Monthly rent:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.4255,
+    "y": 0.2323,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Due on day",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.634,
+    "y": 0.2323,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Late fee:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2288,
+    "y": 0.2588,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Security deposit:",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5591,
+    "y": 0.2588,
+    "w": 0.248,
+    "h": 0.0164,
+    "label": "Where the deposit is held",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.3316,
+    "y": 0.3131,
+    "w": 0.477,
+    "h": 0.0164,
+    "label": "People who may live in the unit",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.1304,
+    "y": 0.3396,
+    "w": 0.1908,
+    "h": 0.0164,
+    "label": "Pets",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5116,
+    "y": 0.3396,
+    "w": 0.2957,
+    "h": 0.0164,
+    "label": "Utilities paid by tenant",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.182,
+    "y": 0.3662,
+    "w": 0.6582,
+    "h": 0.0164,
+    "label": "Other rules",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.2978,
+    "y": 0.4205,
+    "w": 0.1145,
+    "h": 0.0164,
+    "label": "Notice to end or not renew",
+    "required": false
+   },
+   {
+    "type": "text",
+    "signer": "me",
+    "x": 0.5702,
+    "y": 0.4205,
+    "w": 0.2385,
+    "h": 0.0164,
+    "label": "Other terms",
+    "required": false
+   }
+  ],
+  "bottom": 279
  }
 ]
