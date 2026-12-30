@@ -8,6 +8,7 @@ const steps = items => '<ol class="steps">' + items.map(i => '<li>' + i + '</li>
 export function howPage({ path, title, description, crumb, h1, lede, body, faqs }) {
   return {
     path, title, description, crumb, eyebrow: 'How-to guide', h1, lede,
+    ...(arguments[0].lastmod ? { lastmod: arguments[0].lastmod } : {}),
     jsonld: [APP_LD, { '@context': 'https://schema.org', '@type': 'HowTo', name: h1, step: (body.steps || []).map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s.replace(/<[^>]+>/g, '') })) }],
     body: body.cards.join('\n'),
     faqs: [
@@ -93,7 +94,7 @@ export const HOWTO_PAGES_4 = [
     lede: 'Chromebooks don’t include a full PDF editor, and many add-ons upload your file. A browser-based signer that runs on the device keeps the file private.',
     body: { steps: cbSteps, cards: [
       card('<h2>Steps</h2>' + steps(cbSteps)),
-      card('<h2>Need someone else to sign?</h2><p>Upload the PDF to Easy Digital Signatures, place fields, and email a link. They can sign on any device, including a Chromebook or phone.</p>' + HOW_IT_WORKS),
+      card('<h2>Need someone else to sign?</h2><p>Download the PDF to the Chromebook first, then upload that file to Easy Digital Signatures. Place fields and email a link. They can sign on any device.</p>' + HOW_IT_WORKS),
       card('<h2>Other devices</h2><p><a href="/sign-pdf-on-windows">Windows</a> · <a href="/sign-pdf-on-mac">Mac</a> · <a href="/sign-pdf-on-iphone">iPhone</a> · <a href="/sign-pdf-on-android">Android</a> · <a href="/sign-pdf-on-ipad">iPad</a>.</p>'),
       card('<h2>Pricing when others sign</h2>' + PRICING_BLOCK)
     ] },
@@ -112,7 +113,7 @@ export const HOWTO_PAGES_4 = [
     lede: 'An iPad with an Apple Pencil is one of the nicest ways to sign. You can sign in Safari with no app, and send documents to others from the same tab.',
     body: { steps: ipadSteps, cards: [
       card('<h2>Steps</h2>' + steps(ipadSteps) + '<p>You can also use Markup in Files or Mail. Our signer adds dates, text, and check marks and never uploads your file.</p>'),
-      card('<h2>Get someone else to sign from your iPad</h2><p>Upload the PDF in Safari, place fields, and send. Signers get a link and sign on whatever device they have.</p>' + HOW_IT_WORKS),
+      card('<h2>Get someone else to sign from your iPad</h2><p>Save the PDF to Files, then upload that file in Safari. Place fields and send. Signers get a link and sign on whatever device they have.</p>' + HOW_IT_WORKS),
       card('<h2>Other devices</h2><p><a href="/sign-pdf-on-iphone">iPhone</a> · <a href="/sign-pdf-on-mac">Mac</a> · <a href="/sign-pdf-on-windows">Windows</a> · <a href="/sign-pdf-on-android">Android</a> · <a href="/sign-pdf-on-chromebook">Chromebook</a>.</p>'),
       card('<h2>Pricing when others sign</h2>' + PRICING_BLOCK)
     ] },
