@@ -4,10 +4,12 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createApp } from '../server/app.js'
-import { ES_PAGES } from '../seo/es-pages-2026-12-30.js'
+import { ES_PAGES as ES_PAGES_BASE } from '../seo/es-pages-2026-12-30.js'
+import { ES_MORE } from '../seo/es-more-2026-12-30.js'
+const ES_PAGES = [...ES_PAGES_BASE, ...ES_MORE]
 
 test('Spanish pages are served with hreflang and a language switch', async () => {
-  assert.equal(ES_PAGES.length, 11)
+  assert.ok(ES_PAGES.length >= 40, 'spanish pages ' + ES_PAGES.length)
   const ctx = await createApp({ NODE_ENV: 'test', APP_URL: 'http://127.0.0.1:9', JWT_SECRET: 't', DATA_DIR: mkdtempSync(join(tmpdir(), 'eds-es-')), DEV_MAILBOX: '1' })
   const server = await new Promise(resolve => { const s = ctx.app.listen(0, '127.0.0.1', () => resolve(s)) })
   const base = `http://127.0.0.1:${server.address().port}`

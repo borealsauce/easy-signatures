@@ -6,6 +6,8 @@
   if (!root) return
   var mode = root.getAttribute('data-pdf-tool')
   var $ = function (s) { return root.querySelector(s) }
+  var es = document.documentElement.lang === 'es'
+  var tx = function (en, spanish) { return es ? spanish : en }
   var msg = function (t, bad) { var m = document.querySelector('.pt-msg'); m.textContent = t; m.style.color = bad ? '#B91C1C' : '#0F766E' }
   var libP = null
   function lib() {
@@ -42,7 +44,7 @@
     var doc = null, fname = ''
     $('.pt-file').addEventListener('change', async function (e) {
       var f = e.target.files[0]; if (!f) return
-      fname = baseName(f.name); msg('Opening…'); track('pdf_tool_open', { tool: 'fill' })
+      fname = baseName(f.name); msg(tx('Opening…', 'Abriendo…')); track('pdf_tool_open', { tool: 'fill' })
       try {
         var L = await lib(); doc = await L.PDFDocument.load(await readBuf(f), { ignoreEncryption: true })
         var fields = doc.getForm().getFields(), box = $('.pt-fields'), html = ''
@@ -52,8 +54,8 @@
           else if (fl instanceof L.PDFCheckBox) html += '<label class="pt-check"><input data-i="' + i + '" type="checkbox"' + (fl.isChecked() ? ' checked' : '') + '> ' + name + '</label>'
           else if (fl instanceof L.PDFDropdown || fl instanceof L.PDFRadioGroup) html += '<label>' + name + '<select data-i="' + i + '"><option value=""></option>' + fl.getOptions().map(function (o) { return '<option>' + esc(o) + '</option>' }).join('') + '</select></label>'
         })
-        if (!html) { box.innerHTML = '<p>This PDF has no fillable form fields. Use the <a href="/sign-pdf-online">free PDF signer</a> to type text, dates, and check marks anywhere on the page.</p>'; $('.pt-go').hidden = true; msg(''); return }
-        box.innerHTML = html; $('.pt-go').hidden = false; msg(fields.length + ' fields found. Fill them in, then download.')
+        if (!html) { box.innerHTML = es ? '<p>Este PDF no tiene campos de formulario. Use el <a href="/es/sign-pdf-online">firmador gratuito</a> para escribir texto, fechas y marcas en cualquier parte.</p>' : '<p>This PDF has no fillable form fields. Use the <a href="/sign-pdf-online">free PDF signer</a> to type text, dates, and check marks anywhere on the page.</p>'; $('.pt-go').hidden = true; msg(''); return }
+        box.innerHTML = html; $('.pt-go').hidden = false; msg(es ? fields.length + ' campos. Complételos y descargue.' : fields.length + ' fields found. Fill them in, then download.')
       } catch (err) { msg(String(err.message || err), true) }
     })
     $('.pt-go').addEventListener('click', async function () {
@@ -67,7 +69,7 @@
           else fl.setText(el.value)
         })
         if ($('.pt-flatten').checked) doc.getForm().flatten()
-        download(await doc.save(), fname + '-filled.pdf'); msg('Downloaded. Your file never left this device.')
+        download(await doc.save(), fname + '-filled.pdf'); msg(tx('Downloaded. Your file never left this device.', 'Descargado. El archivo no salió de este dispositivo.'))
       } catch (err) { msg(String(err.message || err), true) }
     })
   }
@@ -79,7 +81,7 @@
       $('.pt-list').innerHTML = files.map(function (f, i) { return '<li><span>' + esc(f.name) + '</span><button type="button" data-up="' + i + '" aria-label="Move up">↑</button><button type="button" data-down="' + i + '" aria-label="Move down">↓</button><button type="button" data-rm="' + i + '" aria-label="Remove">✕</button></li>' }).join('')
       $('.pt-go').hidden = files.length < 1
     }
-    $('.pt-file').addEventListener('change', function (e) { files = files.concat([].slice.call(e.target.files)); e.target.value = ''; draw(); track('pdf_tool_open', { tool: 'merge' }); msg(files.length + ' file' + (files.length === 1 ? '' : 's') + ' ready. Reorder, then merge.') })
+    $('.pt-file').addEventListener('change', function (e) { files = files.concat([].slice.call(e.target.files)); e.target.value = ''; draw(); track('pdf_tool_open', { tool: 'merge' }); msg(es ? files.length + ' archivo' + (files.length === 1 ? '' : 's') + '. Ordénelos y únalos.' : files.length + ' file' + (files.length === 1 ? '' : 's') + ' ready. Reorder, then merge.') })
     $('.pt-list').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return
       var i = +(b.dataset.up || b.dataset.down || b.dataset.rm)
@@ -90,9 +92,9 @@
     })
     $('.pt-go').addEventListener('click', async function () {
       try {
-        msg('Merging…'); var L = await lib(), out = await L.PDFDocument.create()
+        msg(tx('Merging…', 'Uniendo…')); var L = await lib(), out = await L.PDFDocument.create()
         for (var i = 0; i < files.length; i++) await addFileTo(L, out, files[i])
-        download(await out.save(), 'merged.pdf'); msg('Merged ' + out.getPageCount() + ' pages. Your files never left this device.')
+        download(await out.save(), 'merged.pdf'); msg(es ? 'Se unieron ' + out.getPageCount() + ' páginas. Los archivos no salieron de este dispositivo.' : 'Merged ' + out.getPageCount() + ' pages. Your files never left this device.')
       } catch (err) { msg(String(err.message || err), true) }
     })
   }
@@ -141,7 +143,7 @@
     }
     $('.pt-file').addEventListener('change', async function (e) {
       var f = e.target.files[0]; if (!f) return
-      sname = baseName(f.name); msg('Opening…'); track('pdf_tool_open', { tool: mode })
+      sname = baseName(f.name); msg(tx('Opening…', 'Abriendo…')); track('pdf_tool_open', { tool: mode })
       try {
         var L = await lib(); src = await L.PDFDocument.load(await readBuf(f), { ignoreEncryption: true })
         var n = src.getPageCount(); rot = []; del = []; order = []; for (var i = 0; i < n; i++) { rot.push(0); del.push(false); order.push(i) }
