@@ -73,6 +73,13 @@ export const FOOTER_GROUPS = [
     ['/e-signature-for-property-managers', 'Property managers'],
     ['/e-signature-for-insurance-agents', 'Insurance agents'],
     ['/e-signature-for-photographers', 'Photographers'],
+    ['/free-e-signature-for-realtors', 'Free e-signature for realtors'],
+    ['/free-e-signature-for-landlords', 'Free e-signature for landlords'],
+    ['/free-e-signature-for-contractors', 'Free e-signature for contractors'],
+    ['/free-e-signature-for-schools', 'Free e-signature for schools'],
+    ['/free-e-signature-for-churches', 'Free e-signature for churches'],
+    ['/free-e-signature-for-hr', 'Free e-signature for HR'],
+    ['/esignature-for-accountants', 'Accountants'],
     ['/consulting-agreement-e-signature', 'Consulting agreements'],
     ['/change-order-e-signature', 'Change orders'],
     ['/employee-handbook-acknowledgment', 'Handbook acknowledgments'],
@@ -113,7 +120,20 @@ export const FOOTER_GROUPS = [
     ['/landlord-e-signature', 'Landlords'],
     ['/sign-lease-on-iphone', 'Sign a lease on an iPhone'],
     ['/sign-contract-on-mac', 'Sign a contract on a Mac'],
-    ['/statement-of-work-e-signature', 'Statements of work']
+    ['/statement-of-work-e-signature', 'Statements of work'],
+    ['/how-to-add-a-signature-to-a-pdf', 'Add a signature to a PDF'],
+    ['/how-to-add-a-signature-to-a-word-document', 'Add a signature to Word'],
+    ['/how-to-add-a-signature-to-google-docs', 'Add a signature to Google Docs'],
+    ['/how-to-sign-a-pdf-without-printing', 'Sign a PDF without printing'],
+    ['/how-to-create-an-electronic-signature', 'Create an electronic signature'],
+    ['/how-to-sign-a-contract-online', 'Sign a contract online'],
+    ['/how-to-get-a-client-to-sign-a-document', 'Get a client to sign'],
+    ['/rental-agreement-template', 'Rental agreement template'],
+    ['/nda-template', 'NDA template'],
+    ['/invoice-template', 'Invoice template'],
+    ['/independent-contractor-agreement-template', 'Contractor agreement template'],
+    ['/photo-release-template', 'Photo release template'],
+    ['/bill-of-sale-template', 'Bill of sale template']
   ]]
 ]
 
