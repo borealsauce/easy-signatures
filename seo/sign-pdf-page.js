@@ -143,6 +143,10 @@ export const SIGN_PDF_PAGE = {
   head: SIGN_PDF_CSS,
   scripts: '<script src="/sign-pdf.js" defer></script>',
   jsonld: [{
+    '@context': 'https://schema.org', '@type': 'WebApplication', '@id': SITE + '/sign-pdf-online#webapp',
+    name: 'Free PDF Signer', url: SITE + '/sign-pdf-online', applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web browser',
+    isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': SITE + '/#organization' }
+  }, {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': SITE + '/sign-pdf-online#app',
     name: 'Free PDF Signer (Fill & Sign PDF)', url: SITE + '/sign-pdf-online',
     applicationCategory: 'BusinessApplication', applicationSubCategory: 'PDF signing', operatingSystem: 'Web browser (Windows, macOS, iOS, Android)',

@@ -10,7 +10,7 @@ function esPage(p) {
     ...p,
     lang: 'es',
     lastmod: '2026-12-30',
-    jsonld: [APP_LD],
+    jsonld: p.jsonld || [APP_LD],
     cta: 'Empezar gratis',
     ctaNote: 'Primer documento gratis · después desde 20¢ por documento · sin suscripción',
     body: p.body
@@ -93,6 +93,12 @@ const ES_PAGES_RAW = [
     noHeroCta: true,
     head: SIGN_PDF_CSS,
     scripts: '<script src="/sign-pdf.js" defer></script>',
+    jsonld: [APP_LD, {
+      '@context': 'https://schema.org', '@type': 'WebApplication',
+      name: 'Firmador de PDF gratis', url: 'https://easydigitalsignatures.com/es/sign-pdf-online',
+      applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web browser',
+      isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+    }],
     body: [
       signerTool,
       card(`<h2>Cómo firmar un PDF</h2><ol class="steps"><li>Elija el PDF. Se abre en su dispositivo.</li><li>Toque Firma y dibuje, escriba o suba su firma.</li><li>Agregue texto, fecha, iniciales o una marca si el formulario lo pide.</li><li>Descargue el PDF firmado.</li></ol><p>Si otra persona también debe firmar, envíe el documento. El primer envío es gratis.</p>`),
