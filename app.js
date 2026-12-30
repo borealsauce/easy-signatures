@@ -1174,12 +1174,13 @@ async function loadLibrary() {
   return LIB
 }
 function libraryCards(list, { template = false } = {}) {
-  return list.map(t => `<div class="card libcard" data-libcat="${esc(t.category)}" data-libtext="${esc((t.title + ' ' + t.blurb + ' ' + t.category + ' ' + t.roles.join(' ')).toLowerCase())}"><span class="pill s-draft">${esc(t.category)}</span><h3 style="margin-top:8px">${esc(t.title)}</h3><p style="font-size:13px">${esc(t.blurb)}</p><p class="note" style="font-size:12px">Roles: ${t.roles.map(esc).join(', ')} · ${t.fields} fields placed</p><div class="row" style="gap:6px"><button class="p" data-libuse="${esc(t.key)}" data-libtpl="${template ? 1 : 0}">${template ? 'Add to my templates' : 'Use this agreement'}</button><a class="btn" href="${esc(t.file)}" target="_blank" rel="noopener" aria-label="Preview ${esc(t.title)} PDF">Preview</a></div></div>`).join('')
+  return list.map(t => `<div class="card libcard" data-libcat="${esc(t.category)}" data-libtext="${esc((t.title + ' ' + t.blurb + ' ' + t.category + ' ' + t.roles.join(' ')).toLowerCase())}"><span class="pill s-draft">${esc(t.category)}</span><h3 style="margin-top:8px">${esc(t.title)}</h3><p style="font-size:13px">${esc(t.blurb)}</p><p class="note" style="font-size:12px">Roles: ${t.roles.map(esc).join(', ')} · ${t.fields} fields placed</p><div class="row" style="gap:6px"><button class="p" data-libuse="${esc(t.key)}" data-libtpl="0">Start a send</button>${template ? `<button data-libuse="${esc(t.key)}" data-libtpl="1">Add to my templates</button>` : ''}<a class="btn" href="${esc(t.file)}" target="_blank" rel="noopener" aria-label="Preview ${esc(t.title)} PDF">Preview</a></div></div>`).join('')
 }
 function wireLibrary(box) {
   box.querySelectorAll('[data-libuse]').forEach(b => b.onclick = async () => {
     b.disabled = true
     const r = await api('/api/documents/from-library', { method: 'POST', body: { key: b.dataset.libuse, template: b.dataset.libtpl === '1' } })
+    if (r.ok && b.dataset.libtpl !== '1') { try { window.edsTrack && window.edsTrack('library_use', { key: b.dataset.libuse, start: 'send' }) } catch {} }
     if (!r.ok) { b.disabled = false; return toast(r.json?.message || 'Could not open that template') }
     try { window.edsTrack && window.edsTrack('library_use', { key: b.dataset.libuse }) } catch {}
     await hydrate(); location.hash = '#/edit/' + r.json.id
@@ -1191,7 +1192,7 @@ async function renderLibrary(hostId, opts = {}) {
   const list = await loadLibrary()
   if (!document.getElementById(hostId) || !list.length) { if (host.isConnected) host.innerHTML = ''; return }
   const cats = [...new Set(list.map(t => t.category))]
-  host.innerHTML = `<h2 style="margin-top:24px">${opts.template ? 'Template library' : 'Start from a ready-made agreement'}</h2><p class="note">Common agreements with signature, date and name fields already placed. Fill in the blanks, add your recipients, and send. General forms, not legal advice; have a professional review anything important.</p><div class="row" id="${hostId}-cats" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="sm on" data-libf="">All</button>${cats.map(c => `<button class="sm" data-libf="${esc(c)}">${esc(c)}</button>`).join('')}<span class="sp"></span><input type="search" class="libq" aria-label="Search agreements" placeholder="Search agreements" style="min-width:200px"></div><div class="grid3" id="${hostId}-cards">${libraryCards(list, opts)}</div>`
+  host.innerHTML = `<h2 style="margin-top:24px">${opts.template ? 'Public templates' : 'Start from a ready-made agreement'}</h2><p class="note">Every public template is here. Start a send in one click: signature and date fields are already placed. Add your recipients, then send. General forms, not legal advice; have a professional review anything important.</p><div class="row" id="${hostId}-cats" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="sm on" data-libf="">All</button>${cats.map(c => `<button class="sm" data-libf="${esc(c)}">${esc(c)}</button>`).join('')}<span class="sp"></span><input type="search" class="libq" aria-label="Search agreements" placeholder="Search agreements" style="min-width:200px"></div><div class="grid3" id="${hostId}-cards">${libraryCards(list, opts)}</div>`
   const h = document.getElementById(hostId)
   wireLibrary(h)
   h.querySelectorAll('[data-libf]').forEach(b => b.onclick = () => {
