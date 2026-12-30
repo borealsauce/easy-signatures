@@ -1070,11 +1070,11 @@ export async function createApp(env = process.env) {
     const pages = SEO_PAGES.filter(p => !p.robots && p.path !== '/')
     const best = pages.map(p => [score(p), p]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).slice(0, 5).map(([, p]) => p)
     const li = list => '<ul>' + list.map(p => '<li><a href="' + escapeHtml(p.path) + '">' + escapeHtml(p.crumb || p.h1) + '</a></li>').join('') + '</ul>'
-    const popular = ['/sign-pdf-online', '/free-tools', '/compare', '/e-signature-pricing', '/real-estate-agents'].map(x => pages.find(p => p.path === x)).filter(Boolean)
+    const popular = ['/sign-pdf-online', '/free-tools', '/compare', '/e-signature-pricing', '/blog', '/faq', '/real-estate-agents'].map(x => pages.find(p => p.path === x)).filter(Boolean)
     res.status(404).type('html').send(notFoundPage({
       path: req.path.slice(0, 200), h1: 'Page not found',
       lede: 'That address doesn’t match a page on this site.',
-      body: (best.length ? '<h2>Were you looking for</h2>' + li(best) : '') + '<h2>Popular pages</h2>' + li(popular) + '<p>Or <a href="/#/signup" data-cta="404-signup">send a document for signature</a>: your first one is free.</p>'
+      body: '<h2>Search help and blog</h2><form id="site-search" role="search"><label for="site-search-q">Search help and blog</label><input id="site-search-q" type="search" placeholder="Try lease, pricing, or sign a PDF" autocomplete="off"><div id="site-search-out" aria-live="polite"></div></form><script defer src="/site-search.js"></script>' + (best.length ? '<h2>Were you looking for</h2>' + li(best) : '') + '<h2>Helpful links</h2>' + li(popular) + '<p>Or <a href="/#/signup" data-cta="404-signup">send a document for signature</a>: your first one is free.</p>'
     }))
   })
 

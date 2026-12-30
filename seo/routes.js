@@ -162,6 +162,7 @@ const ASSETS = {
   '/pricing-widget.js': ['../pricing-widget.js', 'text/javascript; charset=utf-8'],
   '/table-sort.js': ['../table-sort.js', 'text/javascript; charset=utf-8'],
   '/blog-cta.js': ['../blog-cta.js', 'text/javascript; charset=utf-8'],
+  '/site-search.js': ['../site-search.js', 'text/javascript; charset=utf-8'],
   '/badge.svg': ['badge.svg', 'image/svg+xml'],
   ...Object.fromEntries(['compare', 'tools', 'realestate', 'howto', 'usecases', 'law'].map(k => ['/og/' + k + '.png', ['og/' + k + '.png', 'image/png']])),
   '/samples/sample-agreement.pdf': ['samples/sample-agreement.pdf', 'application/pdf'],
@@ -248,6 +249,8 @@ export function registerSeo(app, { root, config }) {
   // IndexNow ownership key (public by design; Bing/Yandex fetch it to verify URL submissions).
   app.get('/9c0f7c0d74dd681b044655de2b7164e1.txt', (req, res) => send(res, '9c0f7c0d74dd681b044655de2b7164e1', 'text/plain; charset=utf-8'))
   app.get('/robots.txt', (req, res) => send(res, ROBOTS, 'text/plain; charset=utf-8'))
+  const searchIndex = SEO_PAGES.filter(p => !p.robots && (p.path === '/blog' || p.path.startsWith('/blog/') || p.path === '/faq')).map(p => ({ path: p.path, title: p.crumb || p.h1 || p.title }))
+  app.get('/site-search.json', (req, res) => send(res, JSON.stringify(searchIndex), 'application/json; charset=utf-8'))
   app.get('/og/p/:file', (req, res, next) => {
     const file = String(req.params.file || '')
     if (!/^[a-z0-9-]+\.png$/.test(file)) return next()
