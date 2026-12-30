@@ -1741,7 +1741,8 @@ export async function completeDocument(ctx, id) {
     if (!paid.rows[0] && Number(ent.rows[0]?.credits || 0) === 0) ownerNote = `That was your free document. Your next ones are $1 each, or as little as 20¢ each in a 50-pack, with no subscription: <a href="${ctx.config.appUrl}/#/app">buy credits when you need them</a>.`
   } catch {}
   const ownBrand = asJson(owner?.brand, {})
-  const signerNote = ownBrand.company || ownBrand.logo ? null : `Need to get your own documents signed? <a href="${ctx.config.appUrl}/?utm_source=completed_email&utm_medium=email#/signup">Try Easy Digital Signatures</a>. Your first document is free.`
+  const signerFooter = `Sent with Easy Digital Signatures — <a href="${ctx.config.appUrl}/?utm_source=completed_email&utm_medium=email#/signup">send your own free</a>`
+  const signerNote = ownBrand.company || ownBrand.logo ? null : signerFooter
   for (const [email, name] of recipients) {
     try {
       const sentId = await ctx.email.send({
@@ -1749,7 +1750,9 @@ export async function completeDocument(ctx, id) {
         subject: `Completed: ${doc.name}`,
         text: `${doc.name} is signed. The sealed PDF is attached. Verify it at ${ctx.config.appUrl}/verify/${id}` + (email === owner.email && ownerNote ? `
 
-That was your free document. Your next ones are $1 each, or as little as 20¢ each in a 50-pack, with no subscription: ${ctx.config.appUrl}/#/app` : ''),
+That was your free document. Your next ones are $1 each, or as little as 20¢ each in a 50-pack, with no subscription: ${ctx.config.appUrl}/#/app` : '') + (email !== owner.email && signerNote ? `
+
+Sent with Easy Digital Signatures — send your own free: ${ctx.config.appUrl}/#/signup` : ''),
         html: htmlEmail({
           title: 'Everyone has signed',
           intro: `Hi ${bdi(name || '')}, <b>${bdi(doc.name)}</b> is complete. The sealed PDF is attached. You can confirm the file fingerprint at the link below.`,
