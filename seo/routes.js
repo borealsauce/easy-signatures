@@ -61,6 +61,7 @@ import { TEMPLATE_PAGES } from './template-pages-2026-12-30.js'
 import { LONGTAIL_BATCH4 } from './longtail-batch4-2026-12-30.js'
 import { ADD_TEXT_PAGE } from './add-text-page.js'
 import { ES_PAGES } from './es-pages-2026-12-30.js'
+import { ALTERNATIVES_PAGES } from './alternatives-2026-12-30.js'
 import { ogImagePath } from './og-slug.js'
 import { marketingHtml } from '../marketing.js'
 import { HOME_FAQ } from '../shared/home-faq.js'
@@ -74,7 +75,7 @@ const UPDATED = new Set(['/', '/e-signature-pricing', '/free-templates', '/free-
 const HTML_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
 const ASSET_CACHE = 'public, max-age=86400, s-maxage=604800'
 
-export const SEO_PAGES = [...HUB_PAGES, SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES, ...TOOL_PAGES_5, ...VS_PAGES, ...USECASE_PAGES_6, ...ROUND_I_PAGES, BADGE_PAGE, TEMPLATES_HUB, ...EMAIL_HOWTO_PAGES, ...STATE_RE_PAGES_2, ...STATE_RE_PAGES_3, ...USECASE_PAGES_7, ...MORE_HOWTO_PAGES, ...VS_PAGES_2, ...USECASE_PAGES_8, ...USECASE_PAGES_9, ...USECASE_PAGES_10, ...USECASE_PAGES_11, ...ALT_PAGES_3, ...HOWTO_PAGES_3, ...VS_PAGES_3, ...VS_PAGES_4, ...VS_PAGES_5, ...VS_PAGES_6, ...VS_PAGES_7, ...VS_PAGES_8, ...VS_PAGES_9, ...VS_PAGES_10, ...VS_PAGES_11, ...VS_PAGES_12, ...DEV_PAGES, ...FAQ_PAGES, ...HEBREW_PAGES, ...LONGTAIL_PAGES, INITIALS_PAGE, FONT_PICKER_PAGE, ...LONGTAIL_BATCH2, PHOTO_SIGNATURE_PAGE, ...VS_US_PAGES, ...LONGTAIL_BATCH3, ...TEMPLATE_PAGES, ...LONGTAIL_BATCH4, ADD_TEXT_PAGE, ...ES_PAGES]
+export const SEO_PAGES = [...HUB_PAGES, SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES, ...TOOL_PAGES_5, ...VS_PAGES, ...USECASE_PAGES_6, ...ROUND_I_PAGES, BADGE_PAGE, TEMPLATES_HUB, ...EMAIL_HOWTO_PAGES, ...STATE_RE_PAGES_2, ...STATE_RE_PAGES_3, ...USECASE_PAGES_7, ...MORE_HOWTO_PAGES, ...VS_PAGES_2, ...USECASE_PAGES_8, ...USECASE_PAGES_9, ...USECASE_PAGES_10, ...USECASE_PAGES_11, ...ALT_PAGES_3, ...HOWTO_PAGES_3, ...VS_PAGES_3, ...VS_PAGES_4, ...VS_PAGES_5, ...VS_PAGES_6, ...VS_PAGES_7, ...VS_PAGES_8, ...VS_PAGES_9, ...VS_PAGES_10, ...VS_PAGES_11, ...VS_PAGES_12, ...DEV_PAGES, ...FAQ_PAGES, ...HEBREW_PAGES, ...LONGTAIL_PAGES, INITIALS_PAGE, FONT_PICKER_PAGE, ...LONGTAIL_BATCH2, PHOTO_SIGNATURE_PAGE, ...VS_US_PAGES, ...LONGTAIL_BATCH3, ...TEMPLATE_PAGES, ...LONGTAIL_BATCH4, ADD_TEXT_PAGE, ...ES_PAGES, ...ALTERNATIVES_PAGES]
 attachTemplateCards(SEO_PAGES)
 
 const HOME = {
@@ -232,6 +233,7 @@ export function registerSeo(app, { root, config }) {
   for (const alias of ['/e-signature-cost-calculator', '/docusign-cost-calculator']) app.get(alias, (req, res) => res.redirect(301, '/esignature-cost-calculator'))
   app.get('/realtors', (req, res) => res.redirect(301, '/real-estate-agents'))
   for (const alias of ['/hellosign-alternative', '/hello-sign-alternative']) app.get(alias, (req, res) => res.redirect(301, '/dropbox-sign-alternative'))
+  app.get('/hello-sign-alternatives', (req, res) => res.redirect(301, '/hellosign-alternatives'))
   for (const alias of ['/signature-png', '/create-signature-png', '/signature-png-maker']) app.get(alias, (req, res) => res.redirect(301, '/transparent-signature-png'))
   for (const alias of ['/initials-maker', '/make-initials', '/initials-png']) app.get(alias, (req, res) => res.redirect(301, '/initials-generator'))
   for (const alias of ['/signature-fonts', '/handwritten-signature-maker', '/cursive-signature-generator']) app.get(alias, (req, res) => res.redirect(301, '/signature-font-picker'))
