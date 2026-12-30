@@ -24,7 +24,9 @@
     document.head.appendChild(l)
   }
 
-  const msg = (t, bad) => { const m = $('#sp-msg'); m.textContent = t || ''; m.classList.toggle('bad', !!bad) }
+  const es = document.documentElement.lang === 'es'
+  const t = (en, spanish) => es ? spanish : en
+  const msg = (text, bad) => { const m = $('#sp-msg'); m.textContent = text || ''; m.classList.toggle('bad', !!bad) }
 
   // ---------- state ----------
   let bytes = null, fileName = 'document.pdf', pdf = null
@@ -35,9 +37,9 @@
   // ---------- open a PDF ----------
   async function openFile(file) {
     if (!file) return
-    if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) return msg('Please choose a PDF file.', true)
-    if (file.size > MAX_BYTES) return msg('That file is over 50 MB. Try a smaller PDF.', true)
-    msg('Opening your PDF on this device…')
+    if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) return msg(t('Please choose a PDF file.', 'Elija un archivo PDF.'), true)
+    if (file.size > MAX_BYTES) return msg(t('That file is over 50 MB. Try a smaller PDF.', 'Ese archivo supera 50 MB. Pruebe con un PDF más pequeño.'), true)
+    msg(t('Opening your PDF on this device…', 'Abriendo su PDF en este dispositivo…'))
     try {
       await libs()
       bytes = new Uint8Array(await file.arrayBuffer())
@@ -243,13 +245,13 @@
   drawC.addEventListener('pointermove', e => { if (cur) { cur.push(pos(e)); redraw() } })
   drawC.addEventListener('pointerup', () => { cur = null }); drawC.addEventListener('pointercancel', () => { cur = null })
   async function renderTyped() {
-    fit(typeC); const t = $('#sp-name').value.trim() || 'Your Name'
+    fit(typeC); const typed = $('#sp-name').value.trim() || (document.documentElement.lang === 'es' ? 'Su nombre' : 'Your Name')
     try { await document.fonts.load(`64px "${sigFont}"`) } catch {}
     tctx.clearRect(0, 0, typeC.width, typeC.height)
     let size = typeC.height * 0.5; tctx.font = `${size}px "${sigFont}"`
-    while (tctx.measureText(t).width > typeC.width * 0.9 && size > 12) { size -= 2; tctx.font = `${size}px "${sigFont}"` }
+    while (tctx.measureText(typed).width > typeC.width * 0.9 && size > 12) { size -= 2; tctx.font = `${size}px "${sigFont}"` }
     tctx.fillStyle = ink; tctx.textAlign = 'center'; tctx.textBaseline = 'middle'
-    tctx.globalAlpha = $('#sp-name').value.trim() ? 1 : 0.35; tctx.fillText(t, typeC.width / 2, typeC.height / 2); tctx.globalAlpha = 1
+    tctx.globalAlpha = $('#sp-name').value.trim() ? 1 : 0.35; tctx.fillText(typed, typeC.width / 2, typeC.height / 2); tctx.globalAlpha = 1
   }
   function trimmed(c) {
     const { width: w, height: h } = c; const data = c.getContext('2d').getImageData(0, 0, w, h).data
@@ -272,7 +274,7 @@
   let sigTarget = 'signature'
   function openSig(target) {
     sigTarget = target
-    $('#sp-dlg-title').textContent = target === 'initials' ? 'Add your initials' : 'Add your signature'
+    $('#sp-dlg-title').textContent = target === 'initials' ? t('Add your initials', 'Agregue sus iniciales') : t('Add your signature', 'Agregue su firma')
     $('#sp-name').placeholder = target === 'initials' ? 'JH' : 'Jordan Hale'
     dlg.hidden = false; document.body.classList.add('sp-noscroll')
     strokes = []; uploaded = null; $('#sp-up-prev').hidden = true
@@ -283,7 +285,7 @@
   async function useSig() {
     let c
     if (sigMode === 'draw') c = strokes.length && trimmed(drawC)
-    else if (sigMode === 'type') { if (!$('#sp-name').value.trim()) { $('#sp-dlg-msg').textContent = 'Type your name first.'; return } await renderTyped(); c = trimmed(typeC) }
+    else if (sigMode === 'type') { if (!$('#sp-name').value.trim()) { $('#sp-dlg-msg').textContent = t('Type your name first.', 'Escriba su nombre primero.'); return } await renderTyped(); c = trimmed(typeC) }
     else c = uploaded
     if (!c) { $('#sp-dlg-msg').textContent = sigMode === 'upload' ? 'Choose an image of your signature first.' : 'Draw your signature first.'; return }
     const src = c.toDataURL('image/png'), ratio = c.width / c.height
@@ -309,7 +311,7 @@
     } catch { $('#sp-dlg-msg').textContent = 'That image couldn’t be read. Try a PNG or JPG.' }
   })
   document.querySelectorAll('[data-sigmode]').forEach(b => b.addEventListener('click', () => setSigMode(b.dataset.sigmode)))
-  $('#sp-fonts').innerHTML = FONTS.map((f, i) => `<button type="button" class="sp-font" aria-pressed="${i === 0}" data-font="${f}" style="font-family:'${f}',cursive">Signature</button>`).join('')
+  $('#sp-fonts').innerHTML = FONTS.map((f, i) => `<button type="button" class="sp-font" aria-pressed="${i === 0}" data-font="${f}" style="font-family:'${f}',cursive">${t('Signature', 'Firma')}</button>`).join('')
   $('#sp-fonts').addEventListener('click', e => { const b = e.target.closest('[data-font]'); if (!b) return; sigFont = b.dataset.font; $('#sp-fonts').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTyped() })
   document.querySelectorAll('[data-ink]').forEach(b => b.addEventListener('click', () => { ink = b.dataset.ink; document.querySelectorAll('[data-ink]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); sigMode === 'draw' ? redraw() : renderTyped() }))
   $('#sp-name').addEventListener('input', renderTyped)
@@ -400,8 +402,8 @@
   }
 
   $('#sp-download').addEventListener('click', async () => {
-    if (!items.length) return msg('Add a signature, text, or date first.', true)
-    const btn = $('#sp-download'); btn.disabled = true; msg('Creating your signed PDF…')
+    if (!items.length) return msg(t('Add a signature, text, or date first.', 'Agregue primero una firma, texto o fecha.'), true)
+    const btn = $('#sp-download'); btn.disabled = true; msg(t('Creating your signed PDF…', 'Creando su PDF firmado…'))
     try {
       document.activeElement && document.activeElement.blur && document.activeElement.blur()
       const { out, raster } = await build()
@@ -415,7 +417,7 @@
       track('pdf_signed', { items: items.length, pages: pages.length })
       track('send_prompt', { tool: 'sign-pdf' })
     } catch (e) {
-      console.error(e); msg('Something went wrong creating the PDF. Please try again.', true)
+      console.error(e); msg(t('Something went wrong creating the PDF. Please try again.', 'No se pudo crear el PDF. Inténtelo de nuevo.'), true)
     } finally { btn.disabled = false }
   })
 

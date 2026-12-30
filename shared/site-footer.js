@@ -150,7 +150,20 @@ export const FOOTER_CSS = `footer.site-foot{background:#06141E;color:rgba(226,23
 .site-foot .sf-base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.1);margin-top:36px;padding-top:20px;font-size:12.5px;color:rgba(226,232,240,.55)}
 @media (max-width:860px){.site-foot .sf-grid{grid-template-columns:1fr 1fr}.site-foot .sf-about{grid-column:1/-1}}`
 
-export function siteFooterHtml() {
-  const cols = FOOTER_GROUPS.map(([title, links]) => `<nav aria-label="${title}"><h2>${title}</h2><ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></nav>`).join('')
-  return `<style>${FOOTER_CSS}</style><footer class="site-foot"><div class="sf-wrap"><div class="sf-grid"><div class="sf-about"><a class="sf-brand" href="/" aria-label="${BRAND_NAME}">${logoMarkSvg({ size: 26 })} ${WORDMARK}</a><p class="sf-tag">Send PDFs for e-signature. First document free, then $1 each, 10 for $5, or 50 for $10. No subscription.</p></div>${cols}</div><div class="sf-base"><span>© ${new Date().getFullYear()} Boreal MT LLC. Easy Digital Signatures is operated by Boreal MT LLC.</span><span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/acceptable-use">Acceptable use</a> · <a href="/security">Security</a> · <a href="/court-evidence">Court evidence</a> · <a href="/verify">Verify a PDF</a> · <a href="/accessibility">Accessibility</a> · <a href="/legal">Legal</a> · <a href="/contact">Contact</a></span><span>Use of this site constitutes acceptance of our <a href="/terms" style="text-decoration:underline">Terms</a>. Information on this site is general and is not legal advice.</span></div></div></footer>`
+const ES_FOOTER = [
+  ['Producto', [['/es/', 'Inicio'], ['/es/e-signature-pricing', 'Precios'], ['/es/sign-pdf-online', 'Firmar PDF gratis'], ['/es/send-document-for-signature', 'Enviar para firma'], ['/es/free-tools', 'Herramientas gratis'], ['/es/free-templates', 'Plantillas gratis'], ['/es/signature-generator', 'Generador de firmas'], ['/es/real-estate-agents', 'Bienes raíces']]],
+  ['Comparar', [['/es/compare', 'Comparar herramientas'], ['/es/docusign-alternative', 'Alternativa a DocuSign'], ['/es/electronic-signature-laws-by-state', 'Leyes de firma electrónica']]],
+  ['Idioma', [['/', 'English'], ['/privacy', 'Privacidad'], ['/terms', 'Términos'], ['/contact', 'Contacto']]]
+]
+
+export function siteFooterHtml(lang = 'en') {
+  const es = lang === 'es'
+  const groups = es ? ES_FOOTER : FOOTER_GROUPS
+  const cols = groups.map(([title, links]) => `<nav aria-label="${title}"><h2>${title}</h2><ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></nav>`).join('')
+  const tag = es ? 'Envíe PDF para firma electrónica. El primer documento es gratis. Después, $1 cada uno, 10 por $5 o 50 por $10. Sin suscripción.' : 'Send PDFs for e-signature. First document free, then $1 each, 10 for $5, or 50 for $10. No subscription.'
+  const legal = es
+    ? `<span><a href="/privacy">Privacidad</a> · <a href="/terms">Términos</a> · <a href="/contact">Contacto</a> · <a href="/" hreflang="en">English</a></span><span>El uso de este sitio implica la aceptación de los <a href="/terms" style="text-decoration:underline">Términos</a>. La información es general y no es asesoría legal.</span>`
+    : `<span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/acceptable-use">Acceptable use</a> · <a href="/security">Security</a> · <a href="/court-evidence">Court evidence</a> · <a href="/verify">Verify a PDF</a> · <a href="/accessibility">Accessibility</a> · <a href="/legal">Legal</a> · <a href="/contact">Contact</a> · <a href="/es/" hreflang="es">Español</a></span><span>Use of this site constitutes acceptance of our <a href="/terms" style="text-decoration:underline">Terms</a>. Information on this site is general and is not legal advice.</span>`
+  const copy = es ? `© ${new Date().getFullYear()} Boreal MT LLC. Easy Digital Signatures es operado por Boreal MT LLC.` : `© ${new Date().getFullYear()} Boreal MT LLC. Easy Digital Signatures is operated by Boreal MT LLC.`
+  return `<style>${FOOTER_CSS}</style><footer class="site-foot"><div class="sf-wrap"><div class="sf-grid"><div class="sf-about"><a class="sf-brand" href="${es ? '/es/' : '/'}" aria-label="${BRAND_NAME}">${logoMarkSvg({ size: 26 })} ${WORDMARK}</a><p class="sf-tag">${tag}</p></div>${cols}</div><div class="sf-base"><span>${copy}</span>${legal}</div></div></footer>`
 }
