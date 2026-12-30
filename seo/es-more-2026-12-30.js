@@ -20,7 +20,7 @@ function es(p) {
     lang: 'es',
     lastmod: '2026-12-30',
     jsonld: p.jsonld || [APP_LD],
-    cta: 'Empezar gratis',
+    cta: 'Empezar gratis: firmar un PDF',
     ctaNote: 'Primer documento gratis · después desde 20¢ por documento · sin suscripción'
   }
 }

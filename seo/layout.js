@@ -145,7 +145,7 @@ ${p.head || ''}
 <header class="s-hero${p.compactHero ? ' compact' : ''}">
   <nav class="s-nav" aria-label="${es ? 'Principal' : 'Main'}">
     <a class="s-logo" href="${es ? '/es/' : '/'}" aria-label="${BRAND_NAME}">${LOGO}<span>${WORDMARK}</span></a>
-    <div class="s-links">${es ? '<a href="/es/e-signature-pricing">Precios</a><a href="/es/compare">Comparar</a><a href="/es/sign-pdf-online">Firmar PDF</a><a href="/es/free-tools">Herramientas</a><a href="/#/login">Entrar</a>' : '<a href="/e-signature-pricing">Pricing</a><a href="/compare">Compare</a><a href="/sign-pdf-online">Sign PDF free</a><a href="/signature-generator">Signature generator</a><a href="/blog">Blog</a><a href="/#/login">Log in</a>'}${p.langSwitch ? `<a href="${esc(p.langSwitch.href)}" hreflang="${esc(p.langSwitch.lang)}">${esc(p.langSwitch.label)}</a>` : ''}<a class="s-btn" href="/#/signup" data-cta="nav">${es ? 'Empezar gratis' : 'Start free'}</a></div>
+    <div class="s-links">${es ? '<a href="/es/e-signature-pricing">Precios</a><a href="/es/compare">Comparar</a><a href="/es/sign-pdf-online">Firmar PDF</a><a href="/es/free-tools">Herramientas</a><a href="/#/login">Entrar</a>' : '<a href="/e-signature-pricing">Pricing</a><a href="/compare">Compare</a><a href="/sign-pdf-online">Sign PDF free</a><a href="/signature-generator">Signature generator</a><a href="/blog">Blog</a><a href="/#/login">Log in</a>'}${p.langSwitch ? `<a href="${esc(p.langSwitch.href)}" hreflang="${esc(p.langSwitch.lang)}">${esc(p.langSwitch.label)}</a>` : ''}<a class="s-btn" href="/#/signup" data-cta="nav">${es ? 'Empezar gratis: firmar un PDF' : 'Start free'}</a></div>
   </nav>
   <div class="s-hero-copy">
     <ol class="crumbs">${trail.map(([n, h], i) => i === trail.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${h}">${esc(n)}</a></li>`).join('')}</ol>
@@ -161,7 +161,7 @@ ${p.related?.links?.length ? `<nav class="card s-related" aria-label="${es ? 'P�
 ${p.faqs?.length ? `<section class="s-faq" aria-labelledby="faq"><h2 id="faq">${es ? 'Preguntas frecuentes' : 'Frequently asked questions'}</h2>${p.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${a}</div></details>`).join('')}</section>` : ''}
 ${p.noBottomCta ? '' : `<section class="s-band"><h2>${es ? 'Envíe su primer documento gratis' : 'Send your first document free'}</h2><p>${es ? 'Suba un PDF, coloque los campos y envíe un enlace por correo. Después del documento gratis, cuesta $1 cada uno, 10 por $5 o 50 por $10.' : 'Upload a PDF, place the fields, and email a signing link. After your free document it’s $1 each, 10 for $5, or 50 for $10.'}</p><a class="s-btn big" href="/#/signup" data-cta="band">${es ? 'Crear una cuenta gratis' : 'Create a free account'}</a></section>`}
 </main>
-${p.noHeroCta ? '' : `<div class="s-sticky" role="complementary" aria-label="${es ? 'Empezar' : 'Get started'}"><span>${es ? 'Primer documento gratis' : 'First document free · then from 20¢'}</span><a class="s-btn" href="/#/signup" data-cta="sticky">${es ? 'Empezar' : 'Start free'}</a></div>`}
+${p.noHeroCta ? '' : `<div class="s-sticky" role="complementary" aria-label="${es ? 'Empezar gratis: firmar un PDF' : 'Get started'}"><span>${es ? 'Primer documento gratis' : 'First document free · then from 20¢'}</span><a class="s-btn" href="/#/signup" data-cta="sticky">${es ? 'Empezar gratis: firmar un PDF' : 'Start free'}</a></div>`}
 ${siteFooterHtml(lang)}
 ${p.scripts || ''}<script defer src="/table-sort.js"></script>
 </body></html>`
