@@ -97,6 +97,7 @@ export const FOOTER_GROUPS = [
   ['Guides', [
     ['/blog', 'Blog'],
     ['/faq', 'FAQ'],
+    ['/glossary', 'E-signature glossary'],
     ['/sign-hebrew-documents', 'Hebrew documents'],
     ['/blog/are-electronic-signatures-legal', 'Are e-signatures legal?'],
     ['/electronic-signature-laws-by-state', 'E-signature laws by state'],
