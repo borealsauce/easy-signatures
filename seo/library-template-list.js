@@ -113,5 +113,11 @@ export const LIBRARY_TEMPLATE_LIST = [
     "title": "Music Lesson Agreement",
     "category": "Education",
     "blurb": "Lesson times, fees, missed lessons, and recital terms between a teacher and a student."
+  },
+  {
+    "file": "residential-rental-agreement.pdf",
+    "title": "Residential Rental Agreement",
+    "category": "Rentals",
+    "blurb": "Rent, deposit, term, occupants, and notice for a residential rental."
   }
 ]

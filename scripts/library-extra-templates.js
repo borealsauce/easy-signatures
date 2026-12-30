@@ -255,5 +255,20 @@ export const EXTRA_TEMPLATES = [
     ['p', 'Notice to cancel or reschedule: ____________ hours.   Make-up lesson policy: ____________'],
     ['p', 'Recitals and other terms: _________________________________________________________'],
     ['sig', ['Teacher', 'Student / parent']]
+  ] },
+  { file: 'residential-rental-agreement.pdf', note, title: 'Residential Rental Agreement', parts: [
+    ['p', 'Landlord: ___________________________________   Tenant(s): _____________________________'],
+    ['p', 'Property address: ________________________________________________________________'],
+    ['p', 'Start date: ____________________   End date or month-to-month: ________________________'],
+    ['h', 'Rent and deposit'],
+    ['p', 'Monthly rent: $____________   Due on day: ____________   Late fee: $____________'],
+    ['p', 'Security deposit: $____________   Where the deposit is held: __________________________'],
+    ['h', 'Occupants and rules'],
+    ['p', 'People who may live in the unit: __________________________________________________'],
+    ['p', 'Pets: ____________________   Utilities paid by tenant: _______________________________'],
+    ['p', 'Other rules: _____________________________________________________________________'],
+    ['h', 'Ending the tenancy'],
+    ['p', 'Notice to end or not renew: ____________ days.   Other terms: _________________________'],
+    ['sig', ['Landlord', 'Tenant']]
   ] }
 ]
