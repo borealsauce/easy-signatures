@@ -131,10 +131,10 @@ export const TEMPLATES_HUB = {
 
 // Related-pages clusters. Each page shows up to 6 others from its cluster.
 export const CLUSTERS = [
-  ['Compare', p => /alternative|best-free|^\/compare$|(docusign|dropbox-sign|adobe-sign|signnow|zoho-sign|signwell|pandadoc|jotform-sign)-vs-|docusign-pricing|e-signature-pricing|pay-per-document|cost-comparison|free-electronic-signature|sign-document-online-free/.test(p)],
+  ['Compare', p => /alternative|best-free|^\/compare$|(docusign|dropbox-sign|adobe-sign|signnow|zoho-sign|signwell|pandadoc|jotform-sign)-vs-|docusign-pricing|adobe-sign-pricing|dropbox-sign-pricing|subscription-free|e-signature-pricing|pay-per-document|cost-comparison|free-electronic-signature|sign-document-online-free/.test(p)],
   ['E-signature law', p => /laws-by-state|are-electronic-signatures-legal|notarization-vs|vs-digital-signature/.test(p)],
   ['Free tools', p => /^\/(free-templates|sign-pdf-online|fill-pdf-online|merge-pdf|make-pdf-signable|signature-generator|transparent-signature-png|esignature-cost-calculator|free-tools|split-pdf|rotate-pdf|jpg-to-pdf)$/.test(p)],
   ['Real estate', p => !/equipment-rental|storage-unit-rental/.test(p) && /real-estate|realtor|leases|rental|landlord/.test(p)],
-  ['How-to guides', p => /^\/(sign-pdf-on-|sign-pdf-from-|sign-hebrew|blog\/how-|sign-contract-online|add-initials|multiple-signatures|sign-google-doc|sign-word|sign-pdf-without|get-document-signed|fill-and-sign|send-document)/.test(p)],
-  ['Use cases', p => /e-signature-for-|-e-signature$|-enrollment-e-signature$|^\/(contractors|hr-onboarding|nda|bulk-send-documents-for-signature|e-signature-templates)$/.test(p)]
+  ['How-to guides', p => /^\/(sign-pdf-on-|sign-pdf-from-|sign-hebrew|sign-scanned|sign-nda|sign-w-9|sign-permission|sign-purchase|in-person-e-signature|e-signature-audit|blog\/how-|sign-contract-online|add-initials|multiple-signatures|sign-google-doc|sign-word|sign-pdf-without|get-document-signed|fill-and-sign|send-document)/.test(p)],
+  ['Use cases', p => /e-signature-for-|-e-signature$|-enrollment-e-signature$|^\/(contractors|hr-onboarding|nda|landlord-e-signature|bulk-send-documents-for-signature|e-signature-templates)$/.test(p)]
 ]

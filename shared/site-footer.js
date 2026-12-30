@@ -36,6 +36,10 @@ export const FOOTER_GROUPS = [
     ['/smallpdf-sign-alternative', 'Smallpdf / iLovePDF Sign alternative'],
     ['/formswift-alternative', 'FormSwift alternative'],
     ['/docusign-alternative', 'DocuSign alternative'],
+    ['/cheap-docusign-alternative', 'Cheap DocuSign alternative'],
+    ['/adobe-sign-pricing', 'Adobe Sign pricing'],
+    ['/dropbox-sign-pricing', 'Dropbox Sign pricing'],
+    ['/subscription-free-e-signature', 'No subscription'],
     ['/dropbox-sign-alternative', 'Dropbox Sign alternative'],
     ['/adobe-sign-alternative', 'Adobe Sign alternative'],
     ['/pandadoc-alternative', 'PandaDoc alternative'],
@@ -94,7 +98,11 @@ export const FOOTER_GROUPS = [
     ['/blog/how-to-sign-a-google-doc', 'Sign a Google Doc'],
     ['/blog/how-to-sign-a-lease-online', 'How to sign a lease online'],
     ['/blog/electronic-signature-vs-digital-signature', 'E-signature vs digital signature'],
-    ['/blog/e-signature-cost-comparison', 'E-signature cost comparison']
+    ['/blog/e-signature-cost-comparison', 'E-signature cost comparison'],
+    ['/blog/pay-per-document-vs-subscription', 'Pay per document vs subscription'],
+    ['/sign-pdf-without-an-account', 'Sign a PDF without an account'],
+    ['/e-signature-audit-trail', 'E-signature audit trail'],
+    ['/landlord-e-signature', 'Landlords']
   ]]
 ]
 
