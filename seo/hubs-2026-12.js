@@ -32,6 +32,7 @@ export const VENDORS = [
 
 export const TOOLS = [
   ['/sign-pdf-online', 'Sign PDF online', 'Draw, type, or upload a signature; add text, dates, and check marks.'],
+  ['/add-text-and-date-to-pdf', 'Add text and date to a PDF', 'Type into a PDF, add today’s date, and download. The file stays in your browser.'],
   ['/fill-pdf-online', 'Fill PDF forms', 'Type into a PDF’s form fields and download, optionally flattened.'],
   ['/merge-pdf', 'Merge PDF', 'Combine PDFs and JPG/PNG images into one file, in any order.'],
   ['/jpg-to-pdf', 'JPG to PDF', 'Turn photos into one PDF, in the order you choose.'],
@@ -145,7 +146,7 @@ export const TEMPLATES_HUB = {
 export const CLUSTERS = [
   ['Compare', p => /alternative|best-free|^\/compare$|easy-digital-signatures-vs-|(docusign|dropbox-sign|adobe-sign|signnow|zoho-sign|signwell|pandadoc|jotform-sign)-vs-|docusign-pricing|adobe-sign-pricing|dropbox-sign-pricing|pandadoc-pricing|signnow-pricing|subscription-free|e-signature-pricing|pay-per-document|cost-comparison|free-electronic-signature|sign-document-online-free/.test(p)],
   ['E-signature law', p => /laws-by-state|are-electronic-signatures-legal|is-an-electronic-signature-legal|notarization-vs|vs-digital-signature/.test(p)],
-  ['Free tools', p => /^\/(free-templates|rental-agreement-template|nda-template|invoice-template|independent-contractor-agreement-template|photo-release-template|bill-of-sale-template|sign-pdf-online|fill-pdf-online|merge-pdf|make-pdf-signable|signature-generator|transparent-signature-png|initials-generator|signature-font-picker|signature-from-photo|esignature-cost-calculator|free-tools|split-pdf|rotate-pdf|jpg-to-pdf)$/.test(p)],
+  ['Free tools', p => /^\/(free-templates|rental-agreement-template|nda-template|invoice-template|independent-contractor-agreement-template|photo-release-template|bill-of-sale-template|sign-pdf-online|add-text-and-date-to-pdf|fill-pdf-online|merge-pdf|make-pdf-signable|signature-generator|transparent-signature-png|initials-generator|signature-font-picker|signature-from-photo|esignature-cost-calculator|free-tools|split-pdf|rotate-pdf|jpg-to-pdf)$/.test(p)],
   ['Real estate', p => !/equipment-rental|storage-unit-rental/.test(p) && /real-estate|realtor|leases|rental|landlord/.test(p)],
   ['How-to guides', p => /^\/(blog|faq|how-to-|sign-pdf-on-|sign-pdf-from-|sign-hebrew|sign-scanned|sign-nda|sign-w-9|sign-permission|sign-purchase|sign-lease-on-|sign-contract-on-|sign-offer-letter-on-|in-person-e-signature|e-signature-audit|sign-contract-online|add-initials|multiple-signatures|sign-google-doc|sign-word|sign-pdf-without|get-document-signed|fill-and-sign|send-document)/.test(p)],
   ['Use cases', p => /e-signature-for-|esignature-for-|free-e-signature-for-|e-sign-a-|-e-signature$|-enrollment-e-signature$|employee-handbook|^\/(contractors|hr-onboarding|nda|landlord-e-signature|developers|bulk-send-documents-for-signature|e-signature-templates)$/.test(p)]
