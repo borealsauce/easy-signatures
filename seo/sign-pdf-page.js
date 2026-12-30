@@ -4,7 +4,7 @@ import { PRICING_BLOCK } from './shared-blocks.js'
 // Free in-browser "Sign PDF / Fill & Sign" tool (client code: seo/sign-pdf.js).
 // Lives on /sign-pdf-online, the page that already targeted "sign pdf online free".
 
-const CSS = `<style>
+export const SIGN_PDF_CSS = `<style>
 .sp-tool{padding:clamp(16px,3vw,32px)}
 .sp-drop{border:2px dashed #94A3B8;border-radius:14px;background:#F8FAFC;padding:clamp(28px,6vw,56px) 18px;text-align:center;transition:background .15s,border-color .15s}
 .sp-drop.over{background:#F0FDFA;border-color:#14B8A6}
@@ -72,7 +72,7 @@ body.sp-noscroll{overflow:hidden}
 
 const LOCK = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round"/></svg>`
 
-const TOOL = `<section class="card sp-tool" id="tool" aria-label="Free PDF signing tool">
+export const SIGN_PDF_TOOL = `<section class="card sp-tool" id="tool" aria-label="Free PDF signing tool">
 <div id="sp-start">
   <div class="sp-drop" id="sp-drop">
     <h2>Sign a PDF free, right here</h2>
@@ -140,7 +140,7 @@ export const SIGN_PDF_PAGE = {
   h1: 'Sign PDF online free',
   lede: 'Fill and sign any PDF in your browser. Add your signature, initials, text, and dates, then download. No sign-up, and your file is never uploaded.',
   noHeroCta: true,
-  head: CSS,
+  head: SIGN_PDF_CSS,
   scripts: '<script src="/sign-pdf.js" defer></script>',
   jsonld: [{
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': SITE + '/sign-pdf-online#app',
@@ -153,7 +153,7 @@ export const SIGN_PDF_PAGE = {
     publisher: { '@id': SITE + '/#organization' }
   }, APP_LD],
   body: [
-    TOOL,
+    SIGN_PDF_TOOL,
     card(`<h2>How to sign a PDF online for free</h2><ol class="steps">
 <li><b>Choose your PDF.</b> Drop it on the box above or tap <b>Choose a PDF to sign</b>. It opens on your device; nothing is uploaded.</li>
 <li><b>Add your signature.</b> Tap <b>Signature</b>, then draw it with your finger or mouse, type your name in a handwriting style, or upload a photo of your signature.</li>
