@@ -1,5 +1,6 @@
 import { APP_LD, checklist } from './layout.js'
 import { competitorTable, PRICING_BLOCK, HOW_IT_WORKS, FEATURES, LEGAL_NOTE } from './shared-blocks.js'
+import { PRICING_WIDGET } from './pricing-widget-html.js'
 
 const card = (inner, cls = '') => `<section class="card ${cls}"><div class="prose">${inner}</div></section>`
 const wide = inner => `<section class="card">${inner}</section>`
@@ -113,9 +114,11 @@ export const PAGES = [
     eyebrow: 'Pricing', crumb: 'E-signature pricing',
     h1: 'E-signature pricing that’s simple: pay per document',
     lede: 'Your first document is free. After that, $1 each, 10 for $5, or 50 for $10. No subscription, no seats, no envelope allowance to track.',
+    scripts: '<script defer src="/pricing-widget.js"></script>',
     jsonld: [APP_LD],
     body: [
       card(`<h2>Our prices</h2>${PRICING_BLOCK}<p><a class="s-btn" href="/#/signup" data-cta="pricing-send">Send your first document free</a></p><p>Signers do not pay and do not need an account. If you only need to sign a PDF yourself, the <a href="/sign-pdf-online">free PDF signer</a> does not use a credit.</p><h3>What a credit covers</h3>${checklist(['One document sent for signature, with as many signers as it needs', 'Email delivery of signing links and reminders', 'The flattened, signed PDF and its audit certificate', 'Copies for everyone when the document is complete'])}`),
+      card(`<h2>Compare a year of cost</h2>${PRICING_WIDGET}`),
       wide(`<h2>A year of e-signatures at a glance</h2><p>Annual cost at four sending volumes, using each plan that covers the volume. List prices read on each vendor’s pricing page on December 14, 2026; plan details are in the <a href="/esignature-cost-calculator">cost calculator</a>.</p><div class="tbl-wrap"><table><thead><tr><th>Documents a month</th><th>Easy Digital Signatures</th><th>DocuSign</th><th>Dropbox Sign</th><th>Adobe Acrobat Sign</th><th>PandaDoc</th></tr></thead><tbody>${[[2, 10, 132, 0], [5, 15, 132, 0], [10, 30, 720, 228], [25, 60, 1080, 228]].map(([m, us, ds, pd]) => `<tr><td data-v="${m}">${m}</td><td data-v="${us}"><b>$${us}</b></td><td data-v="${ds}">$${ds.toLocaleString('en-US')}</td><td data-v="120.6">$120.60</td><td data-v="179.88">$179.88</td><td data-v="${pd}">${pd ? '$' + pd : '$0 (free plan, 5/mo)'}</td></tr>`).join('')}</tbody></table></div><p class="src">Easy Digital Signatures uses the cheapest mix of packs after the free first document. DocuSign: Personal ($11/mo annual) up to 5 envelopes a month; above that, Standard ($30/user/mo annual, about 100 envelopes per user per year). If a free plan covers your volume, it can be cheaper than us.</p>`),
       wide(`<h2>How this compares with subscription e-signature plans</h2><p>Most e-signature services sell monthly or annual plans. Here are the list prices they publish.</p>${competitorTable(['docusign', 'dropbox', 'adobe', 'pandadoc', 'jotform', 'zoho'])}`),
       card(`<h2>Which is cheaper for you?</h2><p>It depends on how often you send. A few examples using our packs:</p>${checklist(['12 documents a year: one 10-pack and two single credits, <b>$7</b> (or $6 counting your free first document).', '60 documents a year: a 50-pack and a 10-pack, <b>$15</b>.', '200 documents a year: four 50-packs, <b>$40</b>.'])}<p>If your team sends hundreds of documents a month and needs CRM integrations, SSO, or advanced identity checks, an enterprise plan from a larger provider may suit you better. For a deeper breakdown, read our <a href="/blog/e-signature-cost-comparison">e-signature cost comparison</a>.</p>`)

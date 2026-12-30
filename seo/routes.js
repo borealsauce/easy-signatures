@@ -159,6 +159,7 @@ const ASSETS = {
   '/signature-from-photo.js': ['../signature-from-photo.js', 'text/javascript; charset=utf-8'],
   '/pdf-tools.js': ['../pdf-tools.js', 'text/javascript; charset=utf-8'],
   '/cost-calculator.js': ['../cost-calculator.js', 'text/javascript; charset=utf-8'],
+  '/pricing-widget.js': ['../pricing-widget.js', 'text/javascript; charset=utf-8'],
   '/table-sort.js': ['../table-sort.js', 'text/javascript; charset=utf-8'],
   '/blog-cta.js': ['../blog-cta.js', 'text/javascript; charset=utf-8'],
   '/badge.svg': ['badge.svg', 'image/svg+xml'],
