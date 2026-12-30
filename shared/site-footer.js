@@ -42,6 +42,8 @@ export const FOOTER_GROUPS = [
     ['/adobe-sign-pricing', 'Adobe Sign pricing'],
     ['/dropbox-sign-pricing', 'Dropbox Sign pricing'],
     ['/subscription-free-e-signature', 'No subscription'],
+    ['/pandadoc-pricing', 'PandaDoc pricing'],
+    ['/signnow-pricing', 'SignNow pricing'],
     ['/dropbox-sign-alternative', 'Dropbox Sign alternative'],
     ['/adobe-sign-alternative', 'Adobe Sign alternative'],
     ['/pandadoc-alternative', 'PandaDoc alternative'],
@@ -104,7 +106,10 @@ export const FOOTER_GROUPS = [
     ['/blog/pay-per-document-vs-subscription', 'Pay per document vs subscription'],
     ['/sign-pdf-without-an-account', 'Sign a PDF without an account'],
     ['/e-signature-audit-trail', 'E-signature audit trail'],
-    ['/landlord-e-signature', 'Landlords']
+    ['/landlord-e-signature', 'Landlords'],
+    ['/sign-lease-on-iphone', 'Sign a lease on an iPhone'],
+    ['/sign-contract-on-mac', 'Sign a contract on a Mac'],
+    ['/statement-of-work-e-signature', 'Statements of work']
   ]]
 ]
 

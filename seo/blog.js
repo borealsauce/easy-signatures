@@ -279,6 +279,71 @@ ${checklist(['The work, the deliverables, and the deadline', 'The price and when
 <h2>Changes after the work starts</h2>
 <p>If the scope or the price changes, do not edit the signed PDF. Send a change order for signature. See <a href="/change-order-e-signature">change orders</a>.</p>
 <p><a class="s-btn" href="/#/signup" data-cta="blog-contractor">Send a contractor agreement free</a></p>`, 'December 30, 2026')
+  },
+  {
+    slug: 'how-to-sign-a-lease-on-an-iphone',
+    published: '2026-12-30',
+    title: 'How to Sign a Lease on an iPhone',
+    h1: 'How to sign a lease on an iPhone',
+    description: 'Sign a lease on an iPhone in Safari. Open the landlord’s signing link, or sign the PDF yourself and return it. No app and no printer required.',
+    summary: 'Sign a lease on an iPhone from a signing link, or sign the PDF yourself in Safari.',
+    body: art(`<p>A lease does not have to be printed to be signed. On an iPhone, the right steps depend on whether the landlord sent a signing link or a PDF.</p>
+<h2>If you received a signing link</h2>
+<ol class="steps"><li>Open the email and tap the link. It opens in Safari.</li><li>Read every page, including addenda.</li><li>Add your signature, initials, and the date, then finish.</li><li>Keep the completed PDF when it is emailed to you.</li></ol>
+<p>You do not need an account. More detail: <a href="/sign-lease-on-iphone">sign a lease on an iPhone</a>.</p>
+<h2>If you received a PDF</h2>
+<ol class="steps"><li>Save the PDF to Files.</li><li>Open <a href="/sign-pdf-online">Sign PDF online</a> in Safari.</li><li>Sign with your finger, add initials and the date, and download the signed PDF.</li><li>Return it the way the landlord asked.</li></ol>
+<h2>If you are the landlord</h2>
+<p>Send the lease for signature so each tenant can sign on their own iPhone. See <a href="/landlord-e-signature">e-signature for landlords</a>.</p>
+<p><a class="s-btn" href="/#/signup" data-cta="blog-lease-iphone">Send a lease free</a></p>`, 'December 30, 2026')
+  },
+  {
+    slug: 'how-to-sign-a-contract-on-a-mac',
+    published: '2026-12-30',
+    title: 'How to Sign a Contract on a Mac',
+    h1: 'How to sign a contract on a Mac',
+    description: 'Sign a contract on a Mac with Preview, the free browser signer, or a signing link when the other party also needs to sign.',
+    summary: 'Use Preview or the browser to sign a contract on a Mac, or send a link when others must sign.',
+    body: art(`<p>A Mac can sign a contract without Adobe. Use Preview or the browser when only your signature is missing. Send a signing link when the other party still has to sign.</p>
+<h2>Sign in Preview</h2>
+<ol class="steps"><li>Open the PDF in Preview.</li><li>Open Markup and choose the signature tool.</li><li>Create a signature and place it on the line.</li><li>Save the PDF.</li></ol>
+<h2>Sign in the browser</h2>
+<p>Open the contract in the <a href="/sign-pdf-online">free PDF signer</a>, add your signature and the date, and download it. The file stays on the Mac. See <a href="/sign-contract-on-mac">sign a contract on a Mac</a>.</p>
+<h2>Collect the other signature</h2>
+<p>Upload the contract, add each signer, and send a link. They can sign on a Mac or a phone. You get the finished PDF with an audit certificate.</p>
+<p><a class="s-btn" href="/#/signup" data-cta="blog-contract-mac">Send a contract free</a></p>`, 'December 30, 2026')
+  },
+  {
+    slug: 'how-to-sign-an-nda-on-windows',
+    published: '2026-12-30',
+    title: 'How to Sign an NDA on Windows',
+    h1: 'How to sign an NDA on Windows',
+    description: 'Sign an NDA on Windows in the browser. Open a signing link, or sign the PDF yourself and return it. No Adobe install required.',
+    summary: 'Sign an NDA on a Windows PC from a signing link or with the free browser signer.',
+    body: art(`<p>You can sign an NDA on Windows without printing it. Use the signing link if you received one. Use the free browser signer if you only need to sign your own copy.</p>
+<h2>Sign from a link</h2>
+<ol class="steps"><li>Open the email and click the signing link.</li><li>Read the NDA, including how long it lasts and which law applies.</li><li>Add your signature and the date, then finish.</li></ol>
+<h2>Sign the PDF yourself</h2>
+<p>Save the NDA as a PDF, open <a href="/sign-pdf-online">Sign PDF online</a>, sign, and return the file. See <a href="/sign-nda-on-windows">sign an NDA on Windows</a>.</p>
+<h2>Send the NDA to the other party</h2>
+<p>Upload the NDA and send a link. The other party can sign on Windows or a phone, with no account.</p>
+<p><a class="s-btn" href="/#/signup" data-cta="blog-nda-windows">Send an NDA free</a></p>`, 'December 30, 2026')
+  },
+  {
+    slug: 'how-to-sign-an-offer-letter-on-an-iphone',
+    published: '2026-12-30',
+    title: 'How to Sign an Offer Letter on an iPhone',
+    h1: 'How to sign an offer letter on an iPhone',
+    description: 'Sign an offer letter on an iPhone in Safari. Open the employer’s signing link, or sign the PDF and return it before the offer deadline.',
+    summary: 'Accept an offer letter on an iPhone by signing the link or the PDF in Safari.',
+    body: art(`<p>An offer letter can be signed on an iPhone. Read the pay, start date, and deadline before you sign.</p>
+<h2>From a signing link</h2>
+<ol class="steps"><li>Open the email and tap the link.</li><li>Read the offer.</li><li>Add your signature and the date, then finish.</li><li>Save the completed PDF.</li></ol>
+<h2>From a PDF</h2>
+<p>Save the PDF, open <a href="/sign-pdf-online">Sign PDF online</a> in Safari, sign, and reply with the signed file. More detail: <a href="/sign-offer-letter-on-iphone">sign an offer letter on an iPhone</a>.</p>
+<h2>If you are sending the offer</h2>
+<p>Send a signing link and set it to expire when the offer expires. See <a href="/offer-letter-e-signature">offer letter e-signature</a>.</p>
+<p><a class="s-btn" href="/#/signup" data-cta="blog-offer-iphone">Send an offer letter free</a></p>`, 'December 30, 2026')
   }
 ].map(p => ({
   ...p,

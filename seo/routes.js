@@ -53,6 +53,7 @@ import { HEBREW_PAGES } from './hebrew-2026-12.js'
 import { LONGTAIL_PAGES } from './longtail-2026-12-30.js'
 import { INITIALS_PAGE } from './initials-generator-page.js'
 import { FONT_PICKER_PAGE } from './signature-font-picker-page.js'
+import { LONGTAIL_BATCH2 } from './longtail-batch2-2026-12-30.js'
 import { marketingHtml } from '../marketing.js'
 import { HOME_FAQ } from '../shared/home-faq.js'
 
@@ -61,11 +62,11 @@ const LASTMOD = '2026-12-16'
 const TODAY = '2026-12-30'
 export const INDEXNOW_KEY = '9c0f7c0d74dd681b044655de2b7164e1'
 // Pages whose public content changed on Dec 30, 2026. Everything else keeps the prior sitemap date.
-const UPDATED = new Set(['/', '/free-templates', '/free-tools', '/blog', '/sign-pdf-online', '/signature-generator', '/transparent-signature-png', '/fill-pdf-online', '/merge-pdf', '/jpg-to-pdf', '/split-pdf', '/rotate-pdf', '/make-pdf-signable'])
+const UPDATED = new Set(['/', '/e-signature-pricing', '/free-templates', '/free-tools', '/blog', '/sign-pdf-online', '/signature-generator', '/transparent-signature-png', '/fill-pdf-online', '/merge-pdf', '/jpg-to-pdf', '/split-pdf', '/rotate-pdf', '/make-pdf-signable'])
 const HTML_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
 const ASSET_CACHE = 'public, max-age=86400, s-maxage=604800'
 
-export const SEO_PAGES = [...HUB_PAGES, SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES, ...TOOL_PAGES_5, ...VS_PAGES, ...USECASE_PAGES_6, ...ROUND_I_PAGES, BADGE_PAGE, TEMPLATES_HUB, ...EMAIL_HOWTO_PAGES, ...STATE_RE_PAGES_2, ...STATE_RE_PAGES_3, ...USECASE_PAGES_7, ...MORE_HOWTO_PAGES, ...VS_PAGES_2, ...USECASE_PAGES_8, ...USECASE_PAGES_9, ...USECASE_PAGES_10, ...USECASE_PAGES_11, ...ALT_PAGES_3, ...HOWTO_PAGES_3, ...VS_PAGES_3, ...VS_PAGES_4, ...VS_PAGES_5, ...VS_PAGES_6, ...VS_PAGES_7, ...VS_PAGES_8, ...VS_PAGES_9, ...VS_PAGES_10, ...VS_PAGES_11, ...VS_PAGES_12, ...DEV_PAGES, ...FAQ_PAGES, ...HEBREW_PAGES, ...LONGTAIL_PAGES, INITIALS_PAGE, FONT_PICKER_PAGE]
+export const SEO_PAGES = [...HUB_PAGES, SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES, ...TOOL_PAGES_5, ...VS_PAGES, ...USECASE_PAGES_6, ...ROUND_I_PAGES, BADGE_PAGE, TEMPLATES_HUB, ...EMAIL_HOWTO_PAGES, ...STATE_RE_PAGES_2, ...STATE_RE_PAGES_3, ...USECASE_PAGES_7, ...MORE_HOWTO_PAGES, ...VS_PAGES_2, ...USECASE_PAGES_8, ...USECASE_PAGES_9, ...USECASE_PAGES_10, ...USECASE_PAGES_11, ...ALT_PAGES_3, ...HOWTO_PAGES_3, ...VS_PAGES_3, ...VS_PAGES_4, ...VS_PAGES_5, ...VS_PAGES_6, ...VS_PAGES_7, ...VS_PAGES_8, ...VS_PAGES_9, ...VS_PAGES_10, ...VS_PAGES_11, ...VS_PAGES_12, ...DEV_PAGES, ...FAQ_PAGES, ...HEBREW_PAGES, ...LONGTAIL_PAGES, INITIALS_PAGE, FONT_PICKER_PAGE, ...LONGTAIL_BATCH2]
 attachTemplateCards(SEO_PAGES)
 
 const HOME = {
