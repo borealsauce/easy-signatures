@@ -125,6 +125,18 @@ export function marketingHtml({ loggedIn, smsEnabled = true }) {
       </div>
     </div>
   </section>
+  <section class="trust-block" id="security">
+    <div class="wrap">
+      <h2>Security and compliance</h2>
+      <p class="lede">What the product does with a document, and what it does not claim.</p>
+      <div class="trust-grid">
+        <article><h3>Encryption</h3><p>The site is served over HTTPS. Documents are stored by our hosting providers with encryption at rest. Card details are entered on Stripe’s checkout page and never reach our servers.</p></article>
+        <article><h3>Audit trail</h3><p>Sending, viewing, consent, and signing are written to an audit trail. The completed PDF includes a certificate with timestamps, IP addresses, and SHA-256 fingerprints.</p></article>
+        <article><h3>ESIGN and UETA</h3><p>Each signer is asked to consent to sign electronically. In the US, the ESIGN Act and state UETA laws generally give electronic signatures the same effect as handwritten ones for most documents, with listed exceptions. This is not legal advice.</p></article>
+      </div>
+      <p class="trust-more"><a href="/security">Read the security page</a> · <a href="/electronic-signature-laws-by-state">E-signature laws by state</a></p>
+    </div>
+  </section>
   ${homeFaqHtml()}
   ${siteFooterHtml()}
   ${loggedIn ? '' : `<div class="h-sticky" role="complementary" aria-label="Get started"><span>First document free · then from 20¢</span><a class="btn btn-teal" href="${start}" data-cta="home-sticky">Start free</a></div>`}
