@@ -5,6 +5,7 @@ export const FOOTER_GROUPS = [
   ['Product', [
     ['/', 'Home'],
     ['/e-signature-pricing', 'Pricing'],
+    ['/why-eds', 'Why pay per document'],
     ['/e-signature-pricing', 'E-signature pricing'],
     ['/free-electronic-signature', 'Free electronic signature'],
     ['/sign-pdf-online', 'Sign PDF free (no sign-up)'],
