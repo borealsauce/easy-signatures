@@ -24,6 +24,8 @@ export const FOOTER_GROUPS = [
     ['/rotate-pdf', 'Rotate PDF'],
     ['/signature-generator', 'Free signature generator'],
     ['/transparent-signature-png', 'Transparent signature PNG'],
+    ['/initials-generator', 'Initials generator'],
+    ['/signature-font-picker', 'Signature font picker'],
     ['/contact', 'Contact']
   ]],
   ['Compare', [

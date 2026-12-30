@@ -30,7 +30,7 @@ export const LONGTAIL_PAGES = [
 <p>Use the <a href="/sign-pdf-online">free PDF signer</a> when you are the only person who needs to sign. Choose the PDF, add a signature, initials, text, or a date, and download it. The file is opened and saved on your device.</p>`),
       card(`<h2>What you can do without signing up</h2>
 ${checklist(['Draw a signature with a finger, mouse, or trackpad', 'Type your name in a handwriting style', 'Upload a photo of a signature on paper', 'Add initials, typed text, dates, and check marks', 'Download the signed PDF with no watermark'])}
-<p>You can also make a reusable image first with the <a href="/signature-generator">signature generator</a>, then place that image on the PDF.</p>`),
+<p>You can also make a reusable image first with the <a href="/signature-generator">signature generator</a> or the <a href="/initials-generator">initials generator</a>, then place that image on the PDF.</p>`),
       card(`<h2>When the other person should not need an account either</h2>
 <p>Signing your own copy is different from asking a client or tenant to sign. They should be able to open a link and sign without registering. With Easy Digital Signatures, the sender has an account; each signer gets an email link and signs in the browser. The finished PDF includes an audit certificate.</p>
 <p>Your first document you send is free. After that it is $1, or less in a pack. See <a href="/pay-per-document-e-signature">pay-per-document pricing</a>.</p>
