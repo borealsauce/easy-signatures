@@ -70,6 +70,7 @@ import { INDUSTRY_PAGES_MORE } from './industry-pages-2026-12-30.js'
 import { CHANGELOG_PAGE } from './changelog-2026-12-30.js'
 import { INDUSTRY_PAGES_BATCH2 } from './industry-pages-batch2-2026-12-30.js'
 import { GUIDES_HUB } from './guides-hub-2026-12-30.js'
+import { STEP_GUIDE_PAGES } from './step-guides-2026-12-30.js'
 import { ogImagePath } from './og-slug.js'
 import { marketingHtml } from '../marketing.js'
 import { HOME_FAQ } from '../shared/home-faq.js'
@@ -83,7 +84,7 @@ const UPDATED = new Set(['/', '/e-signature-pricing', '/free-templates', '/free-
 const HTML_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
 const ASSET_CACHE = 'public, max-age=86400, s-maxage=604800'
 
-export const SEO_PAGES = [...HUB_PAGES, SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES, ...TOOL_PAGES_5, ...VS_PAGES, ...USECASE_PAGES_6, ...ROUND_I_PAGES, BADGE_PAGE, TEMPLATES_HUB, ...EMAIL_HOWTO_PAGES, ...STATE_RE_PAGES_2, ...STATE_RE_PAGES_3, ...USECASE_PAGES_7, ...MORE_HOWTO_PAGES, ...VS_PAGES_2, ...USECASE_PAGES_8, ...USECASE_PAGES_9, ...USECASE_PAGES_10, ...USECASE_PAGES_11, ...ALT_PAGES_3, ...HOWTO_PAGES_3, ...VS_PAGES_3, ...VS_PAGES_4, ...VS_PAGES_5, ...VS_PAGES_6, ...VS_PAGES_7, ...VS_PAGES_8, ...VS_PAGES_9, ...VS_PAGES_10, ...VS_PAGES_11, ...VS_PAGES_12, ...DEV_PAGES, ...FAQ_PAGES, ...HEBREW_PAGES, ...LONGTAIL_PAGES, INITIALS_PAGE, FONT_PICKER_PAGE, ...LONGTAIL_BATCH2, PHOTO_SIGNATURE_PAGE, ...VS_US_PAGES, ...LONGTAIL_BATCH3, ...TEMPLATE_PAGES, ...LONGTAIL_BATCH4, ADD_TEXT_PAGE, ...ES_PAGES, ...ALTERNATIVES_PAGES, ...GLOSSARY_PAGES, ...INDUSTRY_PAGES_MORE, CHANGELOG_PAGE, ...INDUSTRY_PAGES_BATCH2, GUIDES_HUB]
+export const SEO_PAGES = [...HUB_PAGES, SIGN_PDF_PAGE, SIGNATURE_PNG_PAGE, ...TOOL_PAGES_4, ...RE_PAGES, ...PAGES, ...MORE_PAGES, ...COMPARE_PAGES, ...COMPARE_PAGES_4, ...GUIDE_PAGES, ...KEYWORD_PAGES, ...HOWTO_PAGES_4, TOOL_PAGE, BLOG_INDEX, ...POSTS, PRIVACY, TERMS, ...LEGAL_PAGES, ...INDUSTRY_PAGES_5, ...STATE_RE_PAGES, ...TOOL_PAGES_5, ...VS_PAGES, ...USECASE_PAGES_6, ...ROUND_I_PAGES, BADGE_PAGE, TEMPLATES_HUB, ...EMAIL_HOWTO_PAGES, ...STATE_RE_PAGES_2, ...STATE_RE_PAGES_3, ...USECASE_PAGES_7, ...MORE_HOWTO_PAGES, ...VS_PAGES_2, ...USECASE_PAGES_8, ...USECASE_PAGES_9, ...USECASE_PAGES_10, ...USECASE_PAGES_11, ...ALT_PAGES_3, ...HOWTO_PAGES_3, ...VS_PAGES_3, ...VS_PAGES_4, ...VS_PAGES_5, ...VS_PAGES_6, ...VS_PAGES_7, ...VS_PAGES_8, ...VS_PAGES_9, ...VS_PAGES_10, ...VS_PAGES_11, ...VS_PAGES_12, ...DEV_PAGES, ...FAQ_PAGES, ...HEBREW_PAGES, ...LONGTAIL_PAGES, INITIALS_PAGE, FONT_PICKER_PAGE, ...LONGTAIL_BATCH2, PHOTO_SIGNATURE_PAGE, ...VS_US_PAGES, ...LONGTAIL_BATCH3, ...TEMPLATE_PAGES, ...LONGTAIL_BATCH4, ADD_TEXT_PAGE, ...ES_PAGES, ...ALTERNATIVES_PAGES, ...GLOSSARY_PAGES, ...INDUSTRY_PAGES_MORE, CHANGELOG_PAGE, ...INDUSTRY_PAGES_BATCH2, GUIDES_HUB, ...STEP_GUIDE_PAGES]
 attachTemplateCards(SEO_PAGES)
 
 const HOME = {
@@ -277,6 +278,15 @@ export function registerSeo(app, { root, config }) {
   app.get('/robots.txt', (req, res) => send(res, ROBOTS, 'text/plain; charset=utf-8'))
   const searchIndex = SEO_PAGES.filter(p => !p.robots && (p.path === '/blog' || p.path.startsWith('/blog/') || p.path === '/faq')).map(p => ({ path: p.path, title: p.crumb || p.h1 || p.title }))
   app.get('/site-search.json', (req, res) => send(res, JSON.stringify(searchIndex), 'application/json; charset=utf-8'))
+  app.get('/guides/:file', (req, res, next) => {
+    const file = String(req.params.file || '')
+    if (!/^[a-z0-9-]+\.png$/.test(file)) return next()
+    const full = join(here, 'assets', 'guides', file)
+    if (!existsSync(full)) return next()
+    res.setHeader('Content-Type', 'image/png')
+    res.setHeader('Cache-Control', ASSET_CACHE)
+    res.send(readFileSync(full))
+  })
   app.get('/og/p/:file', (req, res, next) => {
     const file = String(req.params.file || '')
     if (!/^[a-z0-9-]+\.png$/.test(file)) return next()
