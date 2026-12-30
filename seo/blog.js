@@ -2,6 +2,25 @@ import { SITE, BRAND, checklist, howToLd } from './layout.js'
 import { competitorTable, PRICING_BLOCK } from './shared-blocks.js'
 
 const PUBLISHED = '2026-11-14'
+const BLOG_FAQS = {
+  'are-electronic-signatures-legal': [['Are electronic signatures legal in the US?', 'In general, yes. The federal ESIGN Act and state UETA laws give electronic signatures the same effect as handwritten ones for most business documents, with listed exceptions such as wills.'], ['Does an e-signature need special software?', 'No. The laws are technology-neutral. What matters is intent to sign and a record that can be kept.']],
+  'how-to-sign-a-pdf': [['Can I sign a PDF for free?', 'Yes. You can sign your own PDF in a browser or on your device. Sending it to someone else for signature is a separate step.'], ['Should I print a PDF to sign it?', 'No. You can add a signature on the PDF and download it, or send a signing link if someone else must sign.']],
+  'how-to-sign-a-lease-online': [['Can a lease be signed online?', 'In the US, leases can generally be signed electronically. Some landlord notices have separate delivery rules.'], ['Can each tenant sign from their own phone?', 'Yes. Each signer gets a link and signs in the browser.']],
+  'electronic-signature-vs-digital-signature': [['Is an electronic signature the same as a digital signature?', 'No. An electronic signature is any electronic sign of agreement. A digital signature usually means a certificate-based cryptographic signature.'], ['Which one do most agreements need?', 'Most everyday agreements use an electronic signature. A certificate-based digital signature is required only when a rule specifically asks for it.']],
+  'e-signature-cost-comparison': [['Is pay per document cheaper than a subscription?', 'It usually is when you send only a few documents. A subscription can cost less if you send constantly and use the plan.'], ['Do signers pay?', 'No. The sender pays. Signers do not need an account.']],
+  'how-to-electronically-sign-a-document': [['What counts as an electronic signature?', 'A typed name, a drawn signature, or a click to accept can count, if the person intended to sign.'], ['When should I use a signing service?', 'Use one when someone else must sign, or when you want a record of who signed and when.']],
+  'how-to-sign-a-pdf-on-iphone-or-android': [['Can I sign a PDF on my phone?', 'Yes. Open the PDF in a mobile browser, add your signature, and download it.'], ['Do I need an app?', 'No. A signing link and the free browser signer both work in the phone browser.']],
+  'how-to-sign-a-word-document': [['Should I sign a Word file or a PDF?', 'For an agreement, sign a PDF. A Word file stays editable after you sign it.'], ['Can I upload a Word file to get it signed?', 'Yes. A .docx upload is converted to a PDF for signing.']],
+  'how-to-sign-a-google-doc': [['Can I sign a Google Doc directly?', 'You can add a drawing or a signature image. For a record of who signed, download a PDF and send it for signature.'], ['How do I get a PDF from Google Docs?', 'Choose File, Download, PDF document.']],
+  'pay-per-document-vs-subscription': [['When is a subscription the better buy?', 'When several people send every day, or when you need admin features a pay-per-document tool does not offer.'], ['What if I send nothing for a month?', 'With pay per document, a month with no sends costs nothing.']],
+  'cheap-docusign-alternatives': [['What makes an alternative cheap?', 'The yearly cost at your real volume, not the monthly headline. Free plans also have monthly limits.'], ['Do signers need an account?', 'Not on Easy Digital Signatures. They sign from an email link.']],
+  'how-to-sign-a-pdf-without-an-account': [['Can I sign a PDF without signing up?', 'Yes. The free PDF signer does not ask for an account and does not upload the file.'], ['Does the other person need an account?', 'No. If you send a signing link, they sign in the browser.']],
+  'how-to-get-a-contractor-agreement-signed': [['When should the contractor agreement be signed?', 'Before the work starts, while the scope and price are still clear.'], ['What if the price changes later?', 'Send a change order for signature. Do not edit the signed PDF.']],
+  'how-to-sign-a-lease-on-an-iphone': [['Can I sign a lease on an iPhone?', 'Yes. Open the signing link in Safari, or sign the PDF in the free browser signer.'], ['Do I need to print the lease?', 'No. You can sign the lease on the iPhone and keep the PDF.']],
+  'how-to-sign-a-contract-on-a-mac': [['Can I sign a contract on a Mac without Adobe?', 'Yes. Preview and the free browser signer both work without Acrobat.'], ['Does Preview collect the other signature?', 'No. Send a signing link when someone else must sign.']],
+  'how-to-sign-an-nda-on-windows': [['Can I sign an NDA on Windows without Adobe?', 'Yes. Use the signing link or the free browser signer.'], ['Should I read the NDA before signing?', 'Yes. Check the parties, how long it lasts, and which law applies.']],
+  'how-to-sign-an-offer-letter-on-an-iphone': [['Can I sign an offer letter on an iPhone?', 'Yes. Open the link in Safari, or sign the PDF and return it.'], ['What if the offer deadline has passed?', 'Ask the employer before you sign. An expired link may no longer open.']]
+}
 const art = (inner, date = 'November 14, 2026') => `<article class="card"><div class="prose"><p class="byline">By the Easy Digital Signatures team · Published ${date}</p>${inner}<p class="src">This article is general information, not legal advice. Laws change and differ by state and document type; ask a lawyer about your situation.</p></div></article>`
 
 export const POSTS = [
@@ -347,7 +366,9 @@ ${checklist(['The work, the deliverables, and the deadline', 'The price and when
   }
 ].map(p => ({
   ...p,
-  howTo: p.slug.startsWith('how-to-') ? firstHowTo(p) : null
+  howTo: p.slug.startsWith('how-to-') ? firstHowTo(p) : null,
+  lastmod: '2026-12-30',
+  faqs: BLOG_FAQS[p.slug] || null
 })).map(p => ({
   ...p,
   path: '/blog/' + p.slug,
